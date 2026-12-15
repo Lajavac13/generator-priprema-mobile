@@ -1,0 +1,562 @@
+﻿<!doctype html>
+<html lang="bs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Generator Priprema — Nastavnik</title>
+<meta name="theme-color" content="#0f1218">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  :root{--bg:#0f1218;--panel:#1a2029;--panel2:#10151d;--txt:#e8edf4;--acc:#4ea1ff;--ok:#39d98a;--bad:#ff5d5d;--warn:#ffb020;--mut:#8b96a5;--line:#2b3442}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding-bottom:76px}
+  header{position:sticky;top:0;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);z-index:5}
+  header h1{margin:0;font-size:1.15rem}
+  header .mut{font-size:.78rem}
+  .wrap{max-width:720px;margin:0 auto;padding:12px 14px}
+  .card{background:var(--panel);border-radius:14px;padding:14px;margin:10px 0}
+  h2{font-size:1rem;margin:0 0 10px}
+  h3{font-size:.9rem;margin:12px 0 6px;color:var(--mut)}
+  button{background:var(--acc);color:#04101f;border:0;border-radius:10px;padding:12px 16px;font-size:.95rem;font-weight:700;cursor:pointer}
+  button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
+  button.bad{background:var(--bad);color:#fff}
+  button.small{padding:7px 12px;font-size:.8rem;width:auto}
+  button:disabled{opacity:.5}
+  input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:.95rem;margin:5px 0;font-family:inherit}
+  textarea{min-height:110px}
+  .mut{color:var(--mut);font-size:.82rem}
+  .red{color:var(--bad)} .green{color:var(--ok)} .amber{color:var(--warn)}
+  .badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.75rem;margin:2px}
+  .lista .stavka{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+  .lista .stavka:active{border-color:var(--acc)}
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;padding:10px 4px;font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button.aktivan{color:var(--acc)}
+  nav button span.ic{font-size:1.25rem}
+  .tab{display:none} .tab.aktivan{display:block}
+  #qrUlazBox{display:flex;justify-content:center;background:#fff;padding:16px;border-radius:12px;margin:10px 0}
+  #qrCam{border-radius:12px;overflow:hidden}
+  .rezRed{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
+  .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .ocjenaBtn{min-width:40px}
+  table{width:100%;border-collapse:collapse;font-size:.82rem}
+  td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);color:var(--txt);padding:10px 18px;border-radius:12px;z-index:99;max-width:90%;font-size:.85rem}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📱 Generator Priprema</h1>
+  <div class="mut">Nastavnička PWA • offline u učionici • sync: GeneratorPriprema_Sync</div>
+</header>
+
+<div class="wrap">
+
+<!-- ============ TAB 1: MOJI TESTOVI & ULAZNI QR ============ -->
+<section id="tab1" class="tab aktivan">
+  <div class="card">
+    <h2>📚 Moji testovi</h2>
+    <div class="lista" id="listaTestova"></div>
+    <p class="mut" id="napomenaTestovi"></p>
+  </div>
+
+  <div class="card" id="karticaQr" style="display:none">
+    <h2>🔵 Ulazni QR kod — <span id="qrNazivTesta"></span></h2>
+    <div class="flex">
+      <label class="mut" style="display:flex;gap:6px;align-items:center">
+        <input type="checkbox" id="chkRotacija" style="width:auto;margin:0"> Rotacija Grupa A/B (4s)
+      </label>
+    </div>
+    <div id="qrUlazBox"><div id="qrUlaz"></div></div>
+    <p class="mut" id="qrLinkInfo"></p>
+    <button class="ghost" onclick="sakrijQr()">Zatvori QR</button>
+  </div>
+
+  <div class="card">
+    <h2>⚡ Blic-kviz (brzi generator)</h2>
+    <p class="mut">Jedno pitanje po retku: <code>Pitanje | A | B | C | D | tacan(1-4)</code></p>
+    <textarea id="blicTekst" placeholder="Koliko je 2+2? | 3 | 4 | 5 | 6 | 2&#10;Glavni grad BiH? | Sarajevo | Mostar | Tuzla | Bihać | 1"></textarea>
+    <div class="flex">
+      <input id="blicNaziv" placeholder="Naziv kviza (npr. Blic — 5.razred)" style="flex:2">
+      <input id="blicVrijeme" type="number" placeholder="s po pitanju" value="45" style="flex:1">
+    </div>
+    <button onclick="generisiBlic()">Generiši blic-kviz i prikaži QR</button>
+  </div>
+</section>
+
+<!-- ============ TAB 2: SKENER REZULTATA ============ -->
+<section id="tab2" class="tab">
+  <div class="card">
+    <h2>📷 Skener izlaznih QR kodova</h2>
+    <p class="mut">Usmjeri stražnju kameru na učenikov QR. Kod počinje sa <code>GP1|</code>.</p>
+    <div id="qrCam"></div>
+    <div class="flex" style="margin-top:8px">
+      <button id="btnKamera" onclick="toggleKamera()">Uključi kameru</button>
+      <button class="ghost small" onclick="rucniUnos()">Ručni unos koda</button>
+    </div>
+  </div>
+  <div class="card" id="karticaRezultat" style="display:none">
+    <h2 id="rezIme">—</h2>
+    <div id="rezDetalj"></div>
+  </div>
+</section>
+
+<!-- ============ TAB 3: DNEVNIK & SYNC ============ -->
+<section id="tab3" class="tab">
+  <div class="card">
+    <h2>📒 Dnevnik rezultata</h2>
+    <div class="flex">
+      <select id="filOdjeljenje" onchange="prikaziDnevnik()"><option value="">Sva odjeljenja</option></select>
+      <select id="filTest" onchange="prikaziDnevnik()"><option value="">Svi testovi</option></select>
+    </div>
+    <div id="dnevnikLista"></div>
+  </div>
+  <div class="card">
+    <h2>☁️ Google Disk Sync</h2>
+    <p class="mut">Web App URL i tajni ključ se unose u Tab 4. Sinkronizacija ide na <b>GeneratorPriprema_Sync</b> (Google Disk).</p>
+    <button onclick="posaljiRezultate()">⬆️ Pošalji rezultate na Google Disk</button>
+    <div style="height:8px"></div>
+    <button class="ghost" onclick="preuzmiTestove()">⬇️ Preuzmi testove sa Google Diska</button>
+    <button class="ghost" onclick="preuzmiKljuceve()">🔑 Preuzmi ključeve</button>
+    <button class="ghost" onclick="preuzmiRaspored()">🗓 Preuzmi raspored</button>
+    <p class="mut" id="syncStatus"></p>
+  </div>
+</section>
+
+<!-- ============ TAB 4: RASPORED & POSTAVKE ============ -->
+<section id="tab4" class="tab">
+  <div class="card">
+    <h2>🗓 Džepni podsjetnik — danas</h2>
+    <div id="rasporedDanas"></div>
+    <h3>Sve jedinice</h3>
+    <div id="rasporedSve" class="mut"></div>
+  </div>
+  <div class="card">
+    <h2>⚙️ Postavke</h2>
+    <label class="mut">Google Apps Script Web App URL</label>
+    <input id="setUrl" placeholder="https://script.google.com/macros/s/…/exec">
+    <label class="mut">TAJNI_KLJUC</label>
+    <input id="setKljuc" type="password" placeholder="tajni ključ">
+    <label class="mut">Osnova GitHub Pages (opcionalno)</label>
+    <input id="setBaza" placeholder="https://lajavac13.github.io/generator-priprema-mobile">
+    <button onclick="spremiPostavke()">Spremi postavke</button>
+    <p class="mut">Podaci se čuvaju isključivo u localStorage ovog uređaja.</p>
+  </div>
+</section>
+
+</div>
+
+<nav>
+  <button class="aktivan" data-tab="tab1" onclick="prebaciTab('tab1',this)"><span class="ic">📚</span>Testovi</button>
+  <button data-tab="tab2" onclick="prebaciTab('tab2',this)"><span class="ic">📷</span>Skener</button>
+  <button data-tab="tab3" onclick="prebaciTab('tab3',this)"><span class="ic">📒</span>Dnevnik</button>
+  <button data-tab="tab4" onclick="prebaciTab('tab4',this)"><span class="ic">⚙️</span>Još</button>
+</nav>
+
+<script>
+'use strict';
+/* ================= POMOĆNE ================= */
+const $ = id => document.getElementById(id);
+function toast(msg, ms=3200){
+  const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), ms);
+}
+function b64enc(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin=''; bytes.forEach(b=>bin+=String.fromCharCode(b));
+  return btoa(bin);
+}
+async function sha256hex(text){
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(h)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function basePages(){
+  return ($('setBaza').value.trim() || localStorage.getItem('gp_baza') ||
+    'https://lajavac13.github.io/generator-priprema-mobile').replace(/\/+$/,'');
+}
+function getUrl(){ return (localStorage.getItem('gp_url')||'').trim(); }
+function getKljuc(){ return (localStorage.getItem('gp_kljuc')||'').trim(); }
+
+/* Demo test dok se ne poveže Google Disk */
+const DEMO_TEST = {
+  id: 'demo-01',
+  naziv: 'Probni test — Opća znanja (demo)',
+  odjeljenje: 'VII-a',
+  trajanjeSec: 60,
+  pitanja: [
+    { p:'Koliko je 7 × 8?', o:['54','56','64','48'], t:1 },
+    { p:'Koji je glavni grad Francuske?', o:['London','Berlin','Pariz','Madrid'], t:2 },
+    { p:'Zemlja je najveća po površini na Zemlji?', o:['Rusija','Kanada','Kina','Brazil'], t:0 },
+    { p:'Hemijska formula za vodu je?', o:['CO2','H2O','O2','NaCl'], t:1 },
+    { p:'Ko je napisao "Dervish i smrt"?', o:['Ivo Andrić','Meša Selimović','Velio Mulabdić','Skender Kulenović'], t:1 }
+  ]
+};
+
+function sviTestovi(){
+  const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
+  return keš.length ? keš : [DEMO_TEST];
+}
+function sviKljucevi(){ return JSON.parse(localStorage.getItem('gp_kljucevi')||'{}'); }
+function sviRezultati(){ return JSON.parse(localStorage.getItem('gp_rezultati')||'[]'); }
+function spremiRezultati(r){ localStorage.setItem('gp_rezultati', JSON.stringify(r)); }
+
+/* ================= TAB NAVIGACIJA ================= */
+function prebaciTab(id, btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aktivan'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('aktivan'));
+  $(id).classList.add('aktivan'); btn.classList.add('aktivan');
+  if(id==='tab1') prikaziTestove();
+  if(id==='tab3') { prikaziDnevnik(); popuniFilere(); }
+  if(id==='tab4') prikaziRaspored();
+}
+
+/* ================= TAB 1: TESTOVI + ULAZNI QR ================= */
+function prikaziTestove(){
+  const lista=$('listaTestova'); lista.innerHTML='';
+  const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
+  sviTestovi().forEach(t=>{
+    const d=document.createElement('div'); d.className='stavka';
+    d.innerHTML='<div><b>'+esc(t.naziv)+'</b><br><span class="mut">'+esc(t.odjeljenje||'—')+' • '+t.pitanja.length+' pitanja • '+t.trajanjeSec+'s/pitanje</span></div><div>🔵</div>';
+    d.onclick=()=>prikaziUlazniQr(t);
+    lista.appendChild(d);
+  });
+  $('napomenaTestovi').textContent = keš.length
+    ? ' Sinhronizovano sa Google Diska: '+keš.length+' test(ova).'
+    : '⚠️ Nema sinhronizovanih testova — prikazan je demo. Preuzmi testove u Tab 3.';
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+let rotacijaTimer=null;
+function paketZaQr(test, grupa){
+  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, grupa:grupa==='B'?'B':'A' };
+  return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
+}
+function nacrtaQr(link, elId){
+  const el=$(elId); el.innerHTML='';
+  new QRCode(el, { text:link, width:250, height:250, correctLevel:QRCode.CorrectLevel.M });
+}
+function prikaziUlazniQr(test){
+  $('karticaQr').style.display='block';
+  $('qrNazivTesta').textContent=test.naziv;
+  nacrtajQrSaRotacijom(test);
+  $('karticaQr').scrollIntoView({behavior:'smooth'});
+}
+function nacrtajQrSaRotacijom(test){
+  clearInterval(rotacijaTimer);
+  const chk=$('chkRotacija');
+  const crtaj=(grupa)=>{
+    nacrtaQr(paketZaQr(test, grupa), 'qrUlaz');
+    $('qrLinkInfo').textContent='Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=…';
+  };
+  crtaj('A');
+  if(chk.checked){
+    let g='B';
+    rotacijaTimer=setInterval(()=>{ crtaj(g); g = g==='A'?'B':'A'; }, 4000);
+  }
+}
+$('chkRotacija')?.addEventListener('change', ()=>{
+  const naziv=$('qrNazivTesta').textContent;
+  const t=sviTestovi().find(x=>x.naziv===naziv);
+  if(t) nacrtajQrSaRotacijom(t);
+});
+function sakrijQr(){ clearInterval(rotacijaTimer); $('karticaQr').style.display='none'; }
+
+function generisiBlic(){
+  const redci=$('blicTekst').value.split('\n').map(r=>r.trim()).filter(Boolean);
+  const pitanja=[];
+  for(const r of redci){
+    const dij=r.split('|').map(s=>s.trim());
+    if(dij.length<6){ toast('Preskočen redak (treba 6 dijelova): '+r); continue; }
+    const t=parseInt(dij[5],10)-1;
+    if(!(t>=0&&t<=3)){ toast('Netačan broj tačnog u retku: '+r); continue; }
+    pitanja.push({p:dij[0], o:[dij[1],dij[2],dij[3],dij[4]], t});
+  }
+  if(!pitanja.length){ toast('Nema valjanih pitanja.'); return; }
+  const test={
+    id:'blic-'+Date.now().toString(36),
+    naziv: $('blicNaziv').value.trim() || 'Blic-kviz',
+    odjeljenje:'—',
+    trajanjeSec: parseInt($('blicVrijeme').value,10)||45,
+    pitanja
+  };
+  const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
+  keš.unshift(test); localStorage.setItem('gp_testovi', JSON.stringify(keš));
+  // Ključ za provjeru u skeneru
+  const klj=sviKljucevi();
+  klj[test.id]={ id:test.id, pitanja:test.pitanja };
+  localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+  prikaziTestove();
+  prikaziUlazniQr(test);
+  toast('Blic-kviz generisan: '+test.pitanja.length+' pitanja.');
+}
+
+/* ================= TAB 2: SKENER ================= */
+let skener=null;
+async function toggleKamera(){
+  if(skener){
+    await skener.stop().catch(()=>{}); skener=null;
+    $('btnKamera').textContent='Uključi kameru';
+    return;
+  }
+  skener=new Html5Qrcode('qrCam');
+  try{
+    await skener.start(
+      { facingMode:'environment' },
+      { fps:5, qrbox:{width:240,height:240} },
+      teks=>{ obradiIzlazniQr(teks); }
+    );
+    $('btnKamera').textContent='Isključi kameru';
+  }catch(e){
+    toast('Kamera nije dostupna: '+e.message, 5000);
+  }
+}
+function rucniUnos(){
+  const k=prompt('Unesi GP1|… kod sa učenikovog ekrana:');
+  if(k) obradiIzlazniQr(k.trim());
+}
+
+function zvuk(tip){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.frequency.value = tip==='ok'?880:220;
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.45);
+    o.start(); o.stop(ctx.currentTime+0.45);
+  }catch(e){}
+}
+
+function ocjenaZa(procent){
+  if(procent<50) return 1;
+  if(procent<64) return 2;
+  if(procent<78) return 3;
+  if(procent<90) return 4;
+  return 5;
+}
+
+async function obradiIzlazniQr(kod){
+  if(!kod.startsWith('GP1|')) return;
+  const dij=kod.split('|');
+  if(dij.length<7){ toast('Neispravan format koda.'); zvuk('fail'); return; }
+  const [_, idTesta, seedStr, ime, paroviStr, izlasciStr, potpis] = dij;
+
+  // Provjera SHA-256 potpisa ( prvih 6 heks znakova tijela)
+  const tijelo=dij.slice(0,6).join('|');
+  const pun=(await sha256hex(tijelo)).slice(0,6);
+  const autentican = pun===potpis;
+
+  // Anti-cheat: "NxYs"
+  const mAc=(izlasciStr||'0x0s').match(/(\d+)x(\d+)s/);
+  const izlasci=mAc?+mAc[1]:0, vanSec=mAc?+mAc[2]:0;
+
+  // Ključ testa
+  const kljucevi=sviKljucevi();
+  const kljuc=kljucevi[idTesta];
+  let bodovi=0, ukupno=0, detalji=[], greskaKljuca=!kljuc;
+
+  if(kljuc){
+    const parovi=paroviStr.split(',').filter(Boolean).map(s=>{
+      const [o,a]=s.split(':').map(Number); return {orig:o, odabrano:a};
+    });
+    kljuc.pitanja.forEach((p,i)=>{
+      const rec=parovi.find(x=>x.orig===i);
+      const odab=rec?rec.odabrano:-1;
+      const tacan=(odab===p.t);
+      if(tacan) bodovi++;
+      ukupno++;
+      detalji.push({i:i+1, pitanje:p.p, tacan, odaberniTekst: odab>=0? p.o[odab] : '(bez odgovora / istek)', tekuciTekst:p.o[p.t]});
+    });
+  }
+  const proc = ukupno ? Math.round(bodovi/ukupno*100) : 0;
+  const ocjena = ocjenaZa(proc);
+
+  zvuk(autentican && !greskaKljuca ? 'ok':'fail');
+
+  const acStatus = izlasci===0
+    ? '<span class="green">✅ Čist (0 izlazaka, '+vanSec+'s van ekrana)</span>'
+    : '<span class="red">🚨 '+izlasci+' izlazaka sa ekrana, '+vanSec+'s van ekrana</span>';
+
+  $('karticaRezultat').style.display='block';
+  $('rezIme').innerHTML = esc(ime)+' '+(autentican?'':'<span class="red">⚠️ POTPIS NEODGOVARA</span>');
+  $('rezDetalj').innerHTML =
+    '<div class="flex">'+
+      '<span class="badge">Test: '+esc(idTesta)+'</span>'+
+      '<span class="badge">seed '+esc(seedStr)+'</span>'+
+      (greskaKljuca?'<span class="badge red">nema ključa testa</span>':'')+
+    '</div>'+
+    '<h3 style="color:var(--txt)">Bodovi</h3>'+
+    '<div style="font-size:1.6rem;font-weight:800">'+bodovi+' / '+ukupno+' <span class="mut">('+proc+'%)</span></div>'+
+    '<div style="font-size:1.1rem">Predložena ocjena: <b class="'+(ocjena>=4?'green':ocjena>=3?'amber':'red')+'">'+ocjena+'</b> / 5</div>'+
+    '<p>'+acStatus+'</p>'+
+    '<h3 style="color:var(--txt)">Analiza pitanja</h3><table><tr><th>#</th><th>Status</th><th>Tačan odgovor</th></tr>'+
+    detalji.map(d=>'<tr><td>'+d.i+'</td><td>'+(d.tacan?'<span class="green">✔</span>':'<span class="red">✘</span> <span class="mut">'+esc(d.odaberniTekst)+'</span>')+'</td><td class="mut">'+esc(d.tekuciTekst)+'</td></tr>').join('')+
+    '</table>';
+
+  // Auto-upis u lokalni dnevnik
+  const rez={
+    id: Date.now()+'-'+Math.random().toString(36).slice(2,7),
+    vrijeme: new Date().toISOString(),
+    idTesta, seed:+seedStr, ime, odjeljenje: kljuc?.odjeljenje || '',
+    bodovi, ukupno, procenat: proc, ocjena, izlasci, vanSec,
+    autentican, detalji, poslatoNaDisk:false
+  };
+  const sve=sviRezultati(); sve.unshift(rez); spremiRezultati(sve);
+  toast('Upisano u dnevnik: '+ime+' — '+bodovi+'/'+ukupno+' ('+proc+'%) → ocjena '+ocjena);
+}
+
+/* ================= TAB 3: DNEVNIK & SYNC ================= */
+function popuniFilere(){
+  const rez=sviRezultati();
+  const odj=$('filOdjeljenje'), tst=$('filTest');
+  const oVals=[...new Set(rez.map(r=>r.odjeljenje).filter(Boolean))];
+  const tVals=[...new Set(rez.map(r=>r.idTesta))];
+  odj.innerHTML='<option value="">Sva odjeljenja</option>'+oVals.map(v=>'<option>'+esc(v)+'</option>').join('');
+  tst.innerHTML='<option value="">Svi testovi</option>'+tVals.map(v=>'<option>'+esc(v)+'</option>').join('');
+}
+function prikaziDnevnik(){
+  popuniFilere();
+  const fo=$('filOdjeljenje').value, ft=$('filTest').value;
+  let rez=sviRezultati();
+  if(fo) rez=rez.filter(r=>r.odjeljenje===fo);
+  if(ft) rez=rez.filter(r=>r.idTesta===ft);
+  const box=$('dnevnikLista'); box.innerHTML='';
+  if(!rez.length){ box.innerHTML='<p class="mut">Nema zabilježenih rezultata.</p>'; return; }
+  rez.forEach(r=>{
+    const d=document.createElement('div'); d.className='rezRed';
+    d.innerHTML=
+      '<div class="flex" style="justify-content:space-between">'+
+        '<div><b>'+esc(r.ime)+'</b><br><span class="mut">'+esc(r.odjeljenje||'—')+' • '+esc(r.idTesta)+' • '+new Date(r.vrijeme).toLocaleString('bs')+'</span></div>'+
+        '<div style="text-align:right"><b>'+r.bodovi+'/'+r.ukupno+'</b><br><span class="mut">'+r.procenat+'%</span></div>'+
+      '</div>'+
+      '<div class="flex" style="margin-top:6px">'+
+        '<span class="badge">Ocjena:</span>'+
+        [1,2,3,4,5].map(n=>'<button class="small ocjenaBtn'+(n===r.ocjena?'':' ghost')+'" onclick="korigirajOcjenu(\''+r.id+'\','+n+')">'+n+'</button>').join('')+
+        (r.izlasci>0?'<span class="badge red">🚨 '+r.izlasci+' izlazaka</span>':'')+
+        (r.autentican?'':'<span class="badge red">⚠️ potpis!</span>')+
+        (r.poslatoNaDisk?'<span class="badge green">✓ poslato</span>':'')+
+      '</div>'+
+      '<input placeholder="Napomena (npr. opravdano zbog liječenja)" value="'+esc(r.napomena||'')+'" onchange="korigirajNapomenu(\''+r.id+'\',this.value)">'+
+      '<button class="bad small" onclick="obrisiRezultat(\''+r.id+'\')">Obriši</button>';
+    box.appendChild(d);
+  });
+}
+function naciRez(id){ return sviRezultati().find(r=>r.id===id); }
+function korigirajOcjenu(id,n){ const r=naciRez(id); if(r){ r.ocjena=n; spremiRezultati(sviRezultati()); prikaziDnevnik(); } }
+function korigirajNapomenu(id,v){ const r=naciRez(id); if(r){ r.napomena=v; spremiRezultati(sviRezultati()); } }
+function obrisiRezultat(id){
+  if(!confirm('Obrisati rezultat?')) return;
+  spremiRezultati(sviRezultati().filter(r=>r.id!==id)); prikaziDnevnik();
+}
+
+/* ---- Google Apps Script veza ---- */
+async function gasPost(tijelo){
+  const url=getUrl();
+  if(!url) throw new Error('Web App URL nije unesen (Tab 4).');
+  const payload={ ...tijelo, tajni_kljuc:getKljuc() };
+  const odg=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'text/plain;charset=utf-8'}, // izbjegava CORS preflight
+    body: JSON.stringify(payload)
+  });
+  const txt=await odg.text();
+  try{ return JSON.parse(txt); }catch(e){ return {sirov:txt}; }
+}
+async function gasGet(akcija){
+  const url=getUrl();
+  if(!url) throw new Error('Web App URL nije unesen (Tab 4).');
+  const sep=url.includes('?')?'&':'?';
+  const odg=await fetch(url+sep+'akcija='+encodeURIComponent(akcija)+'&tajni_kljuc='+encodeURIComponent(getKljuc()));
+  return JSON.parse(await odg.text());
+}
+function syncStatus(s){ $('syncStatus').innerHTML=s; }
+
+async function posaljiRezultate(){
+  try{
+    syncStatus('⏳ Šaljem…');
+    const svi=sviRezultati();
+    const zaSlanje=svi.filter(r=>!r.poslatoNaDisk);
+    if(!zaSlanje.length){ syncStatus('Svi rezultati su već poslati. ✅'); return; }
+    const odg=await gasPost({ akcija:'dodaj_rezultate', rezultati:zaSlanje });
+    if(odg.greska) throw new Error(odg.greska);
+    zaSlanje.forEach(r=>r.poslatoNaDisk=true);
+    spremiRezultati(svi); prikaziDnevnik();
+    syncStatus('✅ Poslano '+zaSlanje.length+' rezultat(a) na Google Disk.');
+    toast('Sinkronizacija uspiela.');
+  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
+}
+
+async function preuzmiTestove(){
+  try{
+    syncStatus('⏳ Preuzimam testove…');
+    const odg=await gasGet('testovi');
+    const lista=odg.testovi||odg.podaci||[];
+    if(!Array.isArray(lista)) throw new Error('Neočekivan odgovor.');
+    localStorage.setItem('gp_testovi', JSON.stringify(lista));
+    prikaziTestove();
+    syncStatus('✅ Preuzeto '+lista.length+' test(ova).');
+  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
+}
+async function preuzmiKljuceve(){
+  try{
+    syncStatus('⏳ Preuzimam ključeve…');
+    const odg=await gasGet('kljucevi');
+    const klj=odg.kljucevi||odg.podaci||{};
+    localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+    syncStatus('✅ Ključevi preuzeti ('+Object.keys(klj).length+' testova).');
+  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
+}
+async function preuzmiRaspored(){
+  try{
+    syncStatus('⏳ Preuzimam raspored…');
+    const odg=await gasGet('raspored');
+    const pod=odg.raspored||odg.podaci||odg;
+    localStorage.setItem('gp_raspored', JSON.stringify(pod));
+    prikaziRaspored();
+    syncStatus('✅ Raspored preuzet.');
+  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
+}
+
+/* ================= TAB 4: RASPORED & POSTAVKE ================= */
+function prikaziRaspored(){
+  const pod=JSON.parse(localStorage.getItem('gp_raspored')||'null');
+  const danas=$('rasporedDanas'), sve=$('rasporedSve');
+  if(!pod){
+    danas.innerHTML='<p class="mut">Nema podataka — preuzmi raspored u Tab 3 (ili pokreni sync).</p>';
+    sve.textContent='';
+    return;
+  }
+  const jed=pod.jedinice||pod.dan||[];
+  const d0=new Date().toLocaleDateString('bs',{weekday:'long'});
+  danas.innerHTML='<p class="mut">'+esc(d0)+'</p>'+(jed.length?jed.map(j=>
+    '<div class="rezRed"><b>'+esc(j.sat||j.vrijeme||'')+'</b> '+esc(j.predmet||j.naziv||'')+'<br><span class="mut">'+esc(j.jedinica||j.opis||'')+'</span></div>'
+  ).join(''):'<p class="mut">Nema jedinica za danas.</p>');
+  sve.innerHTML=JSON.stringify(pod).slice(0,400);
+}
+
+function ucitajPostavke(){
+  $('setUrl').value=localStorage.getItem('gp_url')||'';
+  $('setKljuc').value=localStorage.getItem('gp_kljuc')||'';
+  $('setBaza').value=localStorage.getItem('gp_baza')||'https://lajavac13.github.io/generator-priprema-mobile';
+}
+function spremiPostavke(){
+  localStorage.setItem('gp_url', $('setUrl').value.trim());
+  localStorage.setItem('gp_kljuc', $('setKljuc').value.trim());
+  localStorage.setItem('gp_baza', $('setBaza').value.trim());
+  toast('Postavke spremljene.');
+}
+
+/* ================= INIT ================= */
+ucitajPostavke();
+prikaziTestove();
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
