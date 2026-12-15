@@ -136,7 +136,7 @@ function nadjiRed(sheet, id) {
 
 function dodajRezultate(rezultati) {
   const sheet = getSheet('Ocjene_Dnevnik');
-  const predmetiPoTestu = predmetiIzTestova();
+  const predmetiPoTestu = predmetiPoTestu();
   let upisano = 0, azurirano = 0;
 
   rezultati.forEach(r => {
