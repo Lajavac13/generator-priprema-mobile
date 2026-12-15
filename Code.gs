@@ -50,6 +50,7 @@ function doGet(e) {
     case 'kljucevi': return odgovorKljucevi();
     case 'raspored': return odgovorRaspored();
     case 'dnevnik':  return odgovorDnevnik(p);
+    case 'info':     return odgovorInfo();
     default:
       return jsonOdgovor({ status: 'OK', poruka: 'GeneratorPriprema_Sync radi.',
                            akcije: ['testovi', 'kljucevi', 'raspored', 'dnevnik'] });
@@ -188,6 +189,13 @@ function predmetiPoTestu() {
   const redci = sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues();
   redci.forEach(r => { if (r[0]) mapa[String(r[0])] = r[3] || ''; });
   return mapa;
+}
+
+/** Vraća ID i URL tabele dnevnika (korisno za "Napravi kopiju" predloška). */
+function odgovorInfo() {
+  const ss = getSs();
+  return jsonOdgovor({ status: 'OK', id_tabele: ss.getId(), url_tabele: ss.getUrl(),
+                       link_kopija: ss.getUrl().replace(/\/edit.*$/, '') + '/copy' });
 }
 
 function odgovorDnevnik(p) {
