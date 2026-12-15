@@ -228,6 +228,25 @@
     <button onclick="spremiPostavke()">Spremi postavke</button>
     <p class="mut">Podaci se čuvaju isključivo u localStorage ovog uređaja.</p>
   </div>
+
+  <div class="card">
+    <h2>📘 Uputstvo — od nule do digitalnog testiranja</h2>
+    <p class="mut"><b>3 koraka za novog nastavnika:</b></p>
+    <p><b>1. Kopiraj bazu (Google Sheets).</b> Otvori predložak tabele
+      <span class="mut">【LINK PREDLOŠKA — ovde ide URL Google tabele predloška】</span>,
+      odaberi <i>Datoteka → Napravi kopiju</i>. U kopiji otvori <i>Proširenja → Apps Script</i>,
+      zalijepi <b>Code.gs</b>, provjeri <b>TAJNI_KLJUC</b> i deploy-aj kao <b>Web app</b>
+      (Execute as: Me, Access: Anyone) — kopiraj URL koji završava na <code>/exec</code>.</p>
+    <p><b>2. Postavi PC aplikaciju.</b> U WinUI aplikaciji: <i>Postavke → Google Disk sync</i> upiši
+      URL i isti tajni ključ. Besplatni Gemini API ključ dobiješ na
+      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+    <p><b>3. Skeniraj QR i gotovo.</b> U WinUI aplikaciji: <i>Postavke → 📱 Poveži mobilni telefon</i> →
+      generiši QR → skeniraj ga kamerom telefona. Ova aplikacija se automatski podesi
+      (sync URL, tajni ključ, Gemini ključ) i odmah preuzme testove s Google Diska.</p>
+    <p class="mut">Tipovi pitanja u testovima: višestruki izbor, više tačnih odgovora, tačno/netačno i
+      dopunjavanje pojma. Ulazni QR kod testa se prikazuje na Tab 1, a skeniranje učenikovih
+      rješenja (screenshot papirnog izlaznog koda) na Tab 2 — ocjene automatski putuju u dnevnik (Tab 3).</p>
+  </div>
 </section>
 
 </div>
@@ -969,12 +988,42 @@ function spremiPostavke(){
   toast('Postavke spremljene.');
 }
 
+/* ================= ČAROBNI QR KOD ZA PODEŠAVANJE =================
+ * WinUI aplikacija (Postavke → 'Poveži mobilni telefon') generiše QR sa adresom:
+ *   <osnova PWA>/#setup=<Base64(JSON {u,k,g,p})>
+ * Skeniranjem se ova stranica otvara, dekodira se, upisuje u localStorage i
+ * odmah se pokreće preuzimanje testova s Google Diska. */
+function obradiSetupIzUrla(){
+  const m=location.hash.match(/#setup=([^&]+)/);
+  if(!m) return false;
+  try{
+    const b64=decodeURIComponent(m[1]).replace(/\s+/g,'');
+    const bin=atob(b64);
+    const json=new TextDecoder('utf-8').decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));
+    const d=JSON.parse(json);
+    if(d.u) localStorage.setItem('gp_url', String(d.u).trim());
+    if(d.k) localStorage.setItem('gp_kljuc', String(d.k).trim());
+    if(d.g) localStorage.setItem('gp_gemini', String(d.g).trim());
+    if(d.p) localStorage.setItem('gp_baza', String(d.p).trim());
+    ucitajPostavke();
+    history.replaceState(null,'',location.pathname+location.search);
+    toast('✅ Podešavanje primljeno s PC-a — sinhronizujem s Google Diskom…', 5000);
+    prebaciTab('tab3', document.querySelector('nav button[data-tab="tab3"]'));
+    preuzmiTestove().then(()=>preuzmiKljuceve());
+    return true;
+  }catch(e){
+    toast('QR podešavanje nije u ispravnom formatu: '+e.message);
+    return false;
+  }
+}
+
 /* ================= INIT ================= */
 ucitajPostavke();
 prikaziTestove();
 prikaziPripreme();
 popuniAiSelect();
 ucitajTeme();
+obradiSetupIzUrla();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
