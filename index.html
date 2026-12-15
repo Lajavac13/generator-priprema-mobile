@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="bs">
 <head>
 <meta charset="utf-8">
@@ -74,6 +74,12 @@
     </div>
     <div id="qrUlazBox"><div id="qrUlaz"></div></div>
     <p class="mut" id="qrLinkInfo"></p>
+    <label class="mut">Link za učenike (dijeli preko Vibera/WhAppa/SMS-a):</label>
+    <div class="flex">
+      <input id="qrLinkTekuci" readonly style="flex:3;font-size:.78rem">
+      <button class="small ghost" onclick="kopirajLink()">Kopiraj</button>
+    </div>
+    <p class="mut">Kod testa (za ručni unos): <b id="qrKodTesta">—</b></p>
     <button class="ghost" onclick="sakrijQr()">Zatvori QR</button>
   </div>
 
@@ -86,6 +92,30 @@
       <input id="blicVrijeme" type="number" placeholder="s po pitanju" value="45" style="flex:1">
     </div>
     <button onclick="generisiBlic()">Generiši blic-kviz i prikaži QR</button>
+  </div>
+
+  <div class="card">
+    <h2>🗓 Sedmična priprema (AI)</h2>
+    <div class="flex">
+      <input id="prPredmet" placeholder="Predmet" style="flex:1">
+      <input id="prRazred" placeholder="Razred/Odjeljenje" style="flex:1">
+      <input id="prSedmica" placeholder="Sedmica/naslov (npr. Sedmica 12)" style="flex:2">
+    </div>
+    <textarea id="prTema" placeholder="Tema i nastava jedinica za sedmicu (npr. 'Prošlost i sadašnjost BiH, 5 nastavnih jedinica')"></textarea>
+    <button onclick="generisiSedmicu()">Generiši sedmičnu pripremu (Gemini AI)</button>
+    <div id="listaPriprema" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card">
+    <h2>🤖 AI dopuna pitanja (Gemini)</h2>
+    <p class="mut">Dodaj novih pitanja postojećem testu pomoću Google Gemini API-ja (model gemini-2.5-flash).</p>
+    <select id="aiTestSelect"></select>
+    <input id="aiTema" placeholder="Tema novih pitanja (npr. 'Osmanlijski period u BiH')">
+    <div class="flex">
+      <input id="aiBroj" type="number" value="5" min="1" max="20" placeholder="broj pitanja" style="flex:1">
+      <button style="flex:2" onclick="aiDopuni()">Dopuni test pitanjima</button>
+    </div>
+    <p class="mut" id="aiStatus"></p>
   </div>
 </section>
 
@@ -144,6 +174,8 @@
     <input id="setKljuc" type="password" placeholder="tajni ključ">
     <label class="mut">Osnova GitHub Pages (opcionalno)</label>
     <input id="setBaza" placeholder="https://lajavac13.github.io/generator-priprema-mobile">
+    <label class="mut">Google Gemini API ključ (AI dopuna — tvoj vlastiti ključ)</label>
+    <input id="setGemini" type="password" placeholder="AIza… (https://aistudio.google.com/apikey)">
     <button onclick="spremiPostavke()">Spremi postavke</button>
     <p class="mut">Podaci se čuvaju isključivo u localStorage ovog uređaja.</p>
   </div>
@@ -210,7 +242,7 @@ function prebaciTab(id, btn){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aktivan'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('aktivan'));
   $(id).classList.add('aktivan'); btn.classList.add('aktivan');
-  if(id==='tab1') prikaziTestove();
+  if(id==='tab1'){ prikaziTestove(); prikaziPripreme(); popuniAiSelect(); }
   if(id==='tab3') { prikaziDnevnik(); popuniFilere(); }
   if(id==='tab4') prikaziRaspored();
 }
@@ -231,9 +263,32 @@ function prikaziTestove(){
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
+/* ---- Google Gemini AI (vlastiti ključ svakog nastavnika) ---- */
+async function gemini(promptTekst){
+  const kljuc=(localStorage.getItem('gp_gemini')||'').trim();
+  if(!kljuc) throw new Error('Gemini API ključ nije unesen (Tab 4 → Postavke).');
+  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(kljuc),{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      contents:[{parts:[{text:promptTekst}]}],
+      generationConfig:{temperature:0.7}
+    })
+  });
+  const j=await r.json();
+  const txt=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
+  if(!txt) throw new Error(j?.error?.message || 'Prazan odgovor od Gemini API-ja.');
+  return txt;
+}
+function izvuciJson(tekst){
+  // Ukloni ```json ograde ako AI vrati formatirano
+  const m=tekst.match(/```(?:json)?\s*([\s\S]*?)```/);
+  return JSON.parse(m?m[1]:tekst);
+}
+
 let rotacijaTimer=null;
 function paketZaQr(test, grupa){
-  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, grupa:grupa==='B'?'B':'A' };
+  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, kljuc:test.pitanja.map(p=>p.t), grupa:grupa==='B'?'B':'A' };
   return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
 }
 function nacrtaQr(link, elId){
@@ -250,8 +305,11 @@ function nacrtajQrSaRotacijom(test){
   clearInterval(rotacijaTimer);
   const chk=$('chkRotacija');
   const crtaj=(grupa)=>{
-    nacrtaQr(paketZaQr(test, grupa), 'qrUlaz');
+    const link=paketZaQr(test, grupa);
+    nacrtaQr(link, 'qrUlaz');
     $('qrLinkInfo').textContent='Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=…';
+    $('qrLinkTekuci').value=link;
+    $('qrKodTesta').textContent=test.id;
   };
   crtaj('A');
   if(chk.checked){
@@ -265,6 +323,97 @@ $('chkRotacija')?.addEventListener('change', ()=>{
   if(t) nacrtajQrSaRotacijom(t);
 });
 function sakrijQr(){ clearInterval(rotacijaTimer); $('karticaQr').style.display='none'; }
+function kopirajLink(){
+  const v=$('qrLinkTekuci').value;
+  if(!v) return;
+  navigator.clipboard?.writeText(v).then(()=>toast('Link kopiran — zalijepi učenicima.'),()=>{
+    $('qrLinkTekuci').select(); document.execCommand('copy'); toast('Link kopiran.');
+  });
+}
+
+/* ---- Sedmična priprema (Gemini) ---- */
+function sviPripreme(){ return JSON.parse(localStorage.getItem('gp_pripreme')||'[]'); }
+function prikaziPripreme(){
+  const box=$('listaPriprema'); const sve=sviPripreme(); box.innerHTML='';
+  if(!sve.length){ box.innerHTML='<p class="mut">Još nema generisanih priprema.</p>'; return; }
+  sve.forEach(p=>{
+    const d=document.createElement('div'); d.className='rezRed';
+    d.innerHTML='<b>'+esc(p.predmet)+' — '+esc(p.razred)+' • '+esc(p.sedmica)+'</b><br><span class="mut" style="white-space:pre-wrap">'+esc(p.tekst)+'</span>'+
+      '<div style="margin-top:6px"><button class="small ghost" onclick="kopirajPripremu(\''+p.id+'\')">Kopiraj</button> <button class="small bad" onclick="obrisiPripremu(\''+p.id+'\')">Obriši</button></div>';
+    box.appendChild(d);
+  });
+}
+function kopirajPripremu(id){
+  const p=sviPripreme().find(x=>x.id===id); if(!p) return;
+  navigator.clipboard?.writeText(p.predmet+' — '+p.razred+' ('+p.sedmica+')\n\n'+p.tekst).then(()=>toast('Priprema kopirana.'));
+}
+function obrisiPripremu(id){
+  localStorage.setItem('gp_pripreme', JSON.stringify(sviPripreme().filter(x=>x.id!==id)));
+  prikaziPripreme();
+}
+async function generisiSedmicu(){
+  const predmet=$('prPredmet').value.trim(), razred=$('prRazred').value.trim()||'—',
+        sedmica=$('prSedmica').value.trim()||('Sedmica '+new Date().toISOString().slice(0,10)),
+        tema=$('prTema').value.trim();
+  if(!predmet||!tema){ toast('Unesi predmet i temu sedmice.'); return; }
+  try{
+    $('listaPriprema').innerHTML='<p class="mut">⏳ Gemini razmišlja…</p>';
+    const tekst=await gemini(
+      'Si asistent profesora u BiH. Napiši sedmičnu nastavnu pripremu na bosanskom jeziku.\n'+
+      'Predmet: '+predmet+' | Razred: '+razred+' | '+sedmica+' | Tema: '+tema+'\n'+
+      'Struktura: (1) ishodi učenja, (2) dan-po-dan plan (pon-pet) sa aktivnostima i vremenom, (3) materijali/pomoć, (4) zadaci za učenike, (5) kratka samoprocjena. Kratko, jasno, praktično za učenje u razredu.'
+    );
+    const sve=sviPripreme();
+    sve.unshift({ id:'pr-'+Date.now().toString(36), predmet, razred, sedmica, tema, tekst, vrijeme:new Date().toISOString() });
+    localStorage.setItem('gp_pripreme', JSON.stringify(sve));
+    prikaziPripreme();
+    toast('Sedmična priprema generisana.');
+  }catch(e){
+    $('listaPriprema').innerHTML='<p class="red">Greška: '+esc(e.message)+'</p>';
+  }
+}
+
+/* ---- AI dopuna pitanja testa ---- */
+function popuniAiSelect(){
+  const s=$('aiTestSelect'); s.innerHTML='';
+  sviTestovi().forEach(t=>{
+    const o=document.createElement('option'); o.value=t.id; o.textContent=t.naziv+' ('+t.pitanja.length+' pit.)';
+    s.appendChild(o);
+  });
+}
+async function aiDopuni(){
+  const idTesta=$('aiTestSelect').value;
+  const test=sviTestovi().find(t=>t.id===idTesta);
+  if(!test){ toast('Izaberi test.'); return; }
+  const broj=Math.min(20,Math.max(1,parseInt($('aiBroj').value,10)||5));
+  const tema=$('aiTema').value.trim() || test.naziv;
+  try{
+    $('aiStatus').textContent='⏳ Gemini generiše '+broj+' pitanja…';
+    const sirov=await gemini(
+      'Generiši '+broj+' novih pitanja s ponuđenim odgovorima na bosanskom jeziku za test: "'+test.naziv+'", tema: '+tema+'.\n'+
+      'Vrati ISKLJUČIVO čisti JSON niz bez ikakvog drugog teksta, u formatu:\n'+
+      '[{"p":"tekst pitanja","o":["A","B","C","D"],"t":1}] gdje je t indeks tačnog odgovora (0-3). Sva ponuđena odgovora moraju biti tačno 4.'
+    );
+    let nova;
+    try{ nova=izvuciJson(sirov); }catch(e){ throw new Error('AI nije vratio ispravan JSON. Probaj ponovo.'); }
+    if(!Array.isArray(nova)) throw new Error('Očekivan JSON niz pitanja.');
+    nova=nova.filter(q=>q&&q.p&&Array.isArray(q.o)&&q.o.length===4&&q.t>=0&&q.t<=3);
+    if(!nova.length) throw new Error('Nema valjanih pitanja u odgovoru.');
+    // Upis: ako je demo test, prvo ga kopiraj u gp_testovi
+    const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
+    let t2=keš.find(t=>t.id===idTesta);
+    if(!t2){ t2={...test, pitanja:test.pitanja.slice()}; keš.unshift(t2); }
+    t2.pitanja.push(...nova);
+    localStorage.setItem('gp_testovi', JSON.stringify(keš));
+    // Ažuriraj i ključ
+    const klj=sviKljucevi(); klj[idTesta]={ id:idTesta, pitanja:t2.pitanja };
+    localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+    $('aiStatus').innerHTML='<span class="green">✅ Dodano '+nova.length+' pitanja (ukupno '+t2.pitanja.length+').</span>';
+    prikaziTestove(); popuniAiSelect();
+  }catch(e){
+    $('aiStatus').innerHTML='<span class="red">Greška: '+esc(e.message)+'</span>';
+  }
+}
 
 function generisiBlic(){
   const redci=$('blicTekst').value.split('\n').map(r=>r.trim()).filter(Boolean);
@@ -543,17 +692,21 @@ function ucitajPostavke(){
   $('setUrl').value=localStorage.getItem('gp_url')||'';
   $('setKljuc').value=localStorage.getItem('gp_kljuc')||'';
   $('setBaza').value=localStorage.getItem('gp_baza')||'https://lajavac13.github.io/generator-priprema-mobile';
+  $('setGemini').value=localStorage.getItem('gp_gemini')||'';
 }
 function spremiPostavke(){
   localStorage.setItem('gp_url', $('setUrl').value.trim());
   localStorage.setItem('gp_kljuc', $('setKljuc').value.trim());
   localStorage.setItem('gp_baza', $('setBaza').value.trim());
+  localStorage.setItem('gp_gemini', $('setGemini').value.trim());
   toast('Postavke spremljene.');
 }
 
 /* ================= INIT ================= */
 ucitajPostavke();
 prikaziTestove();
+prikaziPripreme();
+popuniAiSelect();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }

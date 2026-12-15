@@ -67,6 +67,7 @@
     <p>Prikaži ovaj QR kod nastavniku — sadrži tvoje odgovore.</p>
     <div id="qrBox"><div id="qrIzlaz"></div></div>
     <p class="mut" id="izlazSazetak"></p>
+    <div id="autoBodovanje" class="card" style="display:none;text-align:left"></div>
     <button class="ghost" onclick="location.reload()">Novi učenik / ponovi</button>
   </div>
 
@@ -216,9 +217,11 @@ function odgovoriDijelovi(indxOdgovora){
   sljedeci(false);
 }
 
-function biljeziOdgovor(indxOdgovora){
+function biljeziOdgovor(indxPrikazan){
   const p = pitanjaMjesana[pitanjeIdx];
-  odgovori.push({ orig: p.orig, odabrano: indxOdgovora }); // -1 = istek vremena / bez odgovora
+  // maps the DISPLAYED (shuffled) position back to the ORIGINAL answer index
+  const origOdg = indxPrikazan >= 0 ? p.opts[indxPrikazan].orig : -1;
+  odgovori.push({ orig: p.orig, odabrano: origOdg }); // -1 = istek vremena / bez odgovora
 }
 
 function sljedeci(istek){
@@ -279,6 +282,37 @@ async function zavrsiTest(){
   });
   document.getElementById('izlazSazetak').textContent =
     'Test: '+idTesta+' • seed '+seed+' • izlasci: '+izlasci+' • van ekrana: '+vanSec+'s • potpis: '+potpis;
+
+  /* ==== AUTOMATSKO BODOVANJE (ako paket nosi ključ odgovora) ==== */
+  const box = document.getElementById('autoBodovanje');
+  if(paket && Array.isArray(paket.kljuc) && paket.kljuc.length){
+    let tacni = 0;
+    const redci = odgovori.map((o, i)=>{
+      const origPitanje = paket.pitanja[o.orig];
+      const jeTacan = o.odabrano === paket.kljuc[o.orig];
+      if(jeTacan) tacni++;
+      const odgTekst = o.odabrano >= 0 && origPitanje ? origPitanje.o[o.odabrano] : '(bez odgovora)';
+      const tacanTekst = origPitanje ? origPitanje.o[paket.kljuc[o.orig]] : '—';
+      return '<tr><td>'+(i+1)+'</td><td>'+(jeTacan?'✅':'❌')+'</td><td>'+escHtml(odgTekst)+
+             (jeTacan?'':'<br><span style="color:#8b96a5">Tačno: '+escHtml(tacanTekst)+'</span>')+'</td></tr>';
+    }).join('');
+    const uk = odgovori.length;
+    const proc = Math.round(tacni/uk*100);
+    const ocjena = proc<50?1 : proc<64?2 : proc<78?3 : proc<90?4 : 5;
+    box.innerHTML =
+      '<h2 style="margin-top:0">🎯 Tvoj rezultat</h2>'+
+      '<div style="font-size:2rem;font-weight:800;color:#39d98a">'+tacni+' / '+uk+' <span style="font-size:1.1rem;color:#8b96a5">('+proc+'%)</span></div>'+
+      '<div style="font-size:1.2rem;margin:4px 0 10px">Ocjena: <b>'+ocjena+'</b> / 5</div>'+
+      '<table style="width:100%;border-collapse:collapse;font-size:.85rem;text-align:left">'+
+      '<tr style="color:#8b96a5"><th style="padding:4px">#</th><th></th><th>Tvoj odgovor</th></tr>'+redci+'</table>';
+    box.style.display='block';
+  } else {
+    box.style.display='none';
+  }
+}
+
+function escHtml(s){
+  return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
 /* ============ START ============ */
