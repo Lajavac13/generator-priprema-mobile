@@ -117,6 +117,55 @@
     </div>
     <p class="mut" id="aiStatus"></p>
   </div>
+
+  <div class="card">
+    <h2>🧠 Test iz nastavnih tema (AI)</h2>
+    <p class="mut">Baza tema iz nastavnih planova (ista kao u WinUI aplikaciji). Označi pojedinačne teme/jedinice pa generiši test u miješanim tipovima pitanja.</p>
+    <div class="flex">
+      <select id="tmNivo" onchange="ucitajTeme()"></select>
+      <select id="tmBlok" onchange="prikaziTemeBloka()"></select>
+    </div>
+    <div id="tmLista" style="max-height:230px;overflow:auto;margin:6px 0"></div>
+    <div class="flex">
+      <input id="tmNaziv" placeholder="Naziv testa (opcionalno)" style="flex:2">
+      <input id="tmBroj" type="number" value="10" min="1" max="30" placeholder="broj pitanja" style="flex:1">
+    </div>
+    <div class="flex" style="flex-wrap:wrap;gap:10px">
+      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="mcq" checked style="width:auto"> Višestruki izbor</label>
+      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="multi" checked style="width:auto"> Više tačnih</label>
+      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="tf" checked style="width:auto"> Tačno/Netačno</label>
+      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="fill" checked style="width:auto"> Dopuni pojam</label>
+    </div>
+    <button onclick="generisiTemaTest()">Generiši test iz tema (Gemini AI)</button>
+    <p class="mut" id="tmStatus"></p>
+  </div>
+
+  <div class="card">
+    <h2>➕ Novi test (ručni unos)</h2>
+    <div class="flex">
+      <input id="ntNaziv" placeholder="Naziv testa (npr. Kontrolni — VII-a)" style="flex:2">
+      <input id="ntOdjeljenje" placeholder="Odjeljenje (npr. VII-a)" style="flex:1">
+      <input id="ntVrijeme" type="number" placeholder="s po pitanju" value="60" style="flex:1">
+    </div>
+    <div id="ntPitanja"></div>
+    <div class="flex" style="flex-wrap:wrap;gap:6px">
+      <button class="small ghost" onclick="dodajNtRed('mcq')">+ Višestruki izbor</button>
+      <button class="small ghost" onclick="dodajNtRed('multi')">+ Više tačnih</button>
+      <button class="small ghost" onclick="dodajNtRed('tf')">+ Tačno/Netačno</button>
+      <button class="small ghost" onclick="dodajNtRed('fill')">+ Dopuni pojam</button>
+    </div>
+    <h3 style="margin:12px 0 4px">📋 Brzi uvoz iz Worda</h3>
+    <p class="mut">Zalijepi kompletan test — tip se prepoznaje po retku:<br>
+      <code>Pitanje | A | B | C | D | 2</code> — višestruki izbor (broj tačnog)<br>
+      <code>Pitanje | A | B | C | D | A,C</code> — više tačnih (slova)<br>
+      <code>Pitanje | T</code> ili <code>Pitanje | N</code> — tačno/netačno<br>
+      <code>Dopuni: Glavni grad BiH je ___ | Sarajevo</code> — dopuni pojam</p>
+    <textarea id="ntUvoz" placeholder="Zalijepi tekst iz Worda ovdje…"></textarea>
+    <button class="ghost" onclick="uvjedjiWord()">Uvezi iz Worda u pitanja iznad</button>
+    <div style="height:8px"></div>
+    <button onclick="spremiNoviTest()">💾 Spremi test i prikaži QR</button>
+    <p class="mut" id="ntStatus"></p>
+  </div>
 </section>
 
 <!-- ============ TAB 2: SKENER REZULTATA ============ -->
@@ -190,6 +239,7 @@
   <button data-tab="tab4" onclick="prebaciTab('tab4',this)"><span class="ic">⚙️</span>Još</button>
 </nav>
 
+<script src="teme.js"></script>
 <script>
 'use strict';
 /* ================= POMOĆNE ================= */
@@ -286,9 +336,199 @@ function izvuciJson(tekst){
   return JSON.parse(m?m[1]:tekst);
 }
 
+/* ---- Tipovi pitanja: mcq (jedan tačan), multi (više tačnih), tf (tačno/netačno), fill (dopuni) ---- */
+function specJSONTipova(){
+  return 'Vrati ISKLJUČIVO čisti JSON niz bez ikakvog drugog teksta. Svako pitanje ima polje "tip":\n'+
+    '{"tip":"mcq","p":"tekst pitanja","o":["A","B","C","D"],"t":1} — tačno 4 ponuđena odgovora, t je indeks tačnog (0-3)\n'+
+    '{"tip":"multi","p":"tekst pitanja","o":["A","B","C","D"],"t":[0,2]} — više tačnih odgovora, t je niz indeksa\n'+
+    '{"tip":"tf","p":"iskaz","t":0} — tačno/netačno (t=0 Tačno, t=1 Netačno, bez polja o)\n'+
+    '{"tip":"fill","p":"Dopuni: Glavni grad BiH je ___","a":["Sarajevo"]}\n'+
+    ' — učenik upisuje pojam; "a" je lista prihvaćenih odgovora (uklj. sinonime).\n';
+}
+function normalizirajPitanje(q){
+  if(!q||!q.p) return null;
+  const tip=q.tip||'mcq';
+  if(tip==='fill'){
+    const a=(Array.isArray(q.a)?q.a:(q.a?[q.a]:[])).map(String).map(s=>s.trim()).filter(Boolean);
+    if(!a.length) return null;
+    return {p:String(q.p), tip:'fill', o:[], a};
+  }
+  if(!Array.isArray(q.o)||q.o.length<2) return null;
+  const o=q.o.map(String).slice(0,4);
+  if(tip==='tf') return {p:String(q.p), tip:'tf', o:['Tačno','Netačno'], t:(+q.t===1?1:0)};
+  const uIns=(x)=>{ const n=Array.isArray(x)?x:[x]; return [...new Set(n.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<o.length))]; };
+  if(tip==='multi'){ const t=uIns(q.t); return t.length? {p:String(q.p), tip:'multi', o, t} : null; }
+  const t=+q.t;
+  return (Number.isInteger(t)&&t>=0&&t<o.length) ? {p:String(q.p), tip:'mcq', o, t} : null;
+}
+
+/* ---- Baza nastavnih tema (teme.js — ista kao u WinUI aplikaciji) ---- */
+function bazaTema(){ return (window.GP_TEME && window.GP_TEME.nivoi) || {}; }
+function ucitajTeme(){
+  const t=bazaTema(), sel=$('tmNivo');
+  if(!sel.options.length){
+    const nivoi=Object.keys(t);
+    if(!nivoi.length){ $('tmLista').innerHTML='<p class="mut">Baza tema nije učitana (datoteka teme.js).</p>'; return; }
+    nivoi.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+  }
+  const blok=$('tmBlok'); blok.innerHTML='';
+  const jed=t[sel.value]||[];
+  [...new Set(jed.map(j=>j.blok).filter(Boolean))].forEach(b=>{
+    const o=document.createElement('option'); o.value=b; o.textContent=b; blok.appendChild(o);
+  });
+  prikaziTemeBloka();
+}
+function prikaziTemeBloka(){
+  const t=bazaTema();
+  const jed=(t[$('tmNivo').value]||[]).filter(j=>j.blok===$('tmBlok').value);
+  const box=$('tmLista'); box.innerHTML='';
+  if(!jed.length){ box.innerHTML='<p class="mut">Nema jedinica za ovaj izbor.</p>'; return; }
+  jed.forEach(j=>{
+    const d=document.createElement('label');
+    d.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem';
+    d.innerHTML='<input type="checkbox" class="tmCheck" value="'+esc(j.tema)+'" style="width:auto;margin:0"> <span>'+esc(j.tema)+'</span>';
+    box.appendChild(d);
+  });
+}
+async function generisiTemaTest(){
+  const izabrane=[...document.querySelectorAll('.tmCheck:checked')].map(c=>c.value);
+  if(!izabrane.length){ toast('Označi bar jednu nastavnu temu/jedinicu.'); return; }
+  const tipovi=[...document.querySelectorAll('.tmTip:checked')].map(c=>c.value);
+  if(!tipovi.length){ toast('Označi bar jedan tip pitanja.'); return; }
+  const broj=Math.min(30,Math.max(1,parseInt($('tmBroj').value,10)||10));
+  const nivo=$('tmNivo').value||'';
+  const predmet=(window.GP_TEME&&window.GP_TEME.predmet)||'nastava';
+  const naziv=$('tmNaziv').value.trim() || ('Test — '+izabrane[0]+(izabrane.length>1?' i '+izabrane.length+' tema':''));
+  try{
+    $('tmStatus').innerHTML='⏳ Gemini generiše test iz '+izabrane.length+' tema…';
+    const sirov=await gemini(
+      'Generiši '+broj+' pitanja na bosanskom jeziku za učenike ('+nivo+', predmet: '+predmet+') iz SLJEDEĆIH nastavnih tema/jedinica — korisi iskljivo njihov sadržaj:\n'+
+      izabrane.map(x=>'• '+x).join('\n')+'\n'+
+      'Rasporedi pitanja u miješanim tipovima. Koristi tipove: '+tipovi.join(', ')+'.\n'+
+      specJSONTipova()
+    );
+    let nova;
+    try{ nova=izvuciJson(sirov); }catch(e){ throw new Error('AI nije vratio ispravan JSON. Probaj ponovo.'); }
+    if(!Array.isArray(nova)) throw new Error('Očekivan JSON niz pitanja.');
+    nova=nova.map(normalizirajPitanje).filter(Boolean);
+    if(!nova.length) throw new Error('Nema valjanih pitanja u odgovoru.');
+    const test=upisiNoviTest({
+      id:'tema-'+Date.now().toString(36),
+      naziv, odjeljenje:nivo, trajanjeSec:60, pitanja:nova
+    });
+    $('tmStatus').innerHTML='<span class="green">✅ Test generisan: '+nova.length+' pitanja. QR kod je prikazan iznad.</span>';
+    prikaziUlazniQr(test);
+  }catch(e){
+    $('tmStatus').innerHTML='<span class="red">Greška: '+esc(e.message)+'</span>';
+  }
+}
+
+/* ---- Novi test: ručni unos + brzi uvoz iz Worda ---- */
+const TIP_NAZIV={mcq:'Višestruki izbor', multi:'Više tačnih odgovora', tf:'Tačno/Netačno', fill:'Dopuni pojam'};
+let ntBrojac=0;
+function dodajNtRed(tip, pod={}){
+  const box=$('ntPitanja');
+  const i=++ntBrojac;
+  const d=document.createElement('div');
+  d.className='stavka'; d.id='ntRed'+i; d.dataset.tip=tip;
+  let h='<div class="flex" style="margin-bottom:4px"><b class="mut">'+(box.children.length+1)+'. '+TIP_NAZIV[tip]+'</b>'+
+        '<button class="small bad" style="margin-left:auto" onclick="obrisiNtRed('+i+')">Obriši</button></div>';
+  h+='<input class="ntP" placeholder="Tekst pitanja'+(tip==='fill'?' (može sadržavati prazninu: ___)':'')+'" value="'+esc(pod.p||'')+'">';
+  if(tip==='mcq'||tip==='multi'){
+    const o=pod.o||[];
+    h+='<div class="flex">'+[0,1,2,3].map(j=>'<input class="ntO" placeholder="'+('ABCD'[j])+')" style="flex:1" value="'+esc(o[j]||'')+'">').join('')+'</div>';
+    h+='<input class="ntT" placeholder="'+(tip==='mcq'?'Tačan odgovor (1-4 ili A-D)':'Tačni odgovori (npr. A,C ili 1,3)')+'" value="'+esc(pod.t||'')+'">';
+  }else if(tip==='tf'){
+    h+='<select class="ntT"><option value="0"'+(pod.t==='0'?' selected':'')+'>Tačno (T)</option><option value="1"'+(pod.t==='1'?' selected':'')+'>Netačno (N)</option></select>';
+  }else{
+    h+='<input class="ntT" placeholder="Prihvaćeni odgovori (razdijeli zarezom ili /)" value="'+esc(pod.t||'')+'">';
+  }
+  d.innerHTML=h; box.appendChild(d);
+}
+function obrisNtRed(i){ const r=$('ntRed'+i); if(r) r.remove(); }
+function uveziRedditak(r){
+  const dij=r.split('|').map(s=>s.trim());
+  if(dij.length<2||!dij[0]) return null;
+  const p=dij[0], ost=dij.slice(1);
+  if(/^dopuni\s*:/i.test(p)) return {tip:'fill', p:p.replace(/^dopuni\s*:/i,'').trim(), t:ost.join(' / ')};
+  if(ost.length===1&&/^[tn]$/i.test(ost[0])) return {tip:'tf', p, t:ost[0].toLowerCase()==='t'?'0':'1'};
+  const last=ost[ost.length-1];
+  if(/^[A-Da-d]([,\s\/+-][A-Da-d])+$/.test(last)){
+    const idx=[...new Set(last.split(/[,\/\s+-]+/).map(x=>x.toUpperCase().charCodeAt(0)-65).filter(n=>n>=0&&n<4))];
+    if(idx.length>1) return {tip:'multi', p, o:ost.slice(0,4), t:idx.join(',')};
+  }
+  if(/^\d+$/.test(last)&&ost.length>=4){
+    const n=+last;
+    if(n>=1&&n<=Math.min(4,ost.length-1)) return {tip:'mcq', p, o:ost.slice(0,4), t:String(n-1)};
+  }
+  if(/^[\d]+([,\s\/+-][\d]+)*$/.test(last)&&ost.length>=5){
+    const idx=[...new Set(last.split(/[,\/\s+-]+/).map(x=>+x-1).filter(n=>n>=0&&n<4))];
+    if(idx.length>1) return {tip:'multi', p, o:ost.slice(0,4), t:idx.join(',')};
+  }
+  return null;
+}
+function uvjedjiWord(){
+  const redci=$('ntUvoz').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  let uvezeno=0, preskočeno=0;
+  redci.forEach(r=>{
+    const q=uveziRedditak(r);
+    if(q){ dodajNtRed(q.tip, q); uvezeno++; } else preskočeno++;
+  });
+  $('ntStatus').innerHTML=uvezeno
+    ? '<span class="green">✅ Uvezeno '+uvezeno+' pitanja'+(preskočeno?' (preskočeno '+preskočeno+' redaka)':'')+' — dopuni prazna polja i spremi test.</span>'
+    : '<span class="red">Nijedan redak nije prepoznat. Provjeri format (vidi upute iznad).</span>';
+}
+function upisiNoviTest(test){
+  const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
+  keš.unshift(test); localStorage.setItem('gp_testovi', JSON.stringify(keš));
+  const klj=sviKljucevi();
+  klj[test.id]={ id:test.id, pitanja:test.pitanja, odjeljenje:test.odjeljenje||'' };
+  localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+  prikaziTestove(); popuniAiSelect();
+  return test;
+}
+function spremiNoviTest(){
+  const redovi=[...$('ntPitanja').children].map(d=>{
+    const tip=d.dataset.tip;
+    const p=d.querySelector('.ntP').value.trim();
+    if(!p) return null;
+    if(tip==='mcq'||tip==='multi'){
+      let o=[...d.querySelectorAll('.ntO')].map(x=>x.value.trim());
+      o=o.filter(Boolean); while(o.length<4&&tip==='mcq') o.push('—');
+      if(o.length<2) return null;
+      const indeksi=[...new Set(d.querySelector('.ntT').value.split(/[,\/\s+-]+/).filter(Boolean).map(x=>{
+        if(/^[A-Da-d]$/.test(x)) return x.toUpperCase().charCodeAt(0)-65;
+        const n=+x; return Number.isInteger(n)?n-1:NaN;
+      }).filter(n=>n>=0&&n<4))];
+      if(!indeksi.length) return null;
+      if(tip==='mcq') return {p, tip:'mcq', o:o.slice(0,4), t:indeksi[0]};
+      return {p, tip:'multi', o:o.slice(0,4), t:indeksi};
+    }
+    if(tip==='tf') return {p, tip:'tf', o:['Tačno','Netačno'], t:+d.querySelector('.ntT').value===1?1:0};
+    const a=d.querySelector('.ntT').value.split(/[,\/;]/).map(s=>s.trim()).filter(Boolean);
+    if(!a.length) return null;
+    return {p, tip:'fill', o:[], a};
+  }).filter(Boolean);
+  if(!redovi.length){ $('ntStatus').innerHTML='<span class="red">Dodaj bar jedno valjano pitanje (ručno ili uvozom iz Worda).</span>'; return; }
+  const test=upisiNoviTest({
+    id:'rc-'+Date.now().toString(36),
+    naziv: $('ntNaziv').value.trim()||'Novi test',
+    odjeljenje: $('ntOdjeljenje').value.trim()||'—',
+    trajanjeSec: parseInt($('ntVrijeme').value,10)||60,
+    pitanja: redovi
+  });
+  $('ntStatus').innerHTML='<span class="green">✅ Test spremljen: '+redovi.length+' pitanja. QR kod je prikazan iznad.</span>';
+  prikaziUlazniQr(test);
+}
+
 let rotacijaTimer=null;
+function kljucVrijednost(p){
+  // mcq/tf: broj; multi: niz indeksa; fill: lista prihvaćenih odgovora
+  if(p.tip==='fill') return p.a||[];
+  return p.t;
+}
 function paketZaQr(test, grupa){
-  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, kljuc:test.pitanja.map(p=>p.t), grupa:grupa==='B'?'B':'A' };
+  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, kljuc:test.pitanja.map(kljucVrijednost), grupa:grupa==='B'?'B':'A' };
   return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
 }
 function nacrtaQr(link, elId){
@@ -390,14 +630,13 @@ async function aiDopuni(){
   try{
     $('aiStatus').textContent='⏳ Gemini generiše '+broj+' pitanja…';
     const sirov=await gemini(
-      'Generiši '+broj+' novih pitanja s ponuđenim odgovorima na bosanskom jeziku za test: "'+test.naziv+'", tema: '+tema+'.\n'+
-      'Vrati ISKLJUČIVO čisti JSON niz bez ikakvog drugog teksta, u formatu:\n'+
-      '[{"p":"tekst pitanja","o":["A","B","C","D"],"t":1}] gdje je t indeks tačnog odgovora (0-3). Sva ponuđena odgovora moraju biti tačno 4.'
+      'Generiši '+broj+' novih pitanja MJEŠANIH TIPOVA (mcq, multi, tf i fill) na bosanskom jeziku za test: "'+test.naziv+'", tema: '+tema+'.\n'+
+      specJSONTipova()
     );
     let nova;
     try{ nova=izvuciJson(sirov); }catch(e){ throw new Error('AI nije vratio ispravan JSON. Probaj ponovo.'); }
     if(!Array.isArray(nova)) throw new Error('Očekivan JSON niz pitanja.');
-    nova=nova.filter(q=>q&&q.p&&Array.isArray(q.o)&&q.o.length===4&&q.t>=0&&q.t<=3);
+    nova=nova.map(normalizirajPitanje).filter(Boolean);
     if(!nova.length) throw new Error('Nema valjanih pitanja u odgovoru.');
     // Upis: ako je demo test, prvo ga kopiraj u gp_testovi
     const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
@@ -510,16 +749,44 @@ async function obradiIzlazniQr(kod){
   let bodovi=0, ukupno=0, detalji=[], greskaKljuca=!kljuc;
 
   if(kljuc){
+    // parovi: 'orig:odg' gdje je odg broj (mcq/tf), '0.2' (multi), URL-encoded tekst (fill) ili -1
     const parovi=paroviStr.split(',').filter(Boolean).map(s=>{
-      const [o,a]=s.split(':').map(Number); return {orig:o, odabrano:a};
+      const ci=s.indexOf(':');
+      const orig=+s.slice(0,ci);
+      let odabrano=s.slice(ci+1);
+      // fill odgovori su URL-encoded tekst; brojevi/nizovi ostaju kakvi jesu
+      if(!/^-?\d+(\.\d+)*$/.test(odabrano)) odabrano=decodeURIComponent(odabrano);
+      return {orig, odabrano};
     });
+    const norm=s=>String(s??'').trim().toLowerCase().replace(/\s+/g,' ');
     kljuc.pitanja.forEach((p,i)=>{
       const rec=parovi.find(x=>x.orig===i);
-      const odab=rec?rec.odabrano:-1;
-      const tacan=(odab===p.t);
+      const tip=p.tip||'mcq';
+      let tacan=false, odaberniTekst='(bez odgovora / istek)', tekuciTekst='—';
+      if(tip==='fill'){
+        const tacanOdg=(p.a||[]);
+        tekuciTekst=tacanOdg.join(' / ')||'—';
+        if(rec && rec.odabrano!=='-1'){
+          odaberniTekst=rec.odabrano;
+          tacan=tacanOdg.some(a=>norm(a)===norm(rec.odabrano));
+        }
+      }else if(tip==='multi' || Array.isArray(p.t)){
+        const tacni=(Array.isArray(p.t)?p.t:[]).map(Number);
+        tekuciTekst=tacni.map(x=>p.o[x]).filter(Boolean).join(' / ')||'—';
+        if(rec && rec.odabrano!==-1){
+          const moj=String(rec.odabrano).split('.').filter(x=>x!=='').map(Number);
+          odaberniTekst=moj.map(x=>p.o[x]).filter(Boolean).join(' / ')||'(bez odgovora)';
+          tacan=moj.length===tacni.length && moj.slice().sort((a,b)=>a-b).every((v,j)=>v===tacni.slice().sort((a,b)=>a-b)[j]);
+        }
+      }else{
+        const odab=rec?+rec.odabrano:-1;
+        tekuciTekst=p.o[p.t]??'—';
+        odaberniTekst=odab>=0&&p.o[odab]?p.o[odab]:'(bez odgovora / istek)';
+        tacan=(odab===p.t);
+      }
       if(tacan) bodovi++;
       ukupno++;
-      detalji.push({i:i+1, pitanje:p.p, tacan, odaberniTekst: odab>=0? p.o[odab] : '(bez odgovora / istek)', tekuciTekst:p.o[p.t]});
+      detalji.push({i:i+1, pitanje:p.p, tacan, odaberniTekst, tekuciTekst});
     });
   }
   const proc = ukupno ? Math.round(bodovi/ukupno*100) : 0;
@@ -707,6 +974,7 @@ ucitajPostavke();
 prikaziTestove();
 prikaziPripreme();
 popuniAiSelect();
+ucitajTeme();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }

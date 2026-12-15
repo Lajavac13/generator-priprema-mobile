@@ -18,9 +18,11 @@
   h2{font-size:1.05rem;margin:2px 0 8px}
   button{background:var(--acc);color:#04101f;border:0;border-radius:10px;padding:14px 18px;font-size:1rem;font-weight:700;width:100%;cursor:pointer}
   button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3442;background:#10151d;color:var(--txt);font-size:1rem;margin:6px 0}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3442;background:#10151d;color:var(--txt);font-size:1rem;margin:6px 0;user-select:text;-webkit-user-select:text}
   .tacgumb{display:block;width:100%;text-align:left;background:#10151d;color:var(--txt);border:1px solid #2b3442;border-radius:12px;padding:14px;margin:8px 0;font-weight:600;font-size:1rem}
   .tacgumb:active{border-color:var(--acc)}
+  .tacgumb.izabran{border-color:var(--acc);background:#12233a;box-shadow:inset 0 0 0 1px var(--acc)}
+  .tipBadge{display:inline-block;background:#12233a;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:3px 9px;font-size:.75rem;margin:0 0 6px}
   .red{color:var(--bad);font-weight:700}
   .mut{color:var(--mut);font-size:.85rem}
   .bar{height:8px;background:#2b3442;border-radius:4px;overflow:hidden;margin:8px 0}
@@ -175,7 +177,51 @@ function prikaziPitanje(){
   const box = document.getElementById('odgovori');
   box.innerHTML='';
   const slova=['A','B','C','D'];
-  // p.opts = [{t: tekst, orig: izvorni indeks}] — boje odgovora su također promiješane
+
+  if(p.tip==='fill'){
+    // DOPUNI POJAM — slobodan unos teksta
+    const ozn=document.createElement('span'); ozn.className='tipBadge'; ozn.textContent='✏️ Dopuni pojam';
+    box.appendChild(ozn);
+    const inp=document.createElement('input');
+    inp.id='ulazFill'; inp.placeholder='Upiši pojam ili riječ…'; inp.autocomplete='off';
+    box.appendChild(inp);
+    const b=document.createElement('button');
+    b.textContent='Potvrdi odgovor';
+    b.onclick=()=>{ const v=inp.value.trim(); if(!v){ inp.focus(); return; } odgovoriDijelovi('f:'+v); };
+    box.appendChild(b);
+    inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); b.click(); } });
+    pokreniTajmer();
+    return;
+  }
+
+  if(p.tip==='multi'){
+    // VIŠE TAČNIH ODGOVORA — prekidačke opcije + Potvrdi
+    const ozn=document.createElement('span'); ozn.className='tipBadge'; ozn.textContent='☑️ Više tačnih odgovora — označi sve, pa Potvrdi';
+    box.appendChild(ozn);
+    p.opts.forEach((o,i)=>{
+      const b=document.createElement('button');
+      b.className='tacgumb';
+      b.dataset.orig=o.orig;
+      b.textContent = slova[i]+'. '+o.t;
+      b.onclick=()=>b.classList.toggle('izabran');
+      box.appendChild(b);
+    });
+    const potv=document.createElement('button');
+    potv.textContent='Potvrdi odgovore';
+    potv.onclick=()=>{
+      const izabrane=[...box.querySelectorAll('.tacgumb.izabran')].map(x=>x.dataset.orig);
+      odgovoriDijelovi('m:'+(izabrane.length?izabrane.join('.'):'-1'));
+    };
+    box.appendChild(potv);
+    pokreniTajmer();
+    return;
+  }
+
+  // mcq / tf — jedan tačan odgovor (tf: dvije opcije Tačno/Netačno)
+  if(p.tip==='tf'){
+    const ozn=document.createElement('span'); ozn.className='tipBadge'; ozn.textContent='⚖️ Tačno ili netačno?';
+    box.appendChild(ozn);
+  }
   p.opts.forEach((o,i)=>{
     const b=document.createElement('button');
     b.className='tacgumb';
@@ -209,19 +255,28 @@ function pokreniTajmer(){
   bar.style.width='100%';
 }
 
-function odgovoriDijelovi(indxOdgovora){
+function odgovoriDijelovi(val){
   if(zakljucano) return;
   zakljucano=true;
   clearInterval(tajmerId);
-  biljeziOdgovor(indxOdgovora);
+  biljeziOdgovor(val);
   sljedeci(false);
 }
 
-function biljeziOdgovor(indxPrikazan){
+function biljeziOdgovor(val){
   const p = pitanjaMjesana[pitanjeIdx];
-  // maps the DISPLAYED (shuffled) position back to the ORIGINAL answer index
-  const origOdg = indxPrikazan >= 0 ? p.opts[indxPrikazan].orig : -1;
-  odgovori.push({ orig: p.orig, odabrano: origOdg }); // -1 = istek vremena / bez odgovora
+  // val: broj (prikazani indeks opcije), 'm:0.2' (multi), 'f:tekst' (fill) ili -1 (istek/bez odgovora)
+  let odabrano;
+  if(val===-1 || val==='-1'){
+    odabrano=-1;
+  }else if(typeof val==='string' && val.startsWith('m:')){
+    odabrano = val.slice(2).split('.').filter(x=>x!=='').map(Number);
+  }else if(typeof val==='string' && val.startsWith('f:')){
+    odabrano = val.slice(2);
+  }else{
+    odabrano = p.opts[val] ? p.opts[val].orig : -1; // maps DISPLAYED (shuffled) position to ORIGINAL index
+  }
+  odgovori.push({ orig: p.orig, odabrano });
 }
 
 function sljedeci(istek){
@@ -251,10 +306,10 @@ document.addEventListener('visibilitychange', ()=>{
     u.style.display='none';
   }
 });
-//sprječi desni klik / kopiranje
-document.addEventListener('contextmenu', e=>e.preventDefault());
-document.addEventListener('copy', e=>e.preventDefault());
-document.addEventListener('selectstart', e=>e.preventDefault());
+//sprječi desni klik / kopiranje (osim u poljima za unos — tip 'fill')
+document.addEventListener('contextmenu', e=>{ if(e.target.tagName!=='INPUT') e.preventDefault(); });
+document.addEventListener('copy', e=>{ if(e.target.tagName!=='INPUT') e.preventDefault(); });
+document.addEventListener('selectstart', e=>{ if(e.target.tagName!=='INPUT') e.preventDefault(); });
 
 /* ============ ILAZ: SHA-256 potpis + QR ============ */
 async function sha256hex(text){
@@ -271,7 +326,8 @@ async function zavrsiTest(){
 
   const idTesta = (paket && paket.id) || 'nepoznato';
   // Format parova: origPitanje:odabranoOdgovor (-1 = bez odgovora)
-  const parovi = odgovori.map(o=>o.orig+':'+o.odabrano).join(',');
+  const kodirajOdg = od => Array.isArray(od) ? od.join('.') : typeof od === 'string' ? encodeURIComponent(od) : String(od);
+  const parovi = odgovori.map(o=>o.orig+':'+kodirajOdg(o.odabrano)).join(',');
   const tijelo = 'GP1|'+idTesta+'|'+seed+'|'+imeUcenika+'|'+parovi+'|'+izlasci+'x'+vanSec+'s';
   const potpis = (await sha256hex(tijelo)).slice(0,6);
   const kod = tijelo+'|'+potpis;
@@ -289,10 +345,10 @@ async function zavrsiTest(){
     let tacni = 0;
     const redci = odgovori.map((o, i)=>{
       const origPitanje = paket.pitanja[o.orig];
-      const jeTacan = o.odabrano === paket.kljuc[o.orig];
+      const jeTacan = procijeniTacnost(origPitanje, paket.kljuc[o.orig], o.odabrano);
       if(jeTacan) tacni++;
-      const odgTekst = o.odabrano >= 0 && origPitanje ? origPitanje.o[o.odabrano] : '(bez odgovora)';
-      const tacanTekst = origPitanje ? origPitanje.o[paket.kljuc[o.orig]] : '—';
+      const odgTekst = tekstOdgovora(origPitanje, o.odabrano);
+      const tacanTekst = tekstTasnogOdgovora(origPitanje, paket.kljuc[o.orig]);
       return '<tr><td>'+(i+1)+'</td><td>'+(jeTacan?'✅':'❌')+'</td><td>'+escHtml(odgTekst)+
              (jeTacan?'':'<br><span style="color:#8b96a5">Tačno: '+escHtml(tacanTekst)+'</span>')+'</td></tr>';
     }).join('');
@@ -309,6 +365,42 @@ async function zavrsiTest(){
   } else {
     box.style.display='none';
   }
+}
+
+/* ============ BODOVANJE SVIH TIPOVA PITANJA (mcq / multi / tf / fill) ============ */
+function normTekst(s){ return String(s??'').trim().toLowerCase().replace(/\s+/g,' '); }
+function tipPitanja(p, k){
+  if(p && p.tip) return p.tip;
+  if(Array.isArray(k)) return 'multi';
+  return 'mcq';
+}
+function procijeniTacnost(p, k, odabrano){
+  const tip = tipPitanja(p, k);
+  if(tip==='fill'){
+    if(typeof odabrano!=='string' || !odabrano) return false;
+    const n = normTekst(odabrano);
+    return ((p && p.a) || []).some(a=>normTekst(a)===n);
+  }
+  if(tip==='multi' || Array.isArray(k)){
+    if(!Array.isArray(odabrano) || !odabrano.length) return false;
+    const tacni = (Array.isArray(k) ? k : [k]).map(Number).sort((a,b)=>a-b);
+    const moj = odabrano.map(Number).sort((a,b)=>a-b);
+    return moj.length===tacni.length && moj.every((v,i)=>v===tacni[i]);
+  }
+  return odabrano===k;
+}
+function tekstOdgovora(p, odabrano){
+  if(!p) return '(bez odgovora)';
+  const tip = tipPitanja(p, null);
+  if(tip==='fill') return (typeof odabrano==='string' && odabrano) ? odabrano : '(bez odgovora)';
+  if(Array.isArray(odabrano)) return odabrano.map(i=>p.o[i]).filter(Boolean).join(' / ') || '(bez odgovora)';
+  return odabrano>=0 && p.o[odabrano] ? p.o[odabrano] : '(bez odgovora)';
+}
+function tekstTasnogOdgovora(p, k){
+  if(!p) return '—';
+  if(tipPitanja(p,k)==='fill') return ((p.a)||[]).join(' / ') || '—';
+  if(Array.isArray(k)) return k.map(i=>p.o[i]).filter(Boolean).join(' / ') || '—';
+  return p.o[k] ?? '—';
 }
 
 function escHtml(s){
@@ -328,8 +420,10 @@ document.getElementById('btnStart').onclick = async ()=>{
   // Promiješaj redoslijed PITANJA i ponuđenih ODGOVORA (isti seed za nastavnika pri provjeri).
   const rand2 = rng(seed*7+13);
   pitanjaMjesana = promjesaj(paket.pitanja, rand2).map((p, novoIdx)=>{
-    const opts = p.o.map((t,origIdx)=>({t, orig:origIdx}));
-    return { p: p.p, orig: paket.pitanja.indexOf(p), opts: promjesaj(opts, rng(seed+novoIdx*31)) };
+    // Normalizacija tipa: stari paketi nemaju 'tip' — t kao niz => multi, inače mcq.
+    const tip = p.tip || (Array.isArray(p.t) ? 'multi' : 'mcq');
+    const opts = (p.o||[]).map((t,origIdx)=>({t, orig:origIdx})).filter(o=>o.t && o.t!=='—');
+    return { p: p.p, tip, a: p.a||[], orig: paket.pitanja.indexOf(p), opts: promjesaj(opts, rng(seed+novoIdx*31)) };
   });
 
   document.getElementById('ekranUlog').classList.add('hidden');
