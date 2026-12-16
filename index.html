@@ -542,13 +542,9 @@ function spremiNoviTest(){
 }
 
 let rotacijaTimer=null;
-function kljucVrijednost(p){
-  // mcq/tf: broj; multi: niz indeksa; fill: lista prihvaćenih odgovora
-  if(p.tip==='fill') return p.a||[];
-  return p.t;
-}
 function paketZaQr(test, grupa){
-  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, kljuc:test.pitanja.map(kljucVrijednost), grupa:grupa==='B'?'B':'A' };
+  // U paketu NOVO nema ključa ni tačnih odgovora — učenikov telefon ih ne vidi.
+  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, grupa:grupa==='B'?'B':'A' };
   return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
 }
 function nacrtaQr(link, elId){
@@ -754,9 +750,20 @@ async function obradiIzlazniQr(kod){
   if(dij.length<7){ toast('Neispravan format koda.'); zvuk('fail'); return; }
   const [_, idTesta, seedStr, ime, paroviStr, izlasciStr, potpis] = dij;
 
-  // Provjera SHA-256 potpisa ( prvih 6 heks znakova tijela)
+  // Blokada duplog skeniranja: isti učenik + isti test već su u dnevniku.
+  const dupl = sviRezultati().some(r=>r.idTesta===idTesta && String(r.ime).trim().toLowerCase()===String(ime).trim().toLowerCase());
+  if(dupl){
+    zvuk('fail');
+    $('karticaRezultat').style.display='block';
+    $('rezIme').innerHTML = esc(ime)+' <span class="red">⚠️ VEĆ SKENIRAN</span>';
+    $('rezDetalj').innerHTML = '<p class="red">Učenik <b>'+esc(ime)+'</b> je već evidentiran za test <b>'+esc(idTesta)+'</b>. Dupli upis je blokiran.</p>';
+    toast('Duplo skeniranje blokirano: '+ime+' — '+idTesta);
+    return;
+  }
+
+  // Provjera SHA-256 potpisa (prvih 8 heks znakova tijela koda)
   const tijelo=dij.slice(0,6).join('|');
-  const pun=(await sha256hex(tijelo)).slice(0,6);
+  const pun=(await sha256hex(tijelo)).slice(0,8);
   const autentican = pun===potpis;
 
   // Anti-cheat: "NxYs"
@@ -959,8 +966,21 @@ async function preuzmiRaspored(){
 }
 
 /* ================= TAB 4: RASPORED & POSTAVKE ================= */
-function prikaziRaspored(){
-  const pod=JSON.parse(localStorage.getItem('gp_raspored')||'null');
+/* Džepni podsjetnik: prvo raspored_podsjetnik.json (keširan offline od Service Workera),
+ * fallback na ručno preuzeti raspored sa Google Diska (localStorage). */
+async function ucitajRasporedPodatke(){
+  try{
+    const r = await fetch('raspored_podsjetnik.json');
+    if(r.ok){
+      const j = await r.json();
+      localStorage.setItem('gp_raspored', JSON.stringify(j));
+      return j;
+    }
+  }catch(e){ /* offline ili fajl nije dostupan — fallback ispod */ }
+  try{ return JSON.parse(localStorage.getItem('gp_raspored')||'null'); }catch(e){ return null; }
+}
+async function prikaziRaspored(){
+  const pod = await ucitajRasporedPodatke();
   const danas=$('rasporedDanas'), sve=$('rasporedSve');
   if(!pod){
     danas.innerHTML='<p class="mut">Nema podataka — preuzmi raspored u Tab 3 (ili pokreni sync).</p>';
@@ -1019,6 +1039,12 @@ function obradiSetupIzUrla(){
 }
 
 /* ================= INIT ================= */
+/* Osiguraj ključ za ugrađeni demo test da skener odmah radi i bez synca. */
+(function(){
+  const klj=sviKljucevi();
+  if(!klj[DEMO_TEST.id]) klj[DEMO_TEST.id]={ id:DEMO_TEST.id, pitanja:DEMO_TEST.pitanja, odjeljenje:DEMO_TEST.odjeljenje };
+  localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+})();
 ucitajPostavke();
 prikaziTestove();
 prikaziPripreme();

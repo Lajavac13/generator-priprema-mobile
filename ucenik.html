@@ -69,7 +69,6 @@
     <p>Prikaži ovaj QR kod nastavniku — sadrži tvoje odgovore.</p>
     <div id="qrBox"><div id="qrIzlaz"></div></div>
     <p class="mut" id="izlazSazetak"></p>
-    <div id="autoBodovanje" class="card" style="display:none;text-align:left"></div>
     <button class="ghost" onclick="location.reload()">Novi učenik / ponovi</button>
   </div>
 
@@ -112,7 +111,7 @@ let pitanjaMjesana = [];   // promiješan redoslijed pitanja
 let pitanjeIdx = 0;
 let odgovori = [];         // {orig, odabrano} — orig = originalni indeks pitanja u paketu
 let izlasci = 0, vanSec = 0, vanOtkad = null;
-let tajmerId = null, ostaloSec = 0;
+let tajmerId = null;
 let imeUcenika = '';
 let zakljucano = false;
 
@@ -168,7 +167,7 @@ function sekundiPoPitanju(){
   return (paket && paket.trajanjeSec) || 60;
 }
 
-function prikaziPitanje(){
+function prikaziPitanje(ostaloMs){
   const p = pitanjaMjesana[pitanjeIdx];
   document.getElementById('bPitanje').textContent = 'Pitanje '+(pitanjeIdx+1)+'/'+pitanjaMjesana.length;
   document.getElementById('bSeed').textContent = 'seed '+seed;
@@ -190,7 +189,7 @@ function prikaziPitanje(){
     b.onclick=()=>{ const v=inp.value.trim(); if(!v){ inp.focus(); return; } odgovoriDijelovi('f:'+v); };
     box.appendChild(b);
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); b.click(); } });
-    pokreniTajmer();
+    pokreniTajmer(ostaloMs);
     return;
   }
 
@@ -213,7 +212,7 @@ function prikaziPitanje(){
       odgovoriDijelovi('m:'+(izabrane.length?izabrane.join('.'):'-1'));
     };
     box.appendChild(potv);
-    pokreniTajmer();
+    pokreniTajmer(ostaloMs);
     return;
   }
 
@@ -229,30 +228,37 @@ function prikaziPitanje(){
     b.onclick=()=>odgovoriDijelovi(i);
     box.appendChild(b);
   });
-  pokreniTajmer();
+  pokreniTajmer(ostaloMs);
 }
 
-function pokreniTajmer(){
+/* STROGI TAJMER: performance.now() je monoton — promjena sata/datuma na
+ * telefonu NEMOŽE resetovati odbrojavanje. Preostalo vrijeme se takođe čuva
+ * u sessionStorage kako F5/Reload ne bi resetovao tajmer. */
+let trenutnoOstaloMs = 0;
+function pokreniTajmer(ostaloMs){
   clearInterval(tajmerId);
   zakljucano=false;
-  ostaloSec = sekundiPoPitanju();
-  const ukupno = ostaloSec;
+  const ukupnoMs = sekundiPoPitanju()*1000;
+  const startMs = (typeof ostaloMs==='number') ? Math.max(0, Math.min(ostaloMs, ukupnoMs)) : ukupnoMs;
+  const t0 = performance.now();
   const el = document.getElementById('bVrijeme');
   const bar = document.getElementById('barVrijeme');
-  tajmerId = setInterval(()=>{
-    ostaloSec--;
-    el.textContent = '⏱ '+ostaloSec+'s';
-    bar.style.width = Math.max(0,(ostaloSec/ukupno)*100)+'%';
-    bar.style.background = ostaloSec<=10 ? 'var(--bad)' : 'var(--acc)';
-    if(ostaloSec<=0){
+  sacuvajStanje(startMs); // stanje tekućeg pitanja preživljava reload
+  const tick=()=>{
+    trenutnoOstaloMs = Math.max(0, startMs-(performance.now()-t0));
+    const ost = Math.ceil(trenutnoOstaloMs/1000);
+    el.textContent = '⏱ '+ost+'s';
+    bar.style.width = Math.max(0,(trenutnoOstaloMs/ukupnoMs)*100)+'%';
+    bar.style.background = ost<=10 ? 'var(--bad)' : 'var(--acc)';
+    if(trenutnoOstaloMs<=0){
       clearInterval(tajmerId);
-      // Istek vremena: automatsko zaključavanje, bez odgovora, dalje.
-      biljeziOdgovor(-1);
+      biljeziOdgovor(-1);      // istek vremena = automatsko zaključavanje, bez odgovora
+      sacuvajStanje(0);
       sljedeci(true);
     }
-  },1000);
-  el.textContent='⏱ '+ostaloSec+'s';
-  bar.style.width='100%';
+  };
+  tajmerId = setInterval(tick, 250);
+  tick();
 }
 
 function odgovoriDijelovi(val){
@@ -260,6 +266,7 @@ function odgovoriDijelovi(val){
   zakljucano=true;
   clearInterval(tajmerId);
   biljeziOdgovor(val);
+  sacuvajStanje(trenutnoOstaloMs);
   sljedeci(false);
 }
 
@@ -295,13 +302,13 @@ function sljedeci(istek){
 document.addEventListener('visibilitychange', ()=>{
   if(document.getElementById('ekranTest').classList.contains('hidden')) return;
   if(document.hidden){
-    vanOtkad = Date.now();
+    vanOtkad = performance.now();
     izlasci++;
     const u=document.getElementById('upozorenje');
     u.style.display='block';
     u.innerHTML='🚨 <span class="red">NAPUSTIO/EŠ EKRAN!</span> Izlazaka: '+izlasci+' — nastavnik će vidjeti ovo u tvom izlaznom QR kodu.';
   }else{
-    if(vanOtkad){ vanSec += Math.round((Date.now()-vanOtkad)/1000); vanOtkad=null; }
+    if(vanOtkad!=null){ vanSec += Math.round((performance.now()-vanOtkad)/1000); vanOtkad=null; }
     const u=document.getElementById('upozorenje');
     u.style.display='none';
   }
@@ -320,7 +327,8 @@ async function sha256hex(text){
 
 async function zavrsiTest(){
   clearInterval(tajmerId);
-  if(vanOtkad){ vanSec += Math.round((Date.now()-vanOtkad)/1000); vanOtkad=null; }
+  if(vanOtkad!=null){ vanSec += Math.round((performance.now()-vanOtkad)/1000); vanOtkad=null; }
+  obrisiStanje(); // test završen — sessionStorage stanje više ne treba
   document.getElementById('ekranTest').classList.add('hidden');
   document.getElementById('ekranIzlaz').classList.remove('hidden');
 
@@ -329,7 +337,7 @@ async function zavrsiTest(){
   const kodirajOdg = od => Array.isArray(od) ? od.join('.') : typeof od === 'string' ? encodeURIComponent(od) : String(od);
   const parovi = odgovori.map(o=>o.orig+':'+kodirajOdg(o.odabrano)).join(',');
   const tijelo = 'GP1|'+idTesta+'|'+seed+'|'+imeUcenika+'|'+parovi+'|'+izlasci+'x'+vanSec+'s';
-  const potpis = (await sha256hex(tijelo)).slice(0,6);
+  const potpis = (await sha256hex(tijelo)).slice(0,8); // SHA-256 nad SVIM poljima, 8 heks znakova
   const kod = tijelo+'|'+potpis;
 
   document.getElementById('qrIzlaz').innerHTML='';
@@ -338,77 +346,34 @@ async function zavrsiTest(){
   });
   document.getElementById('izlazSazetak').textContent =
     'Test: '+idTesta+' • seed '+seed+' • izlasci: '+izlasci+' • van ekrana: '+vanSec+'s • potpis: '+potpis;
-
-  /* ==== AUTOMATSKO BODOVANJE (ako paket nosi ključ odgovora) ==== */
-  const box = document.getElementById('autoBodovanje');
-  if(paket && Array.isArray(paket.kljuc) && paket.kljuc.length){
-    let tacni = 0;
-    const redci = odgovori.map((o, i)=>{
-      const origPitanje = paket.pitanja[o.orig];
-      const jeTacan = procijeniTacnost(origPitanje, paket.kljuc[o.orig], o.odabrano);
-      if(jeTacan) tacni++;
-      const odgTekst = tekstOdgovora(origPitanje, o.odabrano);
-      const tacanTekst = tekstTasnogOdgovora(origPitanje, paket.kljuc[o.orig]);
-      return '<tr><td>'+(i+1)+'</td><td>'+(jeTacan?'✅':'❌')+'</td><td>'+escHtml(odgTekst)+
-             (jeTacan?'':'<br><span style="color:#8b96a5">Tačno: '+escHtml(tacanTekst)+'</span>')+'</td></tr>';
-    }).join('');
-    const uk = odgovori.length;
-    const proc = Math.round(tacni/uk*100);
-    const ocjena = proc<50?1 : proc<64?2 : proc<78?3 : proc<90?4 : 5;
-    box.innerHTML =
-      '<h2 style="margin-top:0">🎯 Tvoj rezultat</h2>'+
-      '<div style="font-size:2rem;font-weight:800;color:#39d98a">'+tacni+' / '+uk+' <span style="font-size:1.1rem;color:#8b96a5">('+proc+'%)</span></div>'+
-      '<div style="font-size:1.2rem;margin:4px 0 10px">Ocjena: <b>'+ocjena+'</b> / 5</div>'+
-      '<table style="width:100%;border-collapse:collapse;font-size:.85rem;text-align:left">'+
-      '<tr style="color:#8b96a5"><th style="padding:4px">#</th><th></th><th>Tvoj odgovor</th></tr>'+redci+'</table>';
-    box.style.display='block';
-  } else {
-    box.style.display='none';
-  }
 }
 
-/* ============ BODOVANJE SVIH TIPOVA PITANJA (mcq / multi / tf / fill) ============ */
-function normTekst(s){ return String(s??'').trim().toLowerCase().replace(/\s+/g,' '); }
-function tipPitanja(p, k){
-  if(p && p.tip) return p.tip;
-  if(Array.isArray(k)) return 'multi';
-  return 'mcq';
+/* ============ STANJE U sessionStorage — F5/Reload NE resetuje tajmer ============ */
+const KLJUC_STANJA = 'gp_ucenik_stanje';
+function sacuvajStanje(ostaloMs){
+  try{
+    sessionStorage.setItem(KLJUC_STANJA, JSON.stringify({
+      seed, imeUcenika, idx: pitanjeIdx, odgovori, izlasci, vanSec,
+      ostaloMs: (typeof ostaloMs==='number') ? ostaloMs : null,
+      upisanoEpoch: Date.now() // sekundarni zid-sat samo za izračun proteklog vremena preko reloada
+    }));
+  }catch(e){}
 }
-function procijeniTacnost(p, k, odabrano){
-  const tip = tipPitanja(p, k);
-  if(tip==='fill'){
-    if(typeof odabrano!=='string' || !odabrano) return false;
-    const n = normTekst(odabrano);
-    return ((p && p.a) || []).some(a=>normTekst(a)===n);
-  }
-  if(tip==='multi' || Array.isArray(k)){
-    if(!Array.isArray(odabrano) || !odabrano.length) return false;
-    const tacni = (Array.isArray(k) ? k : [k]).map(Number).sort((a,b)=>a-b);
-    const moj = odabrano.map(Number).sort((a,b)=>a-b);
-    return moj.length===tacni.length && moj.every((v,i)=>v===tacni[i]);
-  }
-  return odabrano===k;
-}
-function tekstOdgovora(p, odabrano){
-  if(!p) return '(bez odgovora)';
-  const tip = tipPitanja(p, null);
-  if(tip==='fill') return (typeof odabrano==='string' && odabrano) ? odabrano : '(bez odgovora)';
-  if(Array.isArray(odabrano)) return odabrano.map(i=>p.o[i]).filter(Boolean).join(' / ') || '(bez odgovora)';
-  return odabrano>=0 && p.o[odabrano] ? p.o[odabrano] : '(bez odgovora)';
-}
-function tekstTasnogOdgovora(p, k){
-  if(!p) return '—';
-  if(tipPitanja(p,k)==='fill') return ((p.a)||[]).join(' / ') || '—';
-  if(Array.isArray(k)) return k.map(i=>p.o[i]).filter(Boolean).join(' / ') || '—';
-  return p.o[k] ?? '—';
-}
+function obrisiStanje(){ try{ sessionStorage.removeItem(KLJUC_STANJA); }catch(e){} }
 
-function escHtml(s){
-  return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function promjesajSvaPitanja(){
+  // Promiješaj redoslijed PITANJA i ponuđenih ODGOVORA (isti seed => isti redoslijed za nastavnika).
+  const rand2 = rng(seed*7+13);
+  return promjesaj(paket.pitanja, rand2).map((p, novoIdx)=>{
+    // Normalizacija tipa: stari paketi nemaju 'tip' — t kao niz => multi, inače mcq.
+    const tip = p.tip || (Array.isArray(p.t) ? 'multi' : 'mcq');
+    const opts = (p.o||[]).map((t,origIdx)=>({t, orig:origIdx})).filter(o=>o.t && o.t!=='—');
+    return { p: p.p, tip, a: p.a||[], orig: paket.pitanja.indexOf(p), opts: promjesaj(opts, rng(seed+novoIdx*31)) };
+  });
 }
 
 /* ============ START ============ */
-document.getElementById('btnStart').onclick = async ()=>{
+function pokreniNoviTest(){
   const ime = document.getElementById('ulIme').value.trim();
   const prezime = document.getElementById('ulPrezime').value.trim();
   if(!ime || !prezime){ alert('Upiši ime i prezime.'); return; }
@@ -416,20 +381,38 @@ document.getElementById('btnStart').onclick = async ()=>{
     document.getElementById('errPaket').classList.remove('hidden'); return;
   }
   imeUcenika = ime+' '+prezime;
-
-  // Promiješaj redoslijed PITANJA i ponuđenih ODGOVORA (isti seed za nastavnika pri provjeri).
-  const rand2 = rng(seed*7+13);
-  pitanjaMjesana = promjesaj(paket.pitanja, rand2).map((p, novoIdx)=>{
-    // Normalizacija tipa: stari paketi nemaju 'tip' — t kao niz => multi, inače mcq.
-    const tip = p.tip || (Array.isArray(p.t) ? 'multi' : 'mcq');
-    const opts = (p.o||[]).map((t,origIdx)=>({t, orig:origIdx})).filter(o=>o.t && o.t!=='—');
-    return { p: p.p, tip, a: p.a||[], orig: paket.pitanja.indexOf(p), opts: promjesaj(opts, rng(seed+novoIdx*31)) };
-  });
-
+  pitanjaMjesana = promjesajSvaPitanja();
   document.getElementById('ekranUlog').classList.add('hidden');
   document.getElementById('ekranTest').classList.remove('hidden');
+  sacuvajStanje(null);
   prikaziPitanje();
-};
+}
+document.getElementById('btnStart').onclick = pokreniNoviTest;
+
+/* Oporavak nakon F5/reload: test se NASTAVLJA iz sessionStorage,
+ * a tajmer tekućeg pitanja se ne resetuje (oduzima se i vrijeme proteklo preko reloada). */
+(function oporavakStanja(){
+  if(!paket || !Array.isArray(paket.pitanja) || !paket.pitanja.length) return;
+  let s = null;
+  try{ s = JSON.parse(sessionStorage.getItem(KLJUC_STANJA) || 'null'); }catch(e){}
+  if(!s || typeof s.idx !== 'number' || s.idx >= paket.pitanja.length || !s.imeUcenika) return;
+  seed = s.seed || seed;
+  rand = rng(seed);
+  imeUcenika = s.imeUcenika;
+  pitanjaMjesana = promjesajSvaPitanja();
+  pitanjeIdx = s.idx;
+  odgovori = Array.isArray(s.odgovori) ? s.odgovori : [];
+  izlasci = s.izlasci || 0;
+  vanSec = s.vanSec || 0;
+  let ostalo = (typeof s.ostaloMs === 'number') ? s.ostaloMs : undefined;
+  if(typeof ostalo === 'number' && s.upisanoEpoch){
+    // Vrijeme proteklo dok je stranica bila refresh-ana odštejmo od tajmera.
+    ostalo = Math.max(0, ostalo - (Date.now() - s.upisanoEpoch));
+  }
+  document.getElementById('ekranUlog').classList.add('hidden');
+  document.getElementById('ekranTest').classList.remove('hidden');
+  prikaziPitanje(ostalo);
+})();
 
 /* Registracija service workera za offline rad */
 if('serviceWorker' in navigator){

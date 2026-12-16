@@ -1,0 +1,9 @@
+{
+  "predmet": "Opšta znanja",
+  "razred": "VII-a",
+  "napomena": "Uredi ovaj fajl prema svom dnevnom rasporedu i nastavnim jedinicama — Service Worker ga kešira i aplikacija ga prikazuje u Tab 4 (Džepni podsjetnik) potpuno offline. Može se ažurirati i preko synca sa Google Diska (akcija=raspored).",
+  "jedinice": [
+    { "sat": "08:00", "predmet": "Mathematics", "jedinica": "Primjer 1/2 — zamijeni svojim sadržajem" },
+    { "sat": "09:00", "predmet": "Bosanski jezik", "jedinica": "Primjer 2/2 — zamijeni svojim sadržajem" }
+  ]
+}
