@@ -601,7 +601,8 @@ function prikaziPripreme(){
 }
 function kopirajPripremu(id){
   const p=sviPripreme().find(x=>x.id===id); if(!p) return;
-  navigator.clipboard?.writeText(p.predmet+' — '+p.razred+' ('+p.sedmica+')\n\n'+p.tekst).then(()=>toast('Priprema kopirana.'));
+  navigator.clipboard?.writeText(p.predmet+' — '+p.razred+' ('+p.sedmica+')\n\n'+p.tekst)
+    .then(()=>toast('Priprema kopirana.'), ()=>{ toast('Kopiranje nije dopušteno — otvori pripremu i kopiraj ručno.'); });
 }
 function obrisiPripremu(id){
   localStorage.setItem('gp_pripreme', JSON.stringify(sviPripreme().filter(x=>x.id!==id)));
@@ -694,7 +695,7 @@ function generisiBlic(){
   const klj=sviKljucevi();
   klj[test.id]={ id:test.id, pitanja:test.pitanja };
   localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
-  prikaziTestove();
+  prikaziTestove(); popuniAiSelect();
   prikaziUlazniQr(test);
   toast('Blic-kviz generisan: '+test.pitanja.length+' pitanja.');
 }
@@ -703,7 +704,8 @@ function generisiBlic(){
 let skener=null;
 async function toggleKamera(){
   if(skener){
-    await skener.stop().catch(()=>{}); skener=null;
+    try{ await skener.stop(); }catch(e){ /* nije pokrenuta — sigurno ignoriši */ }
+    skener=null;
     $('btnKamera').textContent='Uključi kameru';
     return;
   }
@@ -716,7 +718,9 @@ async function toggleKamera(){
     );
     $('btnKamera').textContent='Isključi kameru';
   }catch(e){
-    toast('Kamera nije dostupna: '+e.message, 5000);
+    skener=null; // reset da sljedeći klik ne pokuša stop na nepokrenutom skeneru
+    const poruka = (e && (e.message || (typeof e==='string'?e:''))) || 'uređaj nema kameru ili je dozvola odbijena';
+    toast('Kamera nije dostupna: '+poruka, 5000);
   }
 }
 function rucniUnos(){
@@ -748,7 +752,10 @@ async function obradiIzlazniQr(kod){
   if(!kod.startsWith('GP1|')) return;
   const dij=kod.split('|');
   if(dij.length<7){ toast('Neispravan format koda.'); zvuk('fail'); return; }
-  const [_, idTesta, seedStr, ime, paroviStr, izlasciStr, potpis] = dij;
+  const [_, idTesta, seedStr, imeRaw, paroviStr, izlasciStr, potpis] = dij;
+  // Ime iz učenikovog koda je URL-kodirano (ASCII-safe QR); dekodiraj za prikaz/dnevnik.
+  let ime = imeRaw;
+  try{ ime = decodeURIComponent(imeRaw); }catch(e){ /* ako nije kodirano, uzmi sirovi */ }
 
   // Blokada duplog skeniranja: isti učenik + isti test već su u dnevniku.
   const dupl = sviRezultati().some(r=>r.idTesta===idTesta && String(r.ime).trim().toLowerCase()===String(ime).trim().toLowerCase());
@@ -890,8 +897,8 @@ function prikaziDnevnik(){
   });
 }
 function naciRez(id){ return sviRezultati().find(r=>r.id===id); }
-function korigirajOcjenu(id,n){ const r=naciRez(id); if(r){ r.ocjena=n; spremiRezultati(sviRezultati()); prikaziDnevnik(); } }
-function korigirajNapomenu(id,v){ const r=naciRez(id); if(r){ r.napomena=v; spremiRezultati(sviRezultati()); } }
+function korigirajOcjenu(id,n){ const svi=sviRezultati(); const r=svi.find(x=>x.id===id); if(r){ r.ocjena=n; spremiRezultati(svi); prikaziDnevnik(); } }
+function korigirajNapomenu(id,v){ const svi=sviRezultati(); const r=svi.find(x=>x.id===id); if(r){ r.napomena=v; spremiRezultati(svi); } }
 function obrisiRezultat(id){
   if(!confirm('Obrisati rezultat?')) return;
   spremiRezultati(sviRezultati().filter(r=>r.id!==id)); prikaziDnevnik();

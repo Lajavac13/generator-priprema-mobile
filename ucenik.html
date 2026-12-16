@@ -336,7 +336,10 @@ async function zavrsiTest(){
   // Format parova: origPitanje:odabranoOdgovor (-1 = bez odgovora)
   const kodirajOdg = od => Array.isArray(od) ? od.join('.') : typeof od === 'string' ? encodeURIComponent(od) : String(od);
   const parovi = odgovori.map(o=>o.orig+':'+kodirajOdg(o.odabrano)).join(',');
-  const tijelo = 'GP1|'+idTesta+'|'+seed+'|'+imeUcenika+'|'+parovi+'|'+izlasci+'x'+vanSec+'s';
+  // Ime URL-kodiramo: qrcodejs@1.0.0 kvari UTF-8 višebajtne znakove (č/ć/ž/š) i QR pukne
+  // s "code length overflow" — ASCII-safe kod izvanjski dekodira nastavni skener.
+  const imeZaKod = encodeURIComponent(imeUcenika);
+  const tijelo = 'GP1|'+idTesta+'|'+seed+'|'+imeZaKod+'|'+parovi+'|'+izlasci+'x'+vanSec+'s';
   const potpis = (await sha256hex(tijelo)).slice(0,8); // SHA-256 nad SVIM poljima, 8 heks znakova
   const kod = tijelo+'|'+potpis;
 
