@@ -332,6 +332,9 @@ async function zavrsiTest(){
   document.getElementById('ekranTest').classList.add('hidden');
   document.getElementById('ekranIzlaz').classList.remove('hidden');
 
+  // Automatsko veliko početno slovo: "ahmed kovačević" → "Ahmed Kovačević"
+  imeUcenika = imeUcenika.replace(/(^|\s)([a-zšđžćč])/g, (m,p1,p2)=>p1+p2.toUpperCase());
+
   const idTesta = (paket && paket.id) || 'nepoznato';
   // Format parova: origPitanje:odabranoOdgovor (-1 = bez odgovora)
   const kodirajOdg = od => Array.isArray(od) ? od.join('.') : typeof od === 'string' ? encodeURIComponent(od) : String(od);

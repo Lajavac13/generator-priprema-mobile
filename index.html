@@ -86,9 +86,9 @@
   <div class="card">
     <h2>⚡ Blic-kviz (brzi generator)</h2>
     <p class="mut">Jedno pitanje po retku: <code>Pitanje | A | B | C | D | tacan(1-4)</code></p>
-    <textarea id="blicTekst" placeholder="Koliko je 2+2? | 3 | 4 | 5 | 6 | 2&#10;Glavni grad BiH? | Sarajevo | Mostar | Tuzla | Bihać | 1"></textarea>
+    <textarea id="blicTekst" autocapitalize="sentences" placeholder="Koliko je 2+2? | 3 | 4 | 5 | 6 | 2&#10;Glavni grad BiH? | Sarajevo | Mostar | Tuzla | Bihać | 1"></textarea>
     <div class="flex">
-      <input id="blicNaziv" placeholder="Naziv kviza (npr. Blic — 5.razred)" style="flex:2">
+      <input id="blicNaziv" autocapitalize="sentences" placeholder="Naziv kviza (npr. Blic — 5.razred)" style="flex:2">
       <input id="blicVrijeme" type="number" placeholder="s po pitanju" value="45" style="flex:1">
     </div>
     <button onclick="generisiBlic()">Generiši blic-kviz i prikaži QR</button>
@@ -97,11 +97,11 @@
   <div class="card">
     <h2>🗓 Sedmična priprema (AI)</h2>
     <div class="flex">
-      <input id="prPredmet" placeholder="Predmet" style="flex:1">
-      <input id="prRazred" placeholder="Razred/Odjeljenje" style="flex:1">
-      <input id="prSedmica" placeholder="Sedmica/naslov (npr. Sedmica 12)" style="flex:2">
+      <input id="prPredmet" autocapitalize="sentences" placeholder="Predmet" style="flex:1">
+      <input id="prRazred" autocapitalize="sentences" placeholder="Razred/Odjeljenje" style="flex:1">
+      <input id="prSedmica" autocapitalize="sentences" placeholder="Sedmica/naslov (npr. Sedmica 12)" style="flex:2">
     </div>
-    <textarea id="prTema" placeholder="Tema i nastava jedinica za sedmicu (npr. 'Prošlost i sadašnjost BiH, 5 nastavnih jedinica')"></textarea>
+    <textarea id="prTema" autocapitalize="sentences" placeholder="Tema i nastava jedinica za sedmicu (npr. 'Prošlost i sadašnjost BiH, 5 nastavnih jedinica')"></textarea>
     <button onclick="generisiSedmicu()">Generiši sedmičnu pripremu (Gemini AI)</button>
     <div id="listaPriprema" style="margin-top:8px"></div>
   </div>
@@ -110,7 +110,7 @@
     <h2>🤖 AI dopuna pitanja (Gemini)</h2>
     <p class="mut">Dodaj novih pitanja postojećem testu pomoću Google Gemini API-ja (model gemini-2.5-flash).</p>
     <select id="aiTestSelect"></select>
-    <input id="aiTema" placeholder="Tema novih pitanja (npr. 'Osmanlijski period u BiH')">
+    <input id="aiTema" autocapitalize="sentences" placeholder="Tema novih pitanja (npr. 'Osmanlijski period u BiH')">
     <div class="flex">
       <input id="aiBroj" type="number" value="5" min="1" max="20" placeholder="broj pitanja" style="flex:1">
       <button style="flex:2" onclick="aiDopuni()">Dopuni test pitanjima</button>
@@ -127,7 +127,7 @@
     </div>
     <div id="tmLista" style="max-height:230px;overflow:auto;margin:6px 0"></div>
     <div class="flex">
-      <input id="tmNaziv" placeholder="Naziv testa (opcionalno)" style="flex:2">
+      <input id="tmNaziv" autocapitalize="sentences" placeholder="Naziv testa (opcionalno)" style="flex:2">
       <input id="tmBroj" type="number" value="10" min="1" max="30" placeholder="broj pitanja" style="flex:1">
     </div>
     <div class="flex" style="flex-wrap:wrap;gap:10px">
@@ -143,8 +143,8 @@
   <div class="card">
     <h2>➕ Novi test (ručni unos)</h2>
     <div class="flex">
-      <input id="ntNaziv" placeholder="Naziv testa (npr. Kontrolni — VII-a)" style="flex:2">
-      <input id="ntOdjeljenje" placeholder="Odjeljenje (npr. VII-a)" style="flex:1">
+      <input id="ntNaziv" autocapitalize="sentences" placeholder="Naziv testa (npr. Kontrolni — VII-a)" style="flex:2">
+      <input id="ntOdjeljenje" autocapitalize="sentences" placeholder="Odjeljenje (npr. VII-a)" style="flex:1">
       <input id="ntVrijeme" type="number" placeholder="s po pitanju" value="60" style="flex:1">
     </div>
     <div id="ntPitanja"></div>
@@ -160,7 +160,7 @@
       <code>Pitanje | A | B | C | D | A,C</code> — više tačnih (slova)<br>
       <code>Pitanje | T</code> ili <code>Pitanje | N</code> — tačno/netačno<br>
       <code>Dopuni: Glavni grad BiH je ___ | Sarajevo</code> — dopuni pojam</p>
-    <textarea id="ntUvoz" placeholder="Zalijepi tekst iz Worda ovdje…"></textarea>
+    <textarea id="ntUvoz" autocapitalize="sentences" placeholder="Zalijepi tekst iz Worda ovdje…"></textarea>
     <button class="ghost" onclick="uvjedjiWord()">Uvezi iz Worda u pitanja iznad</button>
     <div style="height:8px"></div>
     <button onclick="spremiNoviTest()">💾 Spremi test i prikaži QR</button>
@@ -264,6 +264,10 @@
 'use strict';
 /* ================= POMOĆNE ================= */
 const $ = id => document.getElementById(id);
+/* Automatsko veliko slovo: prvo slovo svake rečenice veliko ("ahmed je tu. where?" → "Ahmed je tu. Where?"). */
+function velikoSlovo(s){
+  return String(s??'').replace(/(^|[.!?…]\s*|\n\s*)([a-zšđžćč])/g, (m,p1,p2)=>p1+p2.toUpperCase());
+}
 function toast(msg, ms=3200){
   const t=document.createElement('div'); t.className='toast'; t.textContent=msg;
   document.body.appendChild(t); setTimeout(()=>t.remove(), ms);
@@ -369,17 +373,17 @@ function normalizirajPitanje(q){
   if(!q||!q.p) return null;
   const tip=q.tip||'mcq';
   if(tip==='fill'){
-    const a=(Array.isArray(q.a)?q.a:(q.a?[q.a]:[])).map(String).map(s=>s.trim()).filter(Boolean);
+    const a=(Array.isArray(q.a)?q.a:(q.a?[q.a]:[])).map(String).map(s=>velikoSlovo(s.trim())).filter(Boolean);
     if(!a.length) return null;
-    return {p:String(q.p), tip:'fill', o:[], a};
+    return {p:velikoSlovo(String(q.p)), tip:'fill', o:[], a};
   }
   if(!Array.isArray(q.o)||q.o.length<2) return null;
-  const o=q.o.map(String).slice(0,4);
-  if(tip==='tf') return {p:String(q.p), tip:'tf', o:['Tačno','Netačno'], t:(+q.t===1?1:0)};
+  const o=q.o.map(s=>velikoSlovo(String(s))).slice(0,4);
+  if(tip==='tf') return {p:velikoSlovo(String(q.p)), tip:'tf', o:['Tačno','Netačno'], t:(+q.t===1?1:0)};
   const uIns=(x)=>{ const n=Array.isArray(x)?x:[x]; return [...new Set(n.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<o.length))]; };
-  if(tip==='multi'){ const t=uIns(q.t); return t.length? {p:String(q.p), tip:'multi', o, t} : null; }
+  if(tip==='multi'){ const t=uIns(q.t); return t.length? {p:velikoSlovo(String(q.p)), tip:'multi', o, t} : null; }
   const t=+q.t;
-  return (Number.isInteger(t)&&t>=0&&t<o.length) ? {p:String(q.p), tip:'mcq', o, t} : null;
+  return (Number.isInteger(t)&&t>=0&&t<o.length) ? {p:velikoSlovo(String(q.p)), tip:'mcq', o, t} : null;
 }
 
 /* ---- Baza nastavnih tema (teme.js — ista kao u WinUI aplikaciji) ---- */
@@ -453,15 +457,15 @@ function dodajNtRed(tip, pod={}){
   d.className='stavka'; d.id='ntRed'+i; d.dataset.tip=tip;
   let h='<div class="flex" style="margin-bottom:4px"><b class="mut">'+(box.children.length+1)+'. '+TIP_NAZIV[tip]+'</b>'+
         '<button class="small bad" style="margin-left:auto" onclick="obrisiNtRed('+i+')">Obriši</button></div>';
-  h+='<input class="ntP" placeholder="Tekst pitanja'+(tip==='fill'?' (može sadržavati prazninu: ___)':'')+'" value="'+esc(pod.p||'')+'">';
+  h+='<input class="ntP" autocapitalize="sentences" placeholder="Tekst pitanja'+(tip==='fill'?' (može sadržavati prazninu: ___)':'')+'" value="'+esc(pod.p||'')+'">';
   if(tip==='mcq'||tip==='multi'){
     const o=pod.o||[];
-    h+='<div class="flex">'+[0,1,2,3].map(j=>'<input class="ntO" placeholder="'+('ABCD'[j])+')" style="flex:1" value="'+esc(o[j]||'')+'">').join('')+'</div>';
-    h+='<input class="ntT" placeholder="'+(tip==='mcq'?'Tačan odgovor (1-4 ili A-D)':'Tačni odgovori (npr. A,C ili 1,3)')+'" value="'+esc(pod.t||'')+'">';
+    h+='<div class="flex">'+[0,1,2,3].map(j=>'<input class="ntO" autocapitalize="sentences" placeholder="'+('ABCD'[j])+')" style="flex:1" value="'+esc(o[j]||'')+'">').join('')+'</div>';
+    h+='<input class="ntT" autocapitalize="sentences" placeholder="'+(tip==='mcq'?'Tačan odgovor (1-4 ili A-D)':'Tačni odgovori (npr. A,C ili 1,3)')+'" value="'+esc(pod.t||'')+'">';
   }else if(tip==='tf'){
     h+='<select class="ntT"><option value="0"'+(pod.t==='0'?' selected':'')+'>Tačno (T)</option><option value="1"'+(pod.t==='1'?' selected':'')+'>Netačno (N)</option></select>';
   }else{
-    h+='<input class="ntT" placeholder="Prihvaćeni odgovori (razdijeli zarezom ili /)" value="'+esc(pod.t||'')+'">';
+    h+='<input class="ntT" autocapitalize="sentences" placeholder="Prihvaćeni odgovori (razdijeli zarezom ili /)" value="'+esc(pod.t||'')+'">';
   }
   d.innerHTML=h; box.appendChild(d);
 }
@@ -510,10 +514,10 @@ function upisiNoviTest(test){
 function spremiNoviTest(){
   const redovi=[...$('ntPitanja').children].map(d=>{
     const tip=d.dataset.tip;
-    const p=d.querySelector('.ntP').value.trim();
+    const p=velikoSlovo(d.querySelector('.ntP').value.trim());
     if(!p) return null;
     if(tip==='mcq'||tip==='multi'){
-      let o=[...d.querySelectorAll('.ntO')].map(x=>x.value.trim());
+      let o=[...d.querySelectorAll('.ntO')].map(x=>velikoSlovo(x.value.trim()));
       o=o.filter(Boolean); while(o.length<4&&tip==='mcq') o.push('—');
       if(o.length<2) return null;
       const indeksi=[...new Set(d.querySelector('.ntT').value.split(/[,\/\s+-]+/).filter(Boolean).map(x=>{
@@ -525,14 +529,14 @@ function spremiNoviTest(){
       return {p, tip:'multi', o:o.slice(0,4), t:indeksi};
     }
     if(tip==='tf') return {p, tip:'tf', o:['Tačno','Netačno'], t:+d.querySelector('.ntT').value===1?1:0};
-    const a=d.querySelector('.ntT').value.split(/[,\/;]/).map(s=>s.trim()).filter(Boolean);
+    const a=d.querySelector('.ntT').value.split(/[,\/;]/).map(s=>velikoSlovo(s.trim())).filter(Boolean);
     if(!a.length) return null;
     return {p, tip:'fill', o:[], a};
   }).filter(Boolean);
   if(!redovi.length){ $('ntStatus').innerHTML='<span class="red">Dodaj bar jedno valjano pitanje (ručno ili uvozom iz Worda).</span>'; return; }
   const test=upisiNoviTest({
     id:'rc-'+Date.now().toString(36),
-    naziv: $('ntNaziv').value.trim()||'Novi test',
+    naziv: velikoSlovo($('ntNaziv').value.trim())||'Novi test',
     odjeljenje: $('ntOdjeljenje').value.trim()||'—',
     trajanjeSec: parseInt($('ntVrijeme').value,10)||60,
     pitanja: redovi
@@ -609,9 +613,9 @@ function obrisiPripremu(id){
   prikaziPripreme();
 }
 async function generisiSedmicu(){
-  const predmet=$('prPredmet').value.trim(), razred=$('prRazred').value.trim()||'—',
+  const predmet=velikoSlovo($('prPredmet').value.trim()), razred=$('prRazred').value.trim()||'—',
         sedmica=$('prSedmica').value.trim()||('Sedmica '+new Date().toISOString().slice(0,10)),
-        tema=$('prTema').value.trim();
+        tema=velikoSlovo($('prTema').value.trim());
   if(!predmet||!tema){ toast('Unesi predmet i temu sedmice.'); return; }
   try{
     $('listaPriprema').innerHTML='<p class="mut">⏳ Gemini razmišlja…</p>';
@@ -679,12 +683,12 @@ function generisiBlic(){
     if(dij.length<6){ toast('Preskočen redak (treba 6 dijelova): '+r); continue; }
     const t=parseInt(dij[5],10)-1;
     if(!(t>=0&&t<=3)){ toast('Netačan broj tačnog u retku: '+r); continue; }
-    pitanja.push({p:dij[0], o:[dij[1],dij[2],dij[3],dij[4]], t});
+    pitanja.push({p:velikoSlovo(dij[0]), o:[velikoSlovo(dij[1]),velikoSlovo(dij[2]),velikoSlovo(dij[3]),velikoSlovo(dij[4])], t});
   }
   if(!pitanja.length){ toast('Nema valjanih pitanja.'); return; }
   const test={
     id:'blic-'+Date.now().toString(36),
-    naziv: $('blicNaziv').value.trim() || 'Blic-kviz',
+    naziv: velikoSlovo($('blicNaziv').value.trim()) || 'Blic-kviz',
     odjeljenje:'—',
     trajanjeSec: parseInt($('blicVrijeme').value,10)||45,
     pitanja
@@ -891,14 +895,14 @@ function prikaziDnevnik(){
         (r.autentican?'':'<span class="badge red">⚠️ potpis!</span>')+
         (r.poslatoNaDisk?'<span class="badge green">✓ poslato</span>':'')+
       '</div>'+
-      '<input placeholder="Napomena (npr. opravdano zbog liječenja)" value="'+esc(r.napomena||'')+'" onchange="korigirajNapomenu(\''+r.id+'\',this.value)">'+
+      '<input autocapitalize="sentences" placeholder="Napomena (npr. opravdano zbog liječenja)" value="'+esc(r.napomena||'')+'" onchange="korigirajNapomenu(\''+r.id+'\',this.value)">'+
       '<button class="bad small" onclick="obrisiRezultat(\''+r.id+'\')">Obriši</button>';
     box.appendChild(d);
   });
 }
 function naciRez(id){ return sviRezultati().find(r=>r.id===id); }
 function korigirajOcjenu(id,n){ const svi=sviRezultati(); const r=svi.find(x=>x.id===id); if(r){ r.ocjena=n; spremiRezultati(svi); prikaziDnevnik(); } }
-function korigirajNapomenu(id,v){ const svi=sviRezultati(); const r=svi.find(x=>x.id===id); if(r){ r.napomena=v; spremiRezultati(svi); } }
+function korigirajNapomenu(id,v){ const svi=sviRezultati(); const r=svi.find(x=>x.id===id); if(r){ r.napomena=velikoSlovo(v); spremiRezultati(svi); } }
 function obrisiRezultat(id){
   if(!confirm('Obrisati rezultat?')) return;
   spremiRezultati(sviRezultati().filter(r=>r.id!==id)); prikaziDnevnik();
