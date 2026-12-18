@@ -1,6 +1,6 @@
 {
   "predmet": "Opšta znanja",
   "razred": "VII-a",
-  "napomena": "Uredi ovaj fajl prema svom dnevnom rasporedu i nastavnim jedinicama — Service Worker ga kešira i aplikacija ga prikazuje u Tab 4 (Džepni podsjetnik) potpuno offline. Može se ažurirati i preko synca sa Google Diska (akcija=raspored).",
+  "napomena": "Uredi ovaj fajl prema svom dnevnom rasporedu i nastavnim jedinicama — Service Worker ga kešira i aplikacija ga prikazuje na tabu Dnevnik/Raspored (Moj raspored časova) potpuno offline. Može se ažurirati i preko synca sa Google Diska (akcija=raspored).",
   "jedinice": []
 }

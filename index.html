@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="bs" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -82,13 +82,13 @@
   .bentoKartica .broj{color:var(--acc);font-weight:800}
 
   /* ================= POD-PROZORI ================= */
-  .podprozor{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+  .podprozor{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column}
   .podprozor.otvoren{display:flex}
   .podTraka{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
     background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0}
   .podTraka .nazadBtn{background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:12px;padding:8px 14px;font-size:.9rem;font-weight:700}
   .podTraka b{font-size:1rem}
-  .podSadrzaj{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(20px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;width:100%}
+  .podSadrzaj{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;width:100%}
 
   /* ================= DONJA NAVIGACIJA ================= */
   nav{position:fixed;bottom:0;left:0;right:0;background:var(--navBg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
@@ -142,6 +142,13 @@
   <symbol id="icBlic" viewBox="0 0 48 48">
     <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
     <path d="M26.5 9L14 27.5h7.4L19 39l12.5-18.5h-7.4z" fill="#E5C158"/>
+  </symbol>
+  <!-- Bento: Opisno ocjenjivanje -->
+  <symbol id="icOpisno" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
+    <path d="M15 11h13l7 7v17a2.5 2.5 0 0 1-2.5 2.5h-17A2.5 2.5 0 0 1 13 35V13.5A2.5 2.5 0 0 1 15 11z" fill="none" stroke="#E5C158" stroke-width="2.4"/>
+    <path d="M28 11v7h7" fill="none" stroke="#E5C158" stroke-width="2.4"/>
+    <path d="M18 24h12M18 29h12M18 34h7" stroke="#E5C158" stroke-width="2.2" stroke-linecap="round"/>
   </symbol>
   <!-- Bento: Sedmična priprema -->
   <symbol id="icSedmica" viewBox="0 0 48 48">
@@ -209,6 +216,11 @@
           <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icSedmica"/></svg></div>
           <b>Sedmična priprema</b>
           <span class="opis">AI priprema i plan časa</span>
+        </div>
+        <div class="bentoKartica" onclick="otvoriPod('podOpisno')">
+          <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icOpisno"/></svg></div>
+          <b>Opisno ocjenjivanje</b>
+          <span class="opis">I razred O.Š. — Bloom</span>
         </div>
       </div>
       <p class="mut" style="text-align:center;margin-top:14px">Nastavnička PWA • offline u učionici • sync: GeneratorPriprema_Sync</p>
@@ -429,6 +441,74 @@
   </div>
 </div>
 
+<!-- ============ POD-PROZOR: OPISNO OCJENJIVANJE (I RAZRED) ============ -->
+<div class="podprozor" id="podOpisno">
+  <div class="podTraka">
+    <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
+    <b><svg class="ikTraka" viewBox="0 0 48 48"><use href="#icOpisno"/></svg>Opisno ocjenjivanje — I razred</b>
+  </div>
+  <div class="podSadrzaj">
+    <div class="card">
+      <h2>📝 Opisna ocjena — I razred O.Š.</h2>
+      <p class="mut">Islamska vjeronauka, Bloomova taksonomija (kognitivni, afektivni i psihomotorni domen). Paragraf se sastavlja na čistom bosanskom jeziku — spreman za e-Dnevnik.</p>
+      <div class="polje">
+        <label>Ime i prezime učenika (opcionalno)</label>
+        <input id="opIme" autocapitalize="words" placeholder="npr. Amina Hodžić">
+      </div>
+      <div class="flex">
+        <div class="polje" style="flex:1">
+          <label>Spol učenika</label>
+          <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
+            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opSpol" value="m" checked style="width:auto;margin:0"> Muški</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opSpol" value="z" style="width:auto;margin:0"> Ženski</label>
+          </div>
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Period</label>
+          <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
+            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="1" checked style="width:auto;margin:0"> I polugodište</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="2" style="width:auto;margin:0"> Kraj nastavne godine</label>
+          </div>
+        </div>
+      </div>
+      <div class="polje">
+        <label>Nastavne teme (I razred)</label>
+        <div id="opTeme" style="border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel2)"></div>
+      </div>
+      <div class="polje">
+        <label>Kognitivni domen — znanje i mišljenje</label>
+        <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="1" checked style="width:auto;margin:0"> 1. U potpunosti</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="2" style="width:auto;margin:0"> 2. Uz manju podršku</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="3" style="width:auto;margin:0"> 3. Djelimično / individualni tempo</label>
+        </div>
+      </div>
+      <div class="polje">
+        <label>Afektivni domen — stav i vrijednosti</label>
+        <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="1" checked style="width:auto;margin:0"> 1. U potpunosti</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="2" style="width:auto;margin:0"> 2. Uz manju podršku</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="3" style="width:auto;margin:0"> 3. Djelimično / individualni tempo</label>
+        </div>
+      </div>
+      <div class="polje">
+        <label>Psihomotorni domen — rad ruku i motorika</label>
+        <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="1" checked style="width:auto;margin:0"> 1. U potpunosti</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="2" style="width:auto;margin:0"> 2. Uz manju podršku</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="3" style="width:auto;margin:0"> 3. Djelimično / individualni tempo</label>
+        </div>
+      </div>
+      <button onclick="generisiOpisnu()" style="width:100%;margin-top:6px">✨ Generiši opisnu ocjenu</button>
+    </div>
+    <div class="card" id="opRezultat" style="display:none">
+      <h2>📄 Opisna ocjena</h2>
+      <div id="opTekst" style="white-space:pre-wrap;line-height:1.6"></div>
+      <button onclick="kopirajOpisnu()" style="width:100%;margin-top:12px;font-size:1.05rem;padding:15px">📋 Kopiraj za e-Dnevnik</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ TAB: SKENER REZULTATA ============ -->
 <section id="tab2" class="tab">
   <div class="wrap">
@@ -448,9 +528,53 @@
   </div>
 </section>
 
-<!-- ============ TAB: DNEVNIK & SYNC ============ -->
+<!-- ============ TAB: DNEVNIK / RASPORED & SYNC ============ -->
 <section id="tab3" class="tab">
   <div class="wrap">
+    <div class="card">
+      <h2>🗓 Moj raspored časova</h2>
+      <p class="mut">Raspored sinhronizovan sa Google Diska, pregled po danima — spremljen na telefonu i radi bez interneta.</p>
+      <div class="flex" id="rasporedDani" style="margin:10px 0"></div>
+      <div id="rasporedDanLista"></div>
+      <div class="flex" style="margin-top:10px">
+        <button class="ghost small" onclick="otvoriRucniCas()">✏️ Ručni unos / izmjena časa</button>
+        <button class="ghost small" onclick="posaljiRasporedNaDisk()">⬆️ Pošalji raspored na Google Disk</button>
+      </div>
+      <div id="karticaRucniCas" style="display:none;margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+        <h3 style="margin-top:0">✏️ Ručni unos časa</h3>
+        <div class="flex">
+          <div class="polje" style="flex:1">
+            <label>Dan</label>
+            <select id="ruDan"></select>
+          </div>
+          <div class="polje" style="flex:1">
+            <label>Vrijeme (početak)</label>
+            <input id="ruSat" placeholder="npr. 08:10" autocapitalize="characters">
+          </div>
+        </div>
+        <div class="flex">
+          <div class="polje" style="flex:1">
+            <label>Predmet</label>
+            <input id="ruPredmet" autocapitalize="sentences" placeholder="npr. Islamska vjeronauka">
+          </div>
+          <div class="polje" style="flex:1">
+            <label>Razred / odjeljenje</label>
+            <input id="ruRazred" autocapitalize="sentences" placeholder="npr. I-a">
+          </div>
+        </div>
+        <div class="polje">
+          <label>Nastavna jedinica / tema</label>
+          <input id="ruJedinica" autocapitalize="sentences" placeholder="npr. Kelime i brojevi 1–10">
+        </div>
+        <div class="flex">
+          <button class="small" onclick="sacuvajRucniCas()">💾 Spremi čas</button>
+          <button class="small bad" id="ruObrisiBtn" style="display:none" onclick="obrisiIzForme()">🗑️ Obriši čas</button>
+          <button class="small ghost" onclick="zatvoriRucniCas()">Odustani</button>
+        </div>
+        <p class="mut" id="ruStatus"></p>
+      </div>
+      <div id="rasporedRezultati"></div>
+    </div>
     <div class="card">
       <h2>📒 Dnevnik rezultata</h2>
       <div class="polje">
@@ -471,21 +595,15 @@
       <button class="ghost" onclick="preuzmiTestove()">⬇️ Preuzmi testove sa Google Diska</button>
       <button class="ghost" onclick="preuzmiKljuceve()">🔑 Preuzmi ključeve</button>
       <button class="ghost" onclick="preuzmiRaspored()">🗓 Preuzmi raspored</button>
+      <button class="ghost" onclick="posaljiRasporedNaDisk()">⬆️ Pošalji raspored na Google Disk</button>
       <p class="mut" id="syncStatus"></p>
     </div>
   </div>
 </section>
 
-<!-- ============ TAB: RASPORED & POSTAVKE ============ -->
+<!-- ============ TAB: POSTAVKE ============ -->
 <section id="tab4" class="tab">
   <div class="wrap">
-    <div class="card">
-      <h2>🗓 Džepni podsjetnik — danas</h2>
-      <div id="rasporedDanas"></div>
-      <h3>Sve jedinice</h3>
-      <div id="rasporedSve" class="mut"></div>
-      <div id="rasporedRezultati"></div>
-    </div>
     <div class="card">
       <h2>⚙️ Postavke</h2>
       <div class="temaRed">
@@ -675,12 +793,11 @@ function prebaciTab(id, btn){
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('aktivan'));
   $(id).classList.add('aktivan'); if(btn) btn.classList.add('aktivan');
   if(id==='tab0'){ prikaziDatumHero(); osvjeziStatus(); prikaziTestove(); }
-  if(id==='tab3') { prikaziDnevnik(); popuniFilere(); }
-  if(id==='tab4') prikaziRaspored();
+  if(id==='tab3') { prikaziRaspored(); prikaziDnevnik(); popuniFilere(); }
   window.scrollTo(0,0);
 }
 /* Pod-prozori (bento kartice) — sa podrškom za Android sistemsko Back dugme. */
-const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema'};
+const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema', podOpisno:'Opisno ocjenjivanje (I razred)'};
 function otvoriPod(id){
   document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
   $(id).classList.add('otvoren');
@@ -690,6 +807,7 @@ function otvoriPod(id){
   if(id==='podAI'){ ucitajTeme(); }
   if(id==='podBlic'){ }
   if(id==='podSedmica'){ prikaziPripreme(); }
+  if(id==='podOpisno'){ popuniOpTeme(); }
 }
 function zatvoriPod(){
   document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
@@ -1411,52 +1529,106 @@ async function preuzmiRaspored(){
   }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
 }
 
-/* ================= RASPORED & POSTAVKE ================= */
-/* Džepni podsjetnik: PRIORITET je raspored sinhronizovan sa Google Diska
- * (localStorage, akcija=raspored), fallback je statički raspored_podsjetnik.json
- * (keširan offline od Service Workera). Nikad se ne prikazuje sirovi JSON. */
+/* ================= MOJ RASPORED ČASOVA & POSTAVKE =================
+ * Moj raspored časova (tab Dnevnik/Raspored): PRIORITET je raspored
+ * sinhronizovan sa Google Diska (localStorage 'gp_raspored', akcija=raspored),
+ * uz ručne članove dodate na telefonu ('gp_raspored_rucno'). Fallback je
+ * statički raspored_podsjetnik.json (keširan offline). Prikaz je čist —
+ * bez sirovog JSON-a: preklopnik Pon–Pet ( automatski današnji dan),
+ * redni broj časa, vrijeme, razred/odjeljenje i nastavna jedinica. */
 function dekodirajRaspored(s){
   let pod=s;
   for(let i=0;i<3 && typeof pod==='string';i++){ try{ pod=JSON.parse(pod); }catch(e){ return null; } }
   return (pod && typeof pod==='object') ? pod : null;
 }
+const RASPORED_DANI=[
+  {k:'pon', kratko:'Pon', pun:'ponedjeljak'},
+  {k:'uto', kratko:'Uto', pun:'utorak'},
+  {k:'sri', kratko:'Sri', pun:'srijeda'},
+  {k:'cet', kratko:'Čet', pun:'četvrtak'},
+  {k:'pet', kratko:'Pet', pun:'petak'}
+];
+let rasporedDanTrenutni=null; // index 0–4; null = automatski (danas)
+let rucniCasEditId=null;      // id ručnog časa u formi (za izmjenu)
+let trenutniCasovi=[];        // časovi trenutno prikazanog dana (za izmjenu/brisanje)
+
+function rucniCasovi(){ try{ const a=JSON.parse(localStorage.getItem('gp_raspored_rucno')||'[]'); return Array.isArray(a)?a:[]; }catch(e){ return []; } }
+function upisiRucniCasove(a){ localStorage.setItem('gp_raspored_rucno', JSON.stringify(a)); }
+function sinhronizovaniCasovi(){
+  const pod=dekodirajRaspored(localStorage.getItem('gp_raspored'));
+  return (pod && Array.isArray(pod.jedinice)) ? pod.jedinice.filter(j=>j&&typeof j==='object') : [];
+}
+/* -1 = bez oznake dana (član važi za sve dane), inače 0–4 (pon–pet). */
+function danIndeks(danStr){
+  const d=String(danStr||'').trim().toLowerCase();
+  if(!d) return -1;
+  return RASPORED_DANI.findIndex(x=>d.startsWith(x.k)||x.pun.startsWith(d));
+}
+function sviCasoviRasporeda(){
+  const sin=sinhronizovaniCasovi().map(j=>({...j, izvor:'sync'}));
+  const ruc=rucniCasovi().map(j=>({...j, izvor:'rucno'}));
+  return sin.concat(ruc);
+}
+function casoviZaDan(svi, idx){
+  return svi.filter(j=>{ const i=danIndeks(j.dan); return i===-1||i===idx; })
+    .sort((a,b)=>String(a.sat||a.vrijeme||'').localeCompare(String(b.sat||b.vrijeme||'')));
+}
 async function ucitajRasporedPodatke(){
-  let sinhronizovan=null;
-  try{ sinhronizovan=dekodirajRaspored(localStorage.getItem('gp_raspored')); }catch(e){}
+  const sinhronizovan=dekodirajRaspored(localStorage.getItem('gp_raspored'));
   if(sinhronizovan && Array.isArray(sinhronizovan.jedinice) && sinhronizovan.jedinice.length) return sinhronizovan;
   try{
     const r=await fetch('raspored_podsjetnik.json');
     if(r.ok){
-      let j=null;
-      try{ j=dekodirajRaspored(JSON.stringify(await r.json())); }catch(e){}
+      const j=dekodirajRaspored(JSON.stringify(await r.json()));
       if(j && Array.isArray(j.jedinice) && j.jedinice.length) return j;
-      /* Šablon je prazan: sačuvaj ga samo ako ne postoji bolje stanje,
-       * nikad ne prepisuj sinhronizovani raspored sa Google Diska. */
+      /* Šablon je prazan: sačuvaj ga samo ako ne postoji bolje stanje. */
       if(!sinhronizovan && j) localStorage.setItem('gp_raspored', JSON.stringify(j));
       return sinhronizovan || j;
     }
   }catch(e){ /* offline ili fajl nije dostupan — fallback na localStorage */ }
   return sinhronizovan;
 }
+function izaberiDanRasporeda(i){ rasporedDanTrenutni=i; prikaziRaspored(); }
 async function prikaziRaspored(){
   const pod=await ucitajRasporedPodatke();
-  const danas=$('rasporedDanas'), sve=$('rasporedSve');
-  const prazno='<p class="mut">Nema sinhronizovanih unosa. Povežite Google Disk u Postavkama i pritisnite Osvježi.</p>';
-  const jed=(pod && Array.isArray(pod.jedinice)) ? pod.jedinice.filter(j=>j && typeof j==='object') : [];
-  const red=j=>'<div class="rezRed"><b>'+esc(j.sat||j.vrijeme||'')+'</b> '+esc(j.predmet||j.naziv||'')+
-    (j.razred?' <span class="badge">'+esc(j.razred)+'</span>':'')+
-    '<br><span class="mut">'+esc(j.jedinica||j.opis||'')+'</span></div>';
-  /* Danas: jedinice bez oznake dana + one čiji dan odgovara današnjem danu (bs). */
-  const daniBs=['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'];
-  const danDanas=daniBs[new Date().getDay()];
-  const danasJed=jed.filter(j=>{
-    const d=String(j.dan||'').trim().toLowerCase();
-    return !d || d===danDanas || danDanas.startsWith(d) || d.startsWith(danDanas.slice(0,3));
-  });
-  danas.innerHTML = danasJed.length
-    ? '<p class="mut">'+esc(danDanas.charAt(0).toUpperCase()+danDanas.slice(1))+'</p>'+danasJed.map(red).join('')
-    : prazno;
-  sve.innerHTML = jed.length ? jed.map(red).join('') : prazno;
+  const svi=sviCasoviRasporeda();
+  const danasIdx=Math.max(0, Math.min(4, new Date().getDay()-1)); // pon=0 … pet=4; vikend → pon
+  if(rasporedDanTrenutni===null || rasporedDanTrenutni===undefined) rasporedDanTrenutni=danasIdx;
+
+  const daniBox=$('rasporedDani');
+  if(daniBox){
+    daniBox.innerHTML=RASPORED_DANI.map((d,i)=>
+      '<button class="small'+(i===rasporedDanTrenutni?'':' ghost')+'" onclick="izaberiDanRasporeda('+i+')">'+
+      d.kratko+(i===danasIdx?' •':'')+'</button>').join('');
+  }
+
+  const lista=$('rasporedDanLista');
+  if(lista){
+    const casovi=casoviZaDan(svi, rasporedDanTrenutni);
+    trenutniCasovi=casovi;
+    const danPun=RASPORED_DANI[rasporedDanTrenutni].pun;
+    if(casovi.length){
+      lista.innerHTML='<p class="mut" style="margin:6px 0"><b style="color:var(--txt)">'+esc(danPun.charAt(0).toUpperCase()+danPun.slice(1))+
+        (rasporedDanTrenutni===danasIdx?' (danas)':'')+'</b> • '+casovi.length+' čas(ova)'+
+        (casovi.every(c=>c.izvor==='rucno')?' — ručni unos':'')+'</p>'+
+        casovi.map((j,i)=>
+          '<div class="rezRed"><div class="flex" style="justify-content:space-between">'+
+            '<div><span class="badge" style="background:var(--acc);color:var(--accTxt);border:0;font-weight:800">'+(i+1)+'. čas</span> '+
+            '<b>'+(esc(j.sat||j.vrijeme||'—')||'—')+'</b> '+esc(j.predmet||j.naziv||'')+
+            (j.razred||j.odjeljenje?' <span class="badge">'+esc(j.razred||j.odjeljenje)+'</span>':'')+'</div>'+
+            '<div class="flex" style="gap:4px">'+
+              '<button class="small ghost" title="Izmijeni čas" onclick="urediCas('+i+')">✏️</button>'+
+              '<button class="small bad" title="Obriši čas" onclick="obrisiCas('+i+')">🗑️</button>'+
+            '</div></div>'+
+            ((j.jedinica||j.opis)?'<div class="mut" style="margin-top:4px">📖 '+esc(j.jedinica||j.opis)+'</div>':'')+
+          '</div>').join('');
+    }else{
+      lista.innerHTML='<p class="mut">Nema časova za ovaj dan. '+(svi.length
+        ? 'Izaberi drugi dan ili dodaj čas ručnim unosom (dugme ispod).'
+        : 'Preuzmi raspored sa Google Diska (Dnevnik → Google Disk Sync) ili dodaj čas ručnim unosom (dugme ispod).</p>');
+    }
+  }
+
   /* Evidencija skeniranih/urađenih testova (lokalni dnevnik). */
   const ev=$('rasporedRezultati');
   if(ev){
@@ -1469,6 +1641,197 @@ async function prikaziRaspored(){
           (r.ocjena>=4?'green':r.ocjena>=3?'amber':'red')+'">'+r.ocjena+'</b>/5</div></div>').join('')
       : '<h3>Posljednji skenirani testovi</h3><p class="mut">Nema skeniranih testova — skeniraj izlazne QR kodove na tabu Skener.</p>';
   }
+}
+
+/* ---- Ručni unos / izmjena časa na telefonu ---- */
+function popuniRuDanSelect(){
+  const sel=$('ruDan'); if(!sel || sel.options.length) return;
+  sel.innerHTML=RASPORED_DANI.map(d=>'<option value="'+d.k+'">'+d.pun.charAt(0).toUpperCase()+d.pun.slice(1)+'</option>').join('');
+}
+function otvoriRucniCas(){
+  popuniRuDanSelect();
+  if(!rucniCasEditId){
+    const danasIdx=Math.max(0, Math.min(4, new Date().getDay()-1));
+    $('ruDan').value=RASPORED_DANI[danasIdx].k;
+  }
+  $('karticaRucniCas').style.display='block';
+  $('ruStatus').textContent='';
+  $('karticaRucniCas').scrollIntoView({behavior:'smooth'});
+}
+function zatvoriRucniCas(){
+  $('karticaRucniCas').style.display='none';
+  rucniCasEditId=null;
+  $('ruObrisiBtn').style.display='none';
+  ['ruSat','ruPredmet','ruRazred','ruJedinica'].forEach(id=>$(id).value='');
+}
+function urediCas(k){
+  const c=trenutniCasovi[k]; if(!c) return;
+  popuniRuDanSelect();
+  const i=danIndeks(c.dan);
+  $('ruDan').value=RASPORED_DANI[i>=0?i:Math.max(0, Math.min(4, new Date().getDay()-1))].k;
+  $('ruSat').value=c.sat||c.vrijeme||'';
+  $('ruPredmet').value=c.predmet||c.naziv||'';
+  $('ruRazred').value=c.razred||c.odjeljenje||'';
+  $('ruJedinica').value=c.jedinica||c.opis||'';
+  rucniCasEditId = c.izvor==='rucno' ? c.id : null;
+  $('ruObrisiBtn').style.display = c.izvor==='rucno' ? '' : 'none'; // sinhronizovani se brišu sa kartice
+  $('ruStatus').innerHTML = c.izvor==='sync'
+    ? 'Izmjenjuješ sinhronizovan čas — spremanjem se čuva lokalno (ručna verzija ima prioritet pri prikazu).'
+    : 'Izmjenjuješ ručno uneseni čas.';
+  $('karticaRucniCas').style.display='block';
+  $('karticaRucniCas').scrollIntoView({behavior:'smooth'});
+}
+function sacuvajRucniCas(){
+  const danK=$('ruDan').value;
+  const dan=RASPORED_DANI.find(d=>d.k===danK)||RASPORED_DANI[0];
+  const sat=$('ruSat').value.trim();
+  const predmet=velikoSlovo($('ruPredmet').value.trim());
+  const razred=$('ruRazred').value.trim();
+  const jedinica=velikoSlovo($('ruJedinica').value.trim());
+  if(!sat && !jedinica && !predmet){ $('ruStatus').innerHTML='<span class="red">Upiši bar vrijeme ili nastavnu jedinicu.</span>'; return; }
+  const clan={ id: rucniCasEditId || ('rc-'+Date.now().toString(36)), dan:dan.pun, sat, predmet, razred, jedinica };
+  let ruc=rucniCasovi();
+  const postojeci=ruc.findIndex(c=>c.id===clan.id);
+  if(postojeci>=0) ruc[postojeci]=clan; else ruc.push(clan);
+  upisiRucniCasove(ruc);
+  zatvoriRucniCas();
+  rasporedDanTrenutni=RASPORED_DANI.findIndex(d=>d.k===danK);
+  prikaziRaspored();
+  toast('Čas spremljen — dostupan i bez interneta.');
+}
+function obrisiCas(k){
+  const c=trenutniCasovi[k]; if(!c) return;
+  if(!confirm('Da li sigurno želite obrisati ovaj čas?')) return;
+  if(c.izvor==='rucno'){
+    upisiRucniCasove(rucniCasovi().filter(x=>x.id!==c.id));
+  }else{
+    /* Sinhronizovani čas: obriši iz lokalne kopije (sljedeća sinhronizacija sa Diska ga može vratiti). */
+    const pod=dekodirajRaspored(localStorage.getItem('gp_raspored'))||{jedinice:[]};
+    if(!Array.isArray(pod.jedinice)) pod.jedinice=[];
+    pod.jedinice=pod.jedinice.filter(j=>!(String(j.dan||'').toLowerCase()===String(c.dan||'').toLowerCase() &&
+      String(j.sat||j.vrijeme||'')===String(c.sat||c.vrijeme||'') &&
+      String(j.predmet||j.naziv||'')===String(c.predmet||c.naziv||'')));
+    localStorage.setItem('gp_raspored', JSON.stringify(pod));
+  }
+  prikaziRaspored();
+  toast('Čas je obrisan.');
+}
+function obrisiIzForme(){
+  if(rucniCasEditId){
+    upisiRucniCasove(rucniCasovi().filter(c=>c.id!==rucniCasEditId));
+    rucniCasEditId=null;
+    $('ruObrisiBtn').style.display='none';
+    zatvoriRucniCas(); prikaziRaspored(); toast('Čas je obrisan.');
+    return;
+  }
+  const k=trenutniCasovi.findIndex(c=>String(c.sat||c.vrijeme||'')===$('ruSat').value.trim() &&
+    String(c.predmet||c.naziv||'')===velikoSlovo($('ruPredmet').value.trim()));
+  if(k>=0) obrisiCas(k); else zatvoriRucniCas();
+}
+/* Kompletan raspored (sinhronizovani + ručni) šalje se na Google Disk (Code.gs: dodaj_raspored). */
+async function posaljiRasporedNaDisk(){
+  if(!getUrl()){ toast('Web App URL nije unesen — Postavke.'); return; }
+  try{
+    const jedinice=sviCasoviRasporeda().map(c=>({dan:c.dan||'', sat:c.sat||c.vrijeme||'', predmet:c.predmet||c.naziv||'', razred:c.razred||c.odjeljenje||'', jedinica:c.jedinica||c.opis||''}));
+    if(!jedinice.length){ toast('Raspored je prazan — dodaj čas ručno ili preuzmi sa Diska.'); return; }
+    toast('⏳ Šaljem raspored na Google Disk…');
+    const odg=await gasPost({ akcija:'dodaj_raspored', jedinice });
+    if(odg.greska) throw new Error(odg.greska);
+    toast('✅ Raspored ('+jedinice.length+' časova) poslat na Google Disk.');
+  }catch(e){ toast('Greška slanja rasporeda: '+e.message); }
+}
+
+/* ================= OPISNO OCJENJIVANJE — I RAZRED (BLOOMOVA TAKSONOMIJA) =================
+ * Sastavlja pedagoški paragraf na čistom bosanskom jeziku: spol određuje rod
+ * (učenik/učenica, pokazao/pokazala, istakao/istakla),.present-tense fraze su
+ * rodske neutralne. Tri Bloomova domena × tri nivoa + teme I razreda. */
+const OPIS_TEME=[
+  'Moja vjeronauka i škola',
+  'Islamski pozdrav i lijepo ponašanje',
+  'Kratke dove i sure',
+  'Poslanik Muhammed, a.s.',
+  'Istine moje vjere'
+];
+const OPIS_FRAZE={
+  kognitivni:{
+    1:'U kognitivnom domenu gradivo savladava u potpunosti: samostalno prepoznaje, imenuje, objašnjava i pouzdano primjenjuje naučeno znanje iz vjeronauke.',
+    2:'U kognitivnom domenu gradivo savladava uz manju podršku nastavnika: uz blagi podsticaj tačno prepoznaje i ponavlja naučeno, a za samostalnu primjenu povremeno zahtijeva pomoć.',
+    3:'U kognitivnom domenu gradivo savladava djelimično, individualnim tempom: uz stalnu podršku nastavnika i roditelja prepoznaje i pamti najosnovnije sadržaje.'
+  },
+  afektivni:{
+    1:'U afektivnom domenu gaji aktivan stav prema nastavi: redovno sudjeluje u času, uljudno pozdravlja, poštuje nastavnika i vršnjake te voljno pristupa svim aktivnostima.',
+    2:'U afektivnom domenu sudjeluje uredno i mirno: u aktivnosti se uključuje uz blagi podsticaj, poštuje pravila u razredu i uljudno komunicira sa svojim okruženjem.',
+    3:'U afektivnom domenu nastavi i aktivnostima okruženja pristupa individualnim tempom: emocije i ponašanje zahtijevaju stalnu podršku, no postupno gradi povjerenje, mirno boravi u razredu i uz blagu pomoć se uključuje u zajednicu odjeljenja.'
+  },
+  psihomotorni:{
+    1:'U psihomotornom domenu sve praktične zadatke — pisanje, crtanje, bojenje te recitovanje dovâ i sura — izvodi uredno, samostalno i tačno.',
+    2:'U psihomotornom domenu praktične zadatke izvodi uz manju podršku: zadatke rješava tačnije, no pri pisanju i recitovanju povremeno zahtijeva vođstvo nastavnika.',
+    3:'U psihomotornom domenu praktične i grafičko-motorske zadatke radi djelimično, individualnim tempom, uz čestu podršku „ruka u ruci”; napredak bilježi postepeno, ali sigurno.'
+  }
+};
+const OPIS_DOMENI=[
+  {k:'kognitivni', radio:'opKognitivni', naziv:'kognitivnom domenu'},
+  {k:'afektivni', radio:'opAfektivni', naziv:'afektivnom domenu'},
+  {k:'psihomotorni', radio:'opPsihomotorni', naziv:'psihomotornom domenu'}
+];
+function popuniOpTeme(){
+  const box=$('opTeme'); if(!box || box.children.length) return;
+  OPIS_TEME.forEach(t=>{
+    const l=document.createElement('label');
+    l.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem';
+    l.innerHTML='<input type="checkbox" class="opTemaCheck" value="'+esc(t)+'" style="width:auto;margin:0"> <span>'+esc(t)+'</span>';
+    box.appendChild(l);
+  });
+}
+function generisiOpisnu(){
+  const zenski=document.querySelector('input[name="opSpol"]:checked').value==='z';
+  const period=document.querySelector('input[name="opPeriod"]:checked').value;
+  const ime=$('opIme').value.trim();
+  const teme=[...document.querySelectorAll('.opTemaCheck:checked')].map(c=>c.value);
+  const nivoi={};
+  OPIS_DOMENI.forEach(d=>{
+    const r=document.querySelector('input[name="'+d.radio+'"]:checked');
+    nivoi[d.k]=r?+r.value:1;
+  });
+  const uc=zenski?'učenica':'učenik';
+  const pokaz=zenski?'pokazala':'pokazao';
+  const istak=zenski?'istakla':'istakao';
+  const subjekt=uc+(ime?' '+ime:'');
+
+  let tekst;
+  if(period==='1') tekst='Tokom prvog polugodišta, '+subjekt+' '+pokaz+' zainteresovanost i redovno ponašanje na nastavi Islamske vjeronauke (I razred O.Š.).';
+  else tekst='Na kraju nastavne godine, '+subjekt+' '+pokaz+' redovno ponašanje i trajni napredak na nastavi Islamske vjeronauke (I razred O.Š.).';
+
+  if(teme.length){
+    const listaTeme=teme.length===1 ? teme[0] : teme.slice(0,-1).join(', ')+' i '+teme[teme.length-1];
+    tekst+='\n\nObrađene i savladane nastavne cjeline: '+listaTeme+'.';
+    if(teme.length>=2) tekst+=' Posebno se '+istak+' na temama: '+teme.slice(0,2).join(' i ')+'.';
+  }else{
+    tekst+='\n\nU toku perioda obrađena su sva gradsiva predviđena nastavnim planom za I razred O.Š.';
+  }
+
+  tekst+='\n\n'+OPIS_FRAZE.kognitivni[nivoi.kognitivni]+'\n'+
+         OPIS_FRAZE.afektivni[nivoi.afektivni]+'\n'+
+         OPIS_FRAZE.psihomotorni[nivoi.psihomotorni];
+
+  const slabi=OPIS_DOMENI.filter(d=>nivoi[d.k]===3);
+  if(slabi.length){
+    tekst+='\n\nZaključak: Potrebna je daljnja individualna podrška u '+slabi.map(d=>d.naziv).join(' i ')+
+      ', uz redovnu saradnju sa roditeljima i praćenje napredka malim, ostvarivim koracima.';
+  }else{
+    tekst+='\n\nZaključak: Napredak je u skladu s očekivanjima za I razred O.Š.; nastavlja se s redovnim podsticajem, pohvalom i ocjenjivanjem prema Bloomovoj taksonomiji.';
+  }
+
+  $('opTekst').textContent=tekst;
+  $('opRezultat').style.display='block';
+  $('opRezultat').scrollIntoView({behavior:'smooth'});
+}
+function kopirajOpisnu(){
+  const t=$('opTekst').textContent.trim();
+  if(!t){ toast('Prvo generiši opisnu ocjenu.'); return; }
+  navigator.clipboard?.writeText(t)
+    .then(()=>toast('Opisna ocjena kopirana — zalijepi u e-Dnevnik.'),
+      ()=>toast('Kopiranje nije dopušteno — označi tekst i kopiraj ručno.'));
 }
 
 /* ---- Tamni / Svijetli režim ---- */
@@ -1547,8 +1910,8 @@ sigkorak(popuniAiSelect);
 sigkorak(ucitajTeme);
 /* Duboki link na pod-prozor (npr. #podAI) — otvori bez dodatnog pushState-a. */
 (function(){
-  const m=location.hash.match(/^#(podTestovi|podAI|podBlic|podSedmica)$/);
-  if(m){ $(m[1]).classList.add('otvoren'); }
+  const m=location.hash.match(/^#(podTestovi|podAI|podBlic|podSedmica|podOpisno)$/);
+  if(m){ $(m[1]).classList.add('otvoren'); if(m[1]==='podOpisno') popuniOpTeme(); }
 })();
 obradiSetupIzUrla();
 if('serviceWorker' in navigator){

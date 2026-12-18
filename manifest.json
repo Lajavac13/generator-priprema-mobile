@@ -1,7 +1,7 @@
 {
   "name": "Generator Priprema Mobile",
   "short_name": "Priprema",
-  "version": "1.5.4",
+  "version": "1.6.0",
   "description": "Nastavnička PWA za generisanje testova, ulazne QR kodove i blind QC testove za učenike — 100% offline u učionici.",
   "lang": "bs",
   "start_url": "./index.html",
