@@ -78,7 +78,7 @@
   .bentoKartica .ikona{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
   .bentoKartica .ikona svg{width:46px;height:46px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
   .bentoKartica b{font-size:.95rem;line-height:1.25}
-  .bentoKartica .opis{font-size:.75rem;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .bentoKartica .opis{font-size:.78rem;color:var(--mut);line-height:1.3;white-space:normal}
   .bentoKartica .broj{color:var(--acc);font-weight:800}
 
   /* ================= POD-PROZORI ================= */
@@ -128,32 +128,28 @@
   </defs>
   <!-- Bento: Moji testovi -->
   <symbol id="icTestovi" viewBox="0 0 48 48">
-    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gPlava)"/>
-    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".22"/>
-    <rect x="15" y="12" width="18" height="24" rx="3.5" fill="#fff"/>
-    <path d="M19.5 19h9M19.5 24h9M19.5 29h5.5" stroke="#5B5BEF" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
+    <rect x="15" y="12" width="18" height="24" rx="3.5" fill="none" stroke="#E5C158" stroke-width="2.4"/>
+    <path d="M19.5 19h9M19.5 24h9M19.5 29h5.5" stroke="#E5C158" stroke-width="2.4" stroke-linecap="round"/>
   </symbol>
   <!-- Bento: AI Generator -->
   <symbol id="icAI" viewBox="0 0 48 48">
-    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gLjubicasta)"/>
-    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".22"/>
-    <path d="M24 9l3.4 9.1 9.1 3.4-9.1 3.4L24 34l-3.4-9.1-9.1-3.4 9.1-3.4z" fill="#fff"/>
-    <circle cx="35" cy="34" r="3" fill="#fff" opacity=".9"/>
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
+    <path d="M24 10l3.2 8.8 8.8 3.2-8.8 3.2L24 34l-3.2-8.8-8.8-3.2 8.8-3.2z" fill="#E5C158"/>
+    <circle cx="35" cy="34" r="2.8" fill="#E5C158"/>
   </symbol>
   <!-- Bento: Blic-kviz & Uvoz -->
   <symbol id="icBlic" viewBox="0 0 48 48">
-    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gZlatna)"/>
-    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".25"/>
-    <path d="M26.5 8L13.5 27.5h7.5L19 40l13.5-19.5h-7.5z" fill="#fff"/>
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
+    <path d="M26.5 9L14 27.5h7.4L19 39l12.5-18.5h-7.4z" fill="#E5C158"/>
   </symbol>
   <!-- Bento: Sedmična priprema -->
   <symbol id="icSedmica" viewBox="0 0 48 48">
-    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gTirkizna)"/>
-    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".22"/>
-    <path d="M18 10.5v6M30 10.5v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <rect x="12" y="14" width="24" height="21" rx="3.5" fill="#fff"/>
-    <path d="M12 17.5a3.5 3.5 0 0 1 3.5-3.5h17a3.5 3.5 0 0 1 3.5 3.5v3.5h-24z" fill="#0D9488"/>
-    <circle cx="18.5" cy="27" r="1.8" fill="#0D9488"/><circle cx="24" cy="27" r="1.8" fill="#0D9488"/><circle cx="29.5" cy="27" r="1.8" fill="#0D9488"/>
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
+    <path d="M18 10.5v6M30 10.5v6" stroke="#E5C158" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="12" y="14" width="24" height="21" rx="3.5" fill="none" stroke="#E5C158" stroke-width="2.2"/>
+    <path d="M12 17.5a3.5 3.5 0 0 1 3.5-3.5h17a3.5 3.5 0 0 1 3.5 3.5v3h-24z" fill="#E5C158"/>
+    <circle cx="18.5" cy="27" r="1.7" fill="#E5C158"/><circle cx="24" cy="27" r="1.7" fill="#E5C158"/><circle cx="29.5" cy="27" r="1.7" fill="#E5C158"/>
   </symbol>
   <!-- Nav: Početna -->
   <symbol id="icNavPocetna" viewBox="0 0 48 48">
@@ -598,9 +594,35 @@ function prikaziDatumHero(){
     const mH=parseInt(String(dijelovi.month).replace(/\D+/g,''),10);
     const godH=parseInt(String(dijelovi.year).replace(/\D+/g,''),10);
     if(danH&&mH&&godH) hidz=danH+'. '+HIDZ_MJESECI[mH-1]+' '+godH+'. h.g.';
-  }catch(e){ /* stariji preglednici bez islamskog kalendara — prikaži samo gregorijanski */ }
-  $('heroDatum').innerHTML=esc(greg)+(hidz?' <span class="hidz">• '+esc(hidz)+'</span>':'');
+  }catch(e){ hidz=''; }
+  if(!hidz) hidz=hidzFallback(d); // matematički fallback (tabularni hidžretski) ako Intl nema islamski kalendar
+  $('heroDatum').innerHTML=esc(greg)+' <span class="hidz">• '+esc(hidz)+'</span>';
 }
+/* Fallback: tabularni (arithmetički) hidžretski kalendar — Kuwaiti algoritam, tačan ±1 dan
+ * u odnosu na Umm al-Qura. Radi u svakom pregledniku, bez Intl podrške. */
+function hidzFallback(d){
+  const gy=d.getFullYear(), gm=d.getMonth()+1, gd=d.getDate();
+  const a=Math.floor((14-gm)/12), yy=gy+4800-a, mm=gm+12*a-3;
+  const jdn=gd+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;
+  const t=jdn-1948440; // dani od civilnog epocha (1. muharrem 1 h.g. = JDN 1948440)
+  const ciklus=Math.floor(t/10631);
+  let rem=t-ciklus*10631; // 0..10630 unutar 30-godišnjeg ciklusa
+  const PRIJEST=[2,5,7,10,13,16,18,21,24,26,29]; // prijestupne godine u ciklusu (1-indexano)
+  let y=0;
+  for(;;){
+    const duzina=PRIJEST.includes(y+1)?355:354;
+    if(rem<duzina) break;
+    rem-=duzina; y++;
+  }
+  const godina=ciklus*30+y+1;
+  const mjeseci=[30,29,30,29,30,29,30,29,30,29,30,PRIJEST.includes(y+1)?30:29];
+  let m=0;
+  while(m<11 && rem>=mjeseci[m]){ rem-=mjeseci[m]; m++; }
+  return (rem+1)+'. '+HIDZ_MJESECI[m]+' '+godina+'. h.g.';
+}
+/* Sigurnosna mreža: datum se uvek prikaže čije stranica bude spremna,
+ * čak i ako je neki kasniji init korak pao. */
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ try{ prikaziDatumHero(); }catch(e){} });
 
 /* ================= STATUS GOOGLE DISKA + BRZO OSVJEŽAVANJE ================= */
 function osvjeziStatus(){
