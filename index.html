@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="bs" data-theme="dark">
 <head>
 <meta charset="utf-8">
@@ -484,6 +484,7 @@
       <div id="rasporedDanas"></div>
       <h3>Sve jedinice</h3>
       <div id="rasporedSve" class="mut"></div>
+      <div id="rasporedRezultati"></div>
     </div>
     <div class="card">
       <h2>⚙️ Postavke</h2>
@@ -515,6 +516,8 @@
         <input id="setGemini" type="password" placeholder="AIza… (https://aistudio.google.com/apikey)">
       </div>
       <button onclick="spremiPostavke()">Spremi postavke</button>
+      <div style="height:8px"></div>
+      <button class="bad" onclick="obrisiSveTestove()">🗑️ Obriši sve lokalne testove</button>
       <p class="mut">Podaci se čuvaju isključivo u localStorage ovog uređaja.</p>
     </div>
 
@@ -658,7 +661,8 @@ const DEMO_TEST = {
 
 function sviTestovi(){
   const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
-  return keš.length ? keš : [DEMO_TEST];
+  if(keš.length) return keš;
+  return localStorage.getItem('gp_demo_off')==='1' ? [] : [DEMO_TEST];
 }
 function sviKljucevi(){ return JSON.parse(localStorage.getItem('gp_kljucevi')||'{}'); }
 function sviRezultati(){ return JSON.parse(localStorage.getItem('gp_rezultati')||'[]'); }
@@ -702,14 +706,39 @@ function prikaziTestove(){
   const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
   sviTestovi().forEach(t=>{
     const d=document.createElement('div'); d.className='stavka';
-    d.innerHTML='<div><b>'+esc(t.naziv)+'</b><br><span class="mut">'+esc(t.odjeljenje||'—')+' • '+t.pitanja.length+' pitanja • '+t.trajanjeSec+'s/pitanje</span></div><div>🔵</div>';
+    d.innerHTML='<div style="flex:1"><b>'+esc(t.naziv)+'</b><br><span class="mut">'+esc(t.odjeljenje||'—')+' • '+t.pitanja.length+' pitanja • '+t.trajanjeSec+'s/pitanje</span></div>'+
+      '<button class="small bad" title="Obriši test" onclick="event.stopPropagation();obrisiTest(\''+esc(t.id)+'\')">🗑️ Obriši</button>';
     d.onclick=()=>prikaziUlazniQr(t);
     lista.appendChild(d);
   });
   $('napomenaTestovi').textContent = keš.length
     ? ' Sinhronizovano sa Google Diska: '+keš.length+' test(ova).'
-    : '⚠️ Nema sinhronizovanih testova — prikazan je demo. Preuzmi testove u Dnevnik → Google Disk Sync.';
+    : (localStorage.getItem('gp_demo_off')==='1'
+        ? 'Nema lokalnih testova. Generiši novi, uvezi iz Worda ili preuzmi sa Google Diska (Dnevnik → Google Disk Sync).'
+        : '⚠️ Nema sinhronizovanih testova — prikazan je demo. Preuzmi testove u Dnevnik → Google Disk Sync.');
   const bt=$('brojTestova'); if(bt) bt.textContent=keš.length;
+}
+/* ---- Brisanje testova (lokalno, trajno) ---- */
+function obrisiTest(id){
+  if(!confirm('Da li sigurno želite obrisati ovaj test?')) return;
+  const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]').filter(t=>t.id!==id);
+  localStorage.setItem('gp_testovi', JSON.stringify(keš));
+  const klj=sviKljucevi(); delete klj[id];
+  localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+  if(id===DEMO_TEST.id) localStorage.setItem('gp_demo_off','1'); // demo se ne vraća nakon brisanja
+  sakrijQr();
+  prikaziTestove(); popuniAiSelect();
+  toast('Test je obrisan.');
+}
+function obrisiSveTestove(){
+  const ukupno=sviTestovi().length;
+  if(!confirm('Da li sigurno želite obrisati SVE lokalne testove ('+ukupno+')? Ova radnja je nepovratna.')) return;
+  localStorage.setItem('gp_testovi','[]');
+  localStorage.setItem('gp_kljucevi','{}');
+  localStorage.setItem('gp_demo_off','1');
+  sakrijQr();
+  prikaziTestove(); popuniAiSelect();
+  toast('Svi lokalni testovi obrisani.');
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -1374,7 +1403,8 @@ async function preuzmiRaspored(){
   try{
     syncStatus('⏳ Preuzimam raspored…');
     const odg=await gasGet('raspored');
-    const pod=odg.raspored||odg.podaci||odg;
+    let pod=odg.raspored||odg.podaci||odg;
+    if(typeof pod==='string'){ try{ pod=JSON.parse(pod); }catch(e){ /* ostaje string */ } }
     localStorage.setItem('gp_raspored', JSON.stringify(pod));
     prikaziRaspored();
     syncStatus('✅ Raspored preuzet.');
@@ -1382,33 +1412,63 @@ async function preuzmiRaspored(){
 }
 
 /* ================= RASPORED & POSTAVKE ================= */
-/* Džepni podsjetnik: prvo raspored_podsjetnik.json (keširan offline od Service Workera),
- * fallback na ručno preuzeti raspored sa Google Diska (localStorage). */
+/* Džepni podsjetnik: PRIORITET je raspored sinhronizovan sa Google Diska
+ * (localStorage, akcija=raspored), fallback je statički raspored_podsjetnik.json
+ * (keširan offline od Service Workera). Nikad se ne prikazuje sirovi JSON. */
+function dekodirajRaspored(s){
+  let pod=s;
+  for(let i=0;i<3 && typeof pod==='string';i++){ try{ pod=JSON.parse(pod); }catch(e){ return null; } }
+  return (pod && typeof pod==='object') ? pod : null;
+}
 async function ucitajRasporedPodatke(){
+  let sinhronizovan=null;
+  try{ sinhronizovan=dekodirajRaspored(localStorage.getItem('gp_raspored')); }catch(e){}
+  if(sinhronizovan && Array.isArray(sinhronizovan.jedinice) && sinhronizovan.jedinice.length) return sinhronizovan;
   try{
-    const r = await fetch('raspored_podsjetnik.json');
+    const r=await fetch('raspored_podsjetnik.json');
     if(r.ok){
-      const j = await r.json();
-      localStorage.setItem('gp_raspored', JSON.stringify(j));
-      return j;
+      let j=null;
+      try{ j=dekodirajRaspored(JSON.stringify(await r.json())); }catch(e){}
+      if(j && Array.isArray(j.jedinice) && j.jedinice.length) return j;
+      /* Šablon je prazan: sačuvaj ga samo ako ne postoji bolje stanje,
+       * nikad ne prepisuj sinhronizovani raspored sa Google Diska. */
+      if(!sinhronizovan && j) localStorage.setItem('gp_raspored', JSON.stringify(j));
+      return sinhronizovan || j;
     }
-  }catch(e){ /* offline ili fajl nije dostupan — fallback ispod */ }
-  try{ return JSON.parse(localStorage.getItem('gp_raspored')||'null'); }catch(e){ return null; }
+  }catch(e){ /* offline ili fajl nije dostupan — fallback na localStorage */ }
+  return sinhronizovan;
 }
 async function prikaziRaspored(){
-  const pod = await ucitajRasporedPodatke();
+  const pod=await ucitajRasporedPodatke();
   const danas=$('rasporedDanas'), sve=$('rasporedSve');
-  const jed=(pod && (pod.jedinice||pod.dan))||[];
   const prazno='<p class="mut">Nema sinhronizovanih unosa. Povežite Google Disk u Postavkama i pritisnite Osvježi.</p>';
-  if(!jed.length){
-    danas.innerHTML=prazno;
-    sve.innerHTML=prazno;
-    return;
+  const jed=(pod && Array.isArray(pod.jedinice)) ? pod.jedinice.filter(j=>j && typeof j==='object') : [];
+  const red=j=>'<div class="rezRed"><b>'+esc(j.sat||j.vrijeme||'')+'</b> '+esc(j.predmet||j.naziv||'')+
+    (j.razred?' <span class="badge">'+esc(j.razred)+'</span>':'')+
+    '<br><span class="mut">'+esc(j.jedinica||j.opis||'')+'</span></div>';
+  /* Danas: jedinice bez oznake dana + one čiji dan odgovara današnjem danu (bs). */
+  const daniBs=['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'];
+  const danDanas=daniBs[new Date().getDay()];
+  const danasJed=jed.filter(j=>{
+    const d=String(j.dan||'').trim().toLowerCase();
+    return !d || d===danDanas || danDanas.startsWith(d) || d.startsWith(danDanas.slice(0,3));
+  });
+  danas.innerHTML = danasJed.length
+    ? '<p class="mut">'+esc(danDanas.charAt(0).toUpperCase()+danDanas.slice(1))+'</p>'+danasJed.map(red).join('')
+    : prazno;
+  sve.innerHTML = jed.length ? jed.map(red).join('') : prazno;
+  /* Evidencija skeniranih/urađenih testova (lokalni dnevnik). */
+  const ev=$('rasporedRezultati');
+  if(ev){
+    const rez=sviRezultati().slice(0,5);
+    ev.innerHTML = rez.length
+      ? '<h3>Posljednji skenirani testovi</h3>'+rez.map(r=>
+          '<div class="rezRed"><b>'+esc(r.ime)+'</b> <span class="mut">('+esc(r.odjeljenje||'—')+')</span><br>'+
+          '<span class="mut">'+esc(r.idTesta)+' • '+new Date(r.vrijeme).toLocaleString('bs')+'</span>'+
+          '<div style="margin-top:4px"><b>'+r.bodovi+'/'+r.ukupno+'</b> ('+r.procenat+'%) • ocjena <b class="'+
+          (r.ocjena>=4?'green':r.ocjena>=3?'amber':'red')+'">'+r.ocjena+'</b>/5</div></div>').join('')
+      : '<h3>Posljednji skenirani testovi</h3><p class="mut">Nema skeniranih testova — skeniraj izlazne QR kodove na tabu Skener.</p>';
   }
-  const red=j=>'<div class="rezRed"><b>'+esc(j.sat||j.vrijeme||'')+'</b> '+esc(j.predmet||j.naziv||'')+'<br><span class="mut">'+esc(j.jedinica||j.opis||'')+'</span></div>';
-  const d0=new Date().toLocaleDateString('bs-BA',{weekday:'long'});
-  danas.innerHTML='<p class="mut">'+esc(d0)+'</p>'+jed.map(red).join('');
-  sve.innerHTML=jed.map(red).join('');
 }
 
 /* ---- Tamni / Svijetli režim ---- */
@@ -1466,20 +1526,25 @@ function obradiSetupIzUrla(){
 }
 
 /* ================= INIT ================= */
-/* Osiguraj ključ za ugrađeni demo test da skener odmah radi i bez synca. */
+/* Osiguraj ključ za ugrađeni demo test da skener odmah radi i bez synca
+ * (osim ako ga nastavnik izričito nije obrisao). */
 (function(){
+  if(localStorage.getItem('gp_demo_off')==='1') return;
   const klj=sviKljucevi();
   if(!klj[DEMO_TEST.id]) klj[DEMO_TEST.id]={ id:DEMO_TEST.id, pitanja:DEMO_TEST.pitanja, odjeljenje:DEMO_TEST.odjeljenje };
   localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
 })();
-primijeniTemu((localStorage.getItem('gp_tema')||'dark')==='dark');
-ucitajPostavke();
-prikaziDatumHero();
-osvjeziStatus();
-prikaziTestove();
-prikaziPripreme();
-popuniAiSelect();
-ucitajTeme();
+/* Svaki init korak je izolovan: pad jednog ne smije prekinuti ostale
+ * (tamni režim, bento kartice, sync i postavke ostaju funkcionalni). */
+function sigkorak(fn){ try{ fn(); }catch(e){ console.error('GP init greška:', e); } }
+sigkorak(()=>primijeniTemu((localStorage.getItem('gp_tema')||'dark')==='dark')); // zadano: tamni (smaragdna+zlatna)
+sigkorak(ucitajPostavke);
+sigkorak(prikaziDatumHero);
+sigkorak(osvjeziStatus);
+sigkorak(prikaziTestove);
+sigkorak(prikaziPripreme);
+sigkorak(popuniAiSelect);
+sigkorak(ucitajTeme);
 /* Duboki link na pod-prozor (npr. #podAI) — otvori bez dodatnog pushState-a. */
 (function(){
   const m=location.hash.match(/^#(podTestovi|podAI|podBlic|podSedmica)$/);
