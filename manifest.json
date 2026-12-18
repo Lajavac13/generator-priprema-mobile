@@ -1,14 +1,15 @@
 {
   "name": "Generator Priprema Mobile",
   "short_name": "Priprema",
+  "version": "1.5.0",
   "description": "Nastavnička PWA za generisanje testova, ulazne QR kodove i blind QC testove za učenike — 100% offline u učionici.",
   "lang": "bs",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#0f1218",
-  "theme_color": "#0f1218",
+  "background_color": "#081410",
+  "theme_color": "#081410",
   "icons": [
     {
       "src": "icon-192.png",

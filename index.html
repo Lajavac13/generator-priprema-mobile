@@ -1,262 +1,489 @@
 <!doctype html>
-<html lang="bs">
+<html lang="bs" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Generator Priprema — Nastavnik</title>
-<meta name="theme-color" content="#0f1218">
+<meta name="theme-color" id="metaTheme" content="#081410">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
 <style>
-  :root{--bg:#0f1218;--panel:#1a2029;--panel2:#10151d;--txt:#e8edf4;--acc:#4ea1ff;--ok:#39d98a;--bad:#ff5d5d;--warn:#ffb020;--mut:#8b96a5;--line:#2b3442}
+  /* ================= TEME: TAMNI (zadano, smaragdna+zlatna) I SVIJETLI ================= */
+  :root, :root[data-theme="dark"]{
+    --bg:#081410; --panel:#0f2018; --panel2:#0b1a13; --txt:#e9f2ec;
+    --acc:#E5C158; --accTxt:#1a1405; --ok:#39d98a; --bad:#ff5d5d; --warn:#ffb020;
+    --mut:#8fa89b; --line:rgba(229,193,88,0.22);
+    --hero1:#0d4a37; --hero2:#06281e; --navBg:rgba(10,22,17,0.92);
+  }
+  :root[data-theme="light"]{
+    --bg:#f2f6f3; --panel:#ffffff; --panel2:#eef3ef; --txt:#14251d;
+    --acc:#0e7a5f; --accTxt:#ffffff; --ok:#1e9e63; --bad:#d64545; --warn:#b57a10;
+    --mut:#5f7268; --line:#d8e4dc;
+    --hero1:#0d4a37; --hero2:#0a3527; --navBg:rgba(255,255,255,0.94);
+  }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;padding-bottom:76px}
-  header{position:sticky;top:0;background:var(--bg);padding:14px 16px 10px;border-bottom:1px solid var(--line);z-index:5}
-  header h1{margin:0;font-size:1.15rem}
-  header .mut{font-size:.78rem}
+  html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif}
+  body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   .wrap{max-width:720px;margin:0 auto;padding:12px 14px}
-  .card{background:var(--panel);border-radius:14px;padding:14px;margin:10px 0}
-  h2{font-size:1rem;margin:0 0 10px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}
+  h2{font-size:1.02rem;margin:0 0 10px}
   h3{font-size:.9rem;margin:12px 0 6px;color:var(--mut)}
-  button{background:var(--acc);color:#04101f;border:0;border-radius:10px;padding:12px 16px;font-size:.95rem;font-weight:700;cursor:pointer}
+  button{background:var(--acc);color:var(--accTxt);border:0;border-radius:12px;padding:12px 16px;font-size:.95rem;font-weight:700;cursor:pointer}
   button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
   button.bad{background:var(--bad);color:#fff}
   button.small{padding:7px 12px;font-size:.8rem;width:auto}
   button:disabled{opacity:.5}
-  input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:.95rem;margin:5px 0;font-family:inherit}
+  input,select,textarea{width:100%;box-sizing:border-box;padding:11px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--txt);font-size:.95rem;margin:4px 0;font-family:inherit}
   textarea{min-height:110px}
+  .polje{margin:10px 0}
+  .polje>label{display:block;font-size:.8rem;font-weight:600;color:var(--mut);margin:0 0 4px}
   .mut{color:var(--mut);font-size:.82rem}
   .red{color:var(--bad)} .green{color:var(--ok)} .amber{color:var(--warn)}
   .badge{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:3px 9px;font-size:.75rem;margin:2px}
-  .lista .stavka{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}
+  .lista .stavka{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:8px 0;cursor:pointer}
   .lista .stavka:active{border-color:var(--acc)}
-  nav{position:fixed;bottom:0;left:0;right:0;background:var(--panel);border-top:1px solid var(--line);display:flex;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
-  nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;padding:10px 4px;font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
-  nav button.aktivan{color:var(--acc)}
-  nav button span.ic{font-size:1.25rem}
-  .tab{display:none} .tab.aktivan{display:block}
-  #qrUlazBox{display:flex;justify-content:center;background:#fff;padding:16px;border-radius:12px;margin:10px 0}
-  #qrCam{border-radius:12px;overflow:hidden}
-  .rezRed{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
   .flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .ocjenaBtn{min-width:40px}
   table{width:100%;border-collapse:collapse;font-size:.82rem}
   td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
-  .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);color:var(--txt);padding:10px 18px;border-radius:12px;z-index:99;max-width:90%;font-size:.85rem}
+  .toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:var(--panel);border:1px solid var(--acc);color:var(--txt);padding:10px 18px;border-radius:14px;z-index:99;max-width:90%;font-size:.85rem;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+  .tab{display:none} .tab.aktivan{display:block}
+
+  /* ================= HERO BANNER ================= */
+  .hero{position:relative;overflow:hidden;border-radius:0 0 24px 24px;
+    background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 100%);
+    color:#f3ecd8;padding:22px 18px 16px;margin:-12px -14px 0}
+  .hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E5C158' stroke-opacity='0.14'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Cpath d='M32 14L50 32L32 50L14 32Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3Cpath d='M0 0L14 14M64 0L50 14M0 64L14 50M64 64L50 50'/%3E%3C/g%3E%3C/svg%3E");
+    background-size:64px 64px}
+  .hero::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,#E5C158,transparent)}
+  .hero>*{position:relative}
+  .hero .pozdrav{font-size:1.3rem;font-weight:800;letter-spacing:.2px;margin:0}
+  .hero .pozdrav .zlato{color:#E5C158}
+  .hero .datum{margin-top:8px;font-size:.88rem;color:#d8cfb2;line-height:1.5}
+  .hero .datum .hidz{color:#E5C158;font-weight:600}
+  .statusBar{display:flex;align-items:center;gap:8px;margin-top:12px;background:rgba(0,0,0,.22);border:1px solid rgba(229,193,88,.25);border-radius:14px;padding:8px 12px;font-size:.8rem}
+  .statusBar .tacka{font-size:.9rem}
+  .statusBar button{margin-left:auto;background:rgba(229,193,88,.16);color:#E5C158;border:1px solid rgba(229,193,88,.4);border-radius:10px;padding:6px 10px;font-size:.75rem}
+
+  /* ================= BENTO MREŽA 2×2 ================= */
+  .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .bentoKartica{background:linear-gradient(160deg,var(--panel) 0%,var(--panel2) 100%);
+    border:1px solid rgba(229,193,88,0.22);border-radius:20px;padding:16px 14px;cursor:pointer;
+    display:flex;flex-direction:column;gap:8px;min-height:132px;transition:transform .12s ease;box-shadow:0 2px 12px rgba(0,0,0,.14)}
+  .bentoKartica:active{transform:scale(.97);border-color:var(--acc)}
+  .bentoKartica .ikona{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;
+    background:radial-gradient(circle at 30% 30%,rgba(229,193,88,.28),rgba(229,193,88,.08));
+    border:1px solid rgba(229,193,88,.35);box-shadow:0 0 14px rgba(229,193,88,.25)}
+  .bentoKartica b{font-size:.95rem;line-height:1.25}
+  .bentoKartica .opis{font-size:.75rem;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
+  .bentoKartica .broj{color:var(--acc);font-weight:800}
+
+  /* ================= POD-PROZORI ================= */
+  .podprozor{position:fixed;inset:0;background:var(--bg);z-index:20;display:none;flex-direction:column}
+  .podprozor.otvoren{display:flex}
+  .podTraka{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+    background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0}
+  .podTraka .nazadBtn{background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:12px;padding:8px 14px;font-size:.9rem;font-weight:700}
+  .podTraka b{font-size:1rem}
+  .podSadrzaj{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(20px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;width:100%}
+
+  /* ================= DONJA NAVIGACIJA ================= */
+  nav{position:fixed;bottom:0;left:0;right:0;background:var(--navBg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;padding:10px 4px;font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button.aktivan{color:var(--acc)}
+  nav button span.ic{font-size:1.25rem}
+
+  #qrUlazBox{display:flex;justify-content:center;background:#fff;padding:16px;border-radius:14px;margin:10px 0}
+  #qrCam{border-radius:14px;overflow:hidden}
+  .rezRed{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+
+  /* ================= PREKIDAČ TEME ================= */
+  .temaRed{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:8px 0}
+  .prekidac{position:relative;width:52px;height:28px;flex:0 0 auto}
+  .prekidac input{opacity:0;width:100%;height:100%;margin:0;position:absolute;z-index:2;cursor:pointer}
+  .prekidac .klizac{position:absolute;inset:0;background:var(--line);border-radius:999px;transition:.2s}
+  .prekidac .klizac::before{content:"🌙";position:absolute;left:3px;top:2px;width:24px;height:24px;border-radius:50%;background:var(--panel);display:flex;align-items:center;justify-content:center;font-size:.8rem;transition:.2s}
+  .prekidac input:checked + .klizac{background:var(--acc)}
+  .prekidac input:checked + .klizac::before{content:"☀️";transform:translateX(24px)}
 </style>
 </head>
 <body>
 
-<header>
-  <h1>📱 Generator Priprema</h1>
-  <div class="mut">Nastavnička PWA • offline u učionici • sync: GeneratorPriprema_Sync</div>
-</header>
-
-<div class="wrap">
-
-<!-- ============ TAB 1: MOJI TESTOVI & ULAZNI QR ============ -->
-<section id="tab1" class="tab aktivan">
-  <div class="card">
-    <h2>📚 Moji testovi</h2>
-    <div class="lista" id="listaTestova"></div>
-    <p class="mut" id="napomenaTestovi"></p>
-  </div>
-
-  <div class="card" id="karticaQr" style="display:none">
-    <h2>🔵 Ulazni QR kod — <span id="qrNazivTesta"></span></h2>
-    <div class="flex">
-      <label class="mut" style="display:flex;gap:6px;align-items:center">
-        <input type="checkbox" id="chkRotacija" style="width:auto;margin:0"> Rotacija Grupa A/B (4s)
-      </label>
+<!-- ============ TAB 0: POČETNA — HERO + BENTO 2×2 ============ -->
+<section id="tab0" class="tab aktivan">
+  <div class="wrap" style="padding-top:0;padding-left:0;padding-right:0">
+    <div class="hero">
+      <p class="pozdrav">Selam, <span class="zlato">nastavniče/ce!</span></p>
+      <div class="datum" id="heroDatum">Učitavanje datuma…</div>
+      <div class="statusBar">
+        <span class="tacka" id="statusTacka">●</span>
+        <span id="statusDisk">Google Disk • Provjera…</span>
+        <button onclick="osvjeziSinhronizacija(this)">⟳ Osvježi</button>
+      </div>
     </div>
-    <div id="qrUlazBox"><div id="qrUlaz"></div></div>
-    <p class="mut" id="qrLinkInfo"></p>
-    <label class="mut">Link za učenike (dijeli preko Vibera/WhAppa/SMS-a):</label>
-    <div class="flex">
-      <input id="qrLinkTekuci" readonly style="flex:3;font-size:.78rem">
-      <button class="small ghost" onclick="kopirajLink()">Kopiraj</button>
+    <div class="wrap" style="padding-top:0">
+      <div class="bento">
+        <div class="bentoKartica" onclick="otvoriPod('podTestovi')">
+          <div class="ikona">📚</div>
+          <b>Moji testovi</b>
+          <span class="opis">Sinhronizovani testovi (<span class="broj" id="brojTestova">…</span>)</span>
+        </div>
+        <div class="bentoKartica" onclick="otvoriPod('podAI')">
+          <div class="ikona">🤖</div>
+          <b>AI Generator</b>
+          <span class="opis">Test iz nastavnih tema i dopuna</span>
+        </div>
+        <div class="bentoKartica" onclick="otvoriPod('podBlic')">
+          <div class="ikona">⚡</div>
+          <b>Blic-kviz &amp; Uvoz</b>
+          <span class="opis">Brzi kviz ili uvoz iz Worda</span>
+        </div>
+        <div class="bentoKartica" onclick="otvoriPod('podSedmica')">
+          <div class="ikona">🗓</div>
+          <b>Sedmična priprema</b>
+          <span class="opis">AI priprema i plan časa</span>
+        </div>
+      </div>
+      <p class="mut" style="text-align:center;margin-top:14px">Nastavnička PWA • offline u učionici • sync: GeneratorPriprema_Sync</p>
     </div>
-    <p class="mut">Kod testa (za ručni unos): <b id="qrKodTesta">—</b></p>
-    <button class="ghost" onclick="sakrijQr()">Zatvori QR</button>
-  </div>
-
-  <div class="card">
-    <h2>⚡ Blic-kviz (brzi generator)</h2>
-    <p class="mut">Jedno pitanje po retku: <code>Pitanje | A | B | C | D | tacan(1-4)</code></p>
-    <textarea id="blicTekst" autocapitalize="sentences" placeholder="Koliko je 2+2? | 3 | 4 | 5 | 6 | 2&#10;Glavni grad BiH? | Sarajevo | Mostar | Tuzla | Bihać | 1"></textarea>
-    <div class="flex">
-      <input id="blicNaziv" autocapitalize="sentences" placeholder="Naziv kviza (npr. Blic — 5.razred)" style="flex:2">
-      <input id="blicVrijeme" type="number" placeholder="s po pitanju" value="45" style="flex:1">
-    </div>
-    <button onclick="generisiBlic()">Generiši blic-kviz i prikaži QR</button>
-  </div>
-
-  <div class="card">
-    <h2>🗓 Sedmična priprema (AI)</h2>
-    <div class="flex">
-      <input id="prPredmet" autocapitalize="sentences" placeholder="Predmet" style="flex:1">
-      <input id="prRazred" autocapitalize="sentences" placeholder="Razred/Odjeljenje" style="flex:1">
-      <input id="prSedmica" autocapitalize="sentences" placeholder="Sedmica/naslov (npr. Sedmica 12)" style="flex:2">
-    </div>
-    <textarea id="prTema" autocapitalize="sentences" placeholder="Tema i nastava jedinica za sedmicu (npr. 'Prošlost i sadašnjost BiH, 5 nastavnih jedinica')"></textarea>
-    <button onclick="generisiSedmicu()">Generiši sedmičnu pripremu (Gemini AI)</button>
-    <div id="listaPriprema" style="margin-top:8px"></div>
-  </div>
-
-  <div class="card">
-    <h2>🤖 AI dopuna pitanja (Gemini)</h2>
-    <p class="mut">Dodaj novih pitanja postojećem testu pomoću Google Gemini API-ja (model gemini-2.5-flash).</p>
-    <select id="aiTestSelect"></select>
-    <input id="aiTema" autocapitalize="sentences" placeholder="Tema novih pitanja (npr. 'Osmanlijski period u BiH')">
-    <div class="flex">
-      <input id="aiBroj" type="number" value="5" min="1" max="20" placeholder="broj pitanja" style="flex:1">
-      <button style="flex:2" onclick="aiDopuni()">Dopuni test pitanjima</button>
-    </div>
-    <p class="mut" id="aiStatus"></p>
-  </div>
-
-  <div class="card">
-    <h2>🧠 Test iz nastavnih tema (AI)</h2>
-    <p class="mut">Baza tema iz nastavnih planova (ista kao u WinUI aplikaciji). Označi pojedinačne teme/jedinice pa generiši test u miješanim tipovima pitanja.</p>
-    <div class="flex">
-      <select id="tmNivo" onchange="ucitajTeme()"></select>
-      <select id="tmBlok" onchange="prikaziTemeBloka()"></select>
-    </div>
-    <div id="tmLista" style="max-height:230px;overflow:auto;margin:6px 0"></div>
-    <div class="flex">
-      <input id="tmNaziv" autocapitalize="sentences" placeholder="Naziv testa (opcionalno)" style="flex:2">
-      <input id="tmBroj" type="number" value="10" min="1" max="30" placeholder="broj pitanja" style="flex:1">
-    </div>
-    <div class="flex" style="flex-wrap:wrap;gap:10px">
-      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="mcq" checked style="width:auto"> Višestruki izbor</label>
-      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="multi" checked style="width:auto"> Više tačnih</label>
-      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="tf" checked style="width:auto"> Tačno/Netačno</label>
-      <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="fill" checked style="width:auto"> Dopuni pojam</label>
-    </div>
-    <button onclick="generisiTemaTest()">Generiši test iz tema (Gemini AI)</button>
-    <p class="mut" id="tmStatus"></p>
-  </div>
-
-  <div class="card">
-    <h2>➕ Novi test (ručni unos)</h2>
-    <div class="flex">
-      <input id="ntNaziv" autocapitalize="sentences" placeholder="Naziv testa (npr. Kontrolni — VII-a)" style="flex:2">
-      <input id="ntOdjeljenje" autocapitalize="sentences" placeholder="Odjeljenje (npr. VII-a)" style="flex:1">
-      <input id="ntVrijeme" type="number" placeholder="s po pitanju" value="60" style="flex:1">
-    </div>
-    <div id="ntPitanja"></div>
-    <div class="flex" style="flex-wrap:wrap;gap:6px">
-      <button class="small ghost" onclick="dodajNtRed('mcq')">+ Višestruki izbor</button>
-      <button class="small ghost" onclick="dodajNtRed('multi')">+ Više tačnih</button>
-      <button class="small ghost" onclick="dodajNtRed('tf')">+ Tačno/Netačno</button>
-      <button class="small ghost" onclick="dodajNtRed('fill')">+ Dopuni pojam</button>
-    </div>
-    <h3 style="margin:12px 0 4px">📋 Brzi uvoz iz Worda</h3>
-    <p class="mut">Zalijepi kompletan test — tip se prepoznaje po retku:<br>
-      <code>Pitanje | A | B | C | D | 2</code> — višestruki izbor (broj tačnog)<br>
-      <code>Pitanje | A | B | C | D | A,C</code> — više tačnih (slova)<br>
-      <code>Pitanje | T</code> ili <code>Pitanje | N</code> — tačno/netačno<br>
-      <code>Dopuni: Glavni grad BiH je ___ | Sarajevo</code> — dopuni pojam</p>
-    <textarea id="ntUvoz" autocapitalize="sentences" placeholder="Zalijepi tekst iz Worda ovdje…"></textarea>
-    <button class="ghost" onclick="uvjedjiWord()">Uvezi iz Worda u pitanja iznad</button>
-    <div style="height:8px"></div>
-    <button onclick="spremiNoviTest()">💾 Spremi test i prikaži QR</button>
-    <p class="mut" id="ntStatus"></p>
   </div>
 </section>
 
-<!-- ============ TAB 2: SKENER REZULTATA ============ -->
-<section id="tab2" class="tab">
-  <div class="card">
-    <h2>📷 Skener izlaznih QR kodova</h2>
-    <p class="mut">Usmjeri stražnju kameru na učenikov QR. Kod počinje sa <code>GP1|</code>.</p>
-    <div id="qrCam"></div>
-    <div class="flex" style="margin-top:8px">
-      <button id="btnKamera" onclick="toggleKamera()">Uključi kameru</button>
-      <button class="ghost small" onclick="rucniUnos()">Ručni unos koda</button>
+<!-- ============ POD-PROZOR: MOJI TESTOVI ============ -->
+<div class="podprozor" id="podTestovi">
+  <div class="podTraka">
+    <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
+    <b>📚 Moji testovi</b>
+  </div>
+  <div class="podSadrzaj">
+    <div class="card">
+      <h2>📚 Sinhronizovani testovi</h2>
+      <div class="lista" id="listaTestova"></div>
+      <p class="mut" id="napomenaTestovi"></p>
+    </div>
+
+    <div class="card" id="karticaQr" style="display:none">
+      <h2>🔵 Ulazni QR kod — <span id="qrNazivTesta"></span></h2>
+      <div class="flex">
+        <label class="mut" style="display:flex;gap:6px;align-items:center">
+          <input type="checkbox" id="chkRotacija" style="width:auto;margin:0"> Rotacija Grupa A/B (4s)
+        </label>
+      </div>
+      <div id="qrUlazBox"><div id="qrUlaz"></div></div>
+      <p class="mut" id="qrLinkInfo"></p>
+      <div class="polje">
+        <label>Link za učenike (dijeli preko Vibera/WhAppa/SMS-a):</label>
+        <div class="flex">
+          <input id="qrLinkTekuci" readonly style="flex:3;font-size:.78rem">
+          <button class="small ghost" onclick="kopirajLink()">Kopiraj</button>
+        </div>
+      </div>
+      <p class="mut">Kod testa (za ručni unos): <b id="qrKodTesta">—</b></p>
+      <button class="ghost" onclick="sakrijQr()">Zatvori QR</button>
+    </div>
+
+    <div class="card">
+      <h2>➕ Novi test (ručni unos)</h2>
+      <div class="polje">
+        <label>Naziv testa</label>
+        <input id="ntNaziv" autocapitalize="sentences" placeholder="npr. Kontrolni — VII-a">
+      </div>
+      <div class="flex">
+        <div class="polje" style="flex:2">
+          <label>Odjeljenje</label>
+          <input id="ntOdjeljenje" autocapitalize="sentences" placeholder="npr. VII-a">
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Sekunde po pitanju</label>
+          <input id="ntVrijeme" type="number" value="60">
+        </div>
+      </div>
+      <div id="ntPitanja"></div>
+      <div class="flex" style="flex-wrap:wrap;gap:6px">
+        <button class="small ghost" onclick="dodajNtRed('mcq')">+ Višestruki izbor</button>
+        <button class="small ghost" onclick="dodajNtRed('multi')">+ Više tačnih</button>
+        <button class="small ghost" onclick="dodajNtRed('tf')">+ Tačno/Netačno</button>
+        <button class="small ghost" onclick="dodajNtRed('fill')">+ Dopuni pojam</button>
+      </div>
+      <h3 style="margin:12px 0 4px">📋 Brzi uvoz iz Worda</h3>
+      <p class="mut">Zalijepi kompletan test — tip se prepoznaje po retku:<br>
+        <code>Pitanje | A | B | C | D | 2</code> — višestruki izbor (broj tačnog)<br>
+        <code>Pitanje | A | B | C | D | A,C</code> — više tačnih (slova)<br>
+        <code>Pitanje | T</code> ili <code>Pitanje | N</code> — tačno/netačno<br>
+        <code>Dopuni: Glavni grad BiH je ___ | Sarajevo</code> — dopuni pojam</p>
+      <div class="polje">
+        <label>Tekst iz Worda</label>
+        <textarea id="ntUvoz" autocapitalize="sentences" placeholder="Zalijepi tekst iz Worda ovdje…"></textarea>
+      </div>
+      <button class="ghost" onclick="uvjedjiWord()">Uvezi iz Worda u pitanja iznad</button>
+      <div style="height:8px"></div>
+      <button onclick="spremiNoviTest()">💾 Spremi test i prikaži QR</button>
+      <p class="mut" id="ntStatus"></p>
+    </div>
+
+    <div class="card">
+      <h2>🤖 AI dopuna pitanja (Gemini)</h2>
+      <p class="mut">Dodaj novih pitanja postojećem testu pomoću Google Gemini API-ja (model gemini-2.5-flash).</p>
+      <div class="polje">
+        <label>Test</label>
+        <select id="aiTestSelect"></select>
+      </div>
+      <div class="polje">
+        <label>Tema novih pitanja</label>
+        <input id="aiTema" autocapitalize="sentences" placeholder="npr. 'Osmanlijski period u BiH'">
+      </div>
+      <div class="polje">
+        <label>Broj pitanja</label>
+        <input id="aiBroj" type="number" value="5" min="1" max="20">
+      </div>
+      <button onclick="aiDopuni()">Dopuni test pitanjima</button>
+      <p class="mut" id="aiStatus"></p>
     </div>
   </div>
-  <div class="card" id="karticaRezultat" style="display:none">
-    <h2 id="rezIme">—</h2>
-    <div id="rezDetalj"></div>
-  </div>
-</section>
-
-<!-- ============ TAB 3: DNEVNIK & SYNC ============ -->
-<section id="tab3" class="tab">
-  <div class="card">
-    <h2>📒 Dnevnik rezultata</h2>
-    <div class="flex">
-      <select id="filOdjeljenje" onchange="prikaziDnevnik()"><option value="">Sva odjeljenja</option></select>
-      <select id="filTest" onchange="prikaziDnevnik()"><option value="">Svi testovi</option></select>
-    </div>
-    <div id="dnevnikLista"></div>
-  </div>
-  <div class="card">
-    <h2>☁️ Google Disk Sync</h2>
-    <p class="mut">Web App URL i tajni ključ se unose u Tab 4. Sinkronizacija ide na <b>GeneratorPriprema_Sync</b> (Google Disk).</p>
-    <button onclick="posaljiRezultate()">⬆️ Pošalji rezultate na Google Disk</button>
-    <div style="height:8px"></div>
-    <button class="ghost" onclick="preuzmiTestove()">⬇️ Preuzmi testove sa Google Diska</button>
-    <button class="ghost" onclick="preuzmiKljuceve()">🔑 Preuzmi ključeve</button>
-    <button class="ghost" onclick="preuzmiRaspored()">🗓 Preuzmi raspored</button>
-    <p class="mut" id="syncStatus"></p>
-  </div>
-</section>
-
-<!-- ============ TAB 4: RASPORED & POSTAVKE ============ -->
-<section id="tab4" class="tab">
-  <div class="card">
-    <h2>🗓 Džepni podsjetnik — danas</h2>
-    <div id="rasporedDanas"></div>
-    <h3>Sve jedinice</h3>
-    <div id="rasporedSve" class="mut"></div>
-  </div>
-  <div class="card">
-    <h2>⚙️ Postavke</h2>
-    <label class="mut">Google Apps Script Web App URL</label>
-    <input id="setUrl" placeholder="https://script.google.com/macros/s/…/exec">
-    <label class="mut">TAJNI_KLJUC</label>
-    <input id="setKljuc" type="password" placeholder="tajni ključ">
-    <label class="mut">Osnova GitHub Pages (opcionalno)</label>
-    <input id="setBaza" placeholder="https://lajavac13.github.io/generator-priprema-mobile">
-    <label class="mut">Google Gemini API ključ (AI dopuna — tvoj vlastiti ključ)</label>
-    <input id="setGemini" type="password" placeholder="AIza… (https://aistudio.google.com/apikey)">
-    <button onclick="spremiPostavke()">Spremi postavke</button>
-    <p class="mut">Podaci se čuvaju isključivo u localStorage ovog uređaja.</p>
-  </div>
-
-  <div class="card">
-    <h2>📘 Uputstvo — od nule do digitalnog testiranja</h2>
-    <p class="mut"><b>3 koraka za novog nastavnika:</b></p>
-    <p><b>1. Napravi bazu (Google Sheets).</b> Jedan klik na
-      <a href="https://docs.google.com/spreadsheets/d/1Br0m5SJHIyXRlxU7Ui8QKCNYpQ3j1YrBZHmdreP7yKA/copy" target="_blank" rel="noopener">predložak baze (Napravi kopiju)</a>
-      — kopija postaje TVOJA baza (kartice dnevnika su već u njoj; ako kreneš od prazne tabele,
-      kreiraju se automatski pri prvom syncu). U svojoj tabeli otvori <i>Proširenja → Apps Script</i>,
-      zalijepi <b>Code.gs</b>, provjeri <b>TAJNI_KLJUC</b> i deploy-aj kao <b>Web app</b>
-      (Execute as: Me, Access: Anyone) — kopiraj URL koji završava na <code>/exec</code>.</p>
-    <p><b>2. Postavi PC aplikaciju.</b> U WinUI aplikaciji: <i>Postavke → Google Disk sync</i> upiši
-      URL i isti tajni ključ. Besplatni Gemini API ključ dobiješ na
-      <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
-    <p><b>3. Skeniraj QR i gotovo.</b> U WinUI aplikaciji: <i>Postavke → 📱 Poveži mobilni telefon</i> →
-      generiši QR → skeniraj ga kamerom telefona. Ova aplikacija se automatski podesi
-      (sync URL, tajni ključ, Gemini ključ) i odmah preuzme testove s Google Diska.</p>
-    <p class="mut">Tipovi pitanja u testovima: višestruki izbor, više tačnih odgovora, tačno/netačno i
-      dopunjavanje pojma. Ulazni QR kod testa se prikazuje na Tab 1, a skeniranje učenikovih
-      rješenja (screenshot papirnog izlaznog koda) na Tab 2 — ocjene automatski putuju u dnevnik (Tab 3).</p>
-  </div>
-</section>
-
 </div>
 
+<!-- ============ POD-PROZOR: AI GENERATOR ============ -->
+<div class="podprozor" id="podAI">
+  <div class="podTraka">
+    <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
+    <b>🤖 AI Generator</b>
+  </div>
+  <div class="podSadrzaj">
+    <div class="card">
+      <h2>🧠 Test iz nastavnih tema (AI)</h2>
+      <p class="mut">Baza tema iz nastavnih planova (ista kao u WinUI aplikaciji). Označi pojedinačne teme/jedinice pa generiši test u miješanim tipovima pitanja.</p>
+      <div class="polje">
+        <label>Nivo / razred</label>
+        <select id="tmNivo" onchange="ucitajTeme()"></select>
+      </div>
+      <div class="polje">
+        <label>Nastavni blok</label>
+        <select id="tmBlok" onchange="prikaziTemeBloka()"></select>
+      </div>
+      <div class="polje">
+        <label>Nastavne teme / jedinice</label>
+        <div id="tmLista" style="max-height:230px;overflow:auto;margin:0;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel2)"></div>
+      </div>
+      <div class="flex">
+        <div class="polje" style="flex:2">
+          <label>Naziv testa (opcionalno)</label>
+          <input id="tmNaziv" autocapitalize="sentences" placeholder="npr. Kontrolni iz historije">
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Broj pitanja</label>
+          <input id="tmBroj" type="number" value="10" min="1" max="30">
+        </div>
+      </div>
+      <div class="polje">
+        <label>Tipovi pitanja</label>
+        <div class="flex" style="flex-wrap:wrap;gap:10px">
+          <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="mcq" checked style="width:auto"> Višestruki izbor</label>
+          <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="multi" checked style="width:auto"> Više tačnih</label>
+          <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="tf" checked style="width:auto"> Tačno/Netačno</label>
+          <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="tmTip" value="fill" checked style="width:auto"> Dopuni pojam</label>
+        </div>
+      </div>
+      <button onclick="generisiTemaTest()">Generiši test iz tema (Gemini AI)</button>
+      <p class="mut" id="tmStatus"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ POD-PROZOR: BLIC-KVIZ & UVOZ ============ -->
+<div class="podprozor" id="podBlic">
+  <div class="podTraka">
+    <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
+    <b>⚡ Blic-kviz &amp; Uvoz</b>
+  </div>
+  <div class="podSadrzaj">
+    <div class="card">
+      <h2>⚡ Blic-kviz (brzi generator)</h2>
+      <p class="mut">Jedno pitanje po retku: <code>Pitanje | A | B | C | D | tacan(1-4)</code></p>
+      <div class="polje">
+        <label>Pitanja kviza</label>
+        <textarea id="blicTekst" autocapitalize="sentences" placeholder="Koliko je 2+2? | 3 | 4 | 5 | 6 | 2&#10;Glavni grad BiH? | Sarajevo | Mostar | Tuzla | Bihać | 1"></textarea>
+      </div>
+      <div class="flex">
+        <div class="polje" style="flex:2">
+          <label>Naziv kviza</label>
+          <input id="blicNaziv" autocapitalize="sentences" placeholder="npr. Blic — 5.razred">
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Sekunde po pitanju</label>
+          <input id="blicVrijeme" type="number" value="45">
+        </div>
+      </div>
+      <button onclick="generisiBlic()">Generiši blic-kviz i prikaži QR</button>
+    </div>
+
+    <div class="card">
+      <h2>📋 Brzi uvoz iz Worda</h2>
+      <p class="mut">Zalijepi kompletan test iz Worda — test se odmah sprema i dobija QR kod, bez ručnog popunjavanja.</p>
+      <div class="polje">
+        <label>Tekst iz Worda</label>
+        <textarea id="buUvoz" autocapitalize="sentences" placeholder="Zalijepi tekst iz Worda ovdje…&#10;Pitanje | A | B | C | D | 2&#10;Pitanje | T"></textarea>
+      </div>
+      <button onclick="brziUvozWorda()">⚡ Uvezi odmah i prikaži QR</button>
+      <p class="mut" id="buStatus"></p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ POD-PROZOR: SEDMIČNA PRIPREMA ============ -->
+<div class="podprozor" id="podSedmica">
+  <div class="podTraka">
+    <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
+    <b>🗓 Sedmična priprema (AI)</b>
+  </div>
+  <div class="podSadrzaj">
+    <div class="card">
+      <h2>🗓 Nova sedmična priprema</h2>
+      <div class="polje">
+        <label>Predmet</label>
+        <input id="prPredmet" autocapitalize="sentences" placeholder="npr. Islamska vjeronauka">
+      </div>
+      <div class="flex">
+        <div class="polje" style="flex:1">
+          <label>Razred / Odjeljenje</label>
+          <input id="prRazred" autocapitalize="sentences" placeholder="npr. VII-a">
+        </div>
+        <div class="polje" style="flex:2">
+          <label>Sedmica / naslov</label>
+          <input id="prSedmica" autocapitalize="sentences" placeholder="npr. Sedmica 12">
+        </div>
+      </div>
+      <div class="polje">
+        <label>Tema i nastava jedinica za sedmicu</label>
+        <textarea id="prTema" autocapitalize="sentences" placeholder="npr. 'Prošlost i sadašnjost BiH, 5 nastavnih jedinica'"></textarea>
+      </div>
+      <button onclick="generisiSedmicu()">Generiši sedmičnu pripremu (Gemini AI)</button>
+      <div id="listaPriprema" style="margin-top:8px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TAB: SKENER REZULTATA ============ -->
+<section id="tab2" class="tab">
+  <div class="wrap">
+    <div class="card">
+      <h2>📷 Skener izlaznih QR kodova</h2>
+      <p class="mut">Usmjeri stražnju kameru na učenikov QR. Kod počinje sa <code>GP1|</code>.</p>
+      <div id="qrCam"></div>
+      <div class="flex" style="margin-top:8px">
+        <button id="btnKamera" onclick="toggleKamera()">Uključi kameru</button>
+        <button class="ghost small" onclick="rucniUnos()">Ručni unos koda</button>
+      </div>
+    </div>
+    <div class="card" id="karticaRezultat" style="display:none">
+      <h2 id="rezIme">—</h2>
+      <div id="rezDetalj"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB: DNEVNIK & SYNC ============ -->
+<section id="tab3" class="tab">
+  <div class="wrap">
+    <div class="card">
+      <h2>📒 Dnevnik rezultata</h2>
+      <div class="polje">
+        <label>Odjeljenje</label>
+        <select id="filOdjeljenje" onchange="prikaziDnevnik()"><option value="">Sva odjeljenja</option></select>
+      </div>
+      <div class="polje">
+        <label>Test</label>
+        <select id="filTest" onchange="prikaziDnevnik()"><option value="">Svi testovi</option></select>
+      </div>
+      <div id="dnevnikLista"></div>
+    </div>
+    <div class="card">
+      <h2>☁️ Google Disk Sync</h2>
+      <p class="mut">Web App URL i tajni ključ se unose u Postavkama. Sinkronizacija ide na <b>GeneratorPriprema_Sync</b> (Google Disk).</p>
+      <button onclick="posaljiRezultate()">⬆️ Pošalji rezultate na Google Disk</button>
+      <div style="height:8px"></div>
+      <button class="ghost" onclick="preuzmiTestove()">⬇️ Preuzmi testove sa Google Diska</button>
+      <button class="ghost" onclick="preuzmiKljuceve()">🔑 Preuzmi ključeve</button>
+      <button class="ghost" onclick="preuzmiRaspored()">🗓 Preuzmi raspored</button>
+      <p class="mut" id="syncStatus"></p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB: RASPORED & POSTAVKE ============ -->
+<section id="tab4" class="tab">
+  <div class="wrap">
+    <div class="card">
+      <h2>🗓 Džepni podsjetnik — danas</h2>
+      <div id="rasporedDanas"></div>
+      <h3>Sve jedinice</h3>
+      <div id="rasporedSve" class="mut"></div>
+    </div>
+    <div class="card">
+      <h2>⚙️ Postavke</h2>
+      <div class="temaRed">
+        <div>
+          <b style="font-size:.9rem">Tamni režim</b><br>
+          <span class="mut">Smaragdna i zlatna tema (preporučeno)</span>
+        </div>
+        <span class="prekidac">
+          <input type="checkbox" id="chkTema" onchange="promijeniTemu(this.checked)" checked>
+          <span class="klizac"></span>
+        </span>
+      </div>
+      <p class="mut" id="temaStatus">Trenutno: tamni režim.</p>
+      <div class="polje">
+        <label>Google Apps Script Web App URL</label>
+        <input id="setUrl" placeholder="https://script.google.com/macros/s/…/exec">
+      </div>
+      <div class="polje">
+        <label>TAJNI KLJUČ</label>
+        <input id="setKljuc" type="password" placeholder="tajni ključ">
+      </div>
+      <div class="polje">
+        <label>Osnova GitHub Pages (opcionalno)</label>
+        <input id="setBaza" placeholder="https://lajavac13.github.io/generator-priprema-mobile">
+      </div>
+      <div class="polje">
+        <label>Google Gemini API ključ (AI dopuna — tvoj vlastiti ključ)</label>
+        <input id="setGemini" type="password" placeholder="AIza… (https://aistudio.google.com/apikey)">
+      </div>
+      <button onclick="spremiPostavke()">Spremi postavke</button>
+      <p class="mut">Podaci se čuvaju isključivo u localStorage ovog uređaja.</p>
+    </div>
+
+    <div class="card">
+      <h2>📘 Uputstvo — od nule do digitalnog testiranja</h2>
+      <p class="mut"><b>3 koraka za novog nastavnika:</b></p>
+      <p><b>1. Napravi bazu (Google Sheets).</b> Jedan klik na
+        <a href="https://docs.google.com/spreadsheets/d/1Br0m5SJHIyXRlxU7Ui8QKCNYpQ3j1YrBZHmdreP7yKA/copy" target="_blank" rel="noopener">predložak baze (Napravi kopiju)</a>
+        — kopija postaje TVOJA baza (kartice dnevnika su već u njoj; ako kreneš od prazne tabele,
+        kreiraju se automatski pri prvom syncu). U svojoj tabeli otvori <i>Proširenja → Apps Script</i>,
+        zalijepi <b>Code.gs</b>, provjeri <b>TAJNI_KLJUC</b> i deploy-aj kao <b>Web app</b>
+        (Execute as: Me, Access: Anyone) — kopiraj URL koji završava na <code>/exec</code>.</p>
+      <p><b>2. Postavi PC aplikaciju.</b> U WinUI aplikaciji: <i>Postavke → Google Disk sync</i> upiši
+        URL i isti tajni ključ. Besplatni Gemini API ključ dobiješ na
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+      <p><b>3. Skeniraj QR i gotovo.</b> U WinUI aplikaciji: <i>Postavke → 📱 Poveži mobilni telefon</i> →
+        generiši QR → skeniraj ga kamerom telefona. Ova aplikacija se automatski podesi
+        (sync URL, tajni ključ, Gemini ključ) i odmah preuzme testove s Google Diska.</p>
+      <p class="mut">Tipovi pitanja u testovima: višestruki izbor, više tačnih odgovora, tačno/netačno i
+        dopunjavanje pojma. Ulazni QR kod testa se prikazuje u pod-prozoru <b>Moji testovi</b>, a skeniranje
+        učenikovih rješenja (screenshot papirnog izlaznog koda) na tabu <b>Skener</b> — ocjene automatski
+        putuju u dnevnik (tab <b>Dnevnik</b>).</p>
+    </div>
+  </div>
+</section>
+
 <nav>
-  <button class="aktivan" data-tab="tab1" onclick="prebaciTab('tab1',this)"><span class="ic">📚</span>Testovi</button>
+  <button class="aktivan" data-tab="tab0" onclick="prebaciTab('tab0',this)"><span class="ic">🏠</span>Početna</button>
   <button data-tab="tab2" onclick="prebaciTab('tab2',this)"><span class="ic">📷</span>Skener</button>
   <button data-tab="tab3" onclick="prebaciTab('tab3',this)"><span class="ic">📒</span>Dnevnik</button>
-  <button data-tab="tab4" onclick="prebaciTab('tab4',this)"><span class="ic">⚙️</span>Još</button>
+  <button data-tab="tab4" onclick="prebaciTab('tab4',this)"><span class="ic">⚙️</span>Postavke</button>
 </nav>
 
 <script src="teme.js"></script>
@@ -288,7 +515,45 @@ function basePages(){
 function getUrl(){ return (localStorage.getItem('gp_url')||'').trim(); }
 function getKljuc(){ return (localStorage.getItem('gp_kljuc')||'').trim(); }
 
-/* Demo test dok se ne poveže Google Disk */
+/* ================= DATUM: GREGORIJANSKI + HIDŽRETSKI (bs) ================= */
+const HIDZ_MJESECI=['muharrem','safer','rebiul-evvel','rebiul-ahir','džumadel-ula','džumadel-uhra','redžeb',"ša'ban",'ramazan','ševval',"zul-ka'de",'zul-hidždže'];
+const GR_MJESECI=['januar','februar','mart','april','maj','juni','juli','august','septembar','oktobar','novembar','decembar'];
+const GR_DANI=['nedjelja','ponedjeljak','utorak','srijeda','četvrtak','petak','subota'];
+function prikaziDatumHero(){
+  const d=new Date();
+  const dan=GR_DANI[d.getDay()];
+  const greg=dan.charAt(0).toUpperCase()+dan.slice(1)+', '+d.getDate()+'. '+GR_MJESECI[d.getMonth()]+' '+d.getFullYear()+'.';
+  let hidz='';
+  try{
+    const fmt=new Intl.DateTimeFormat('bs-BA-u-ca-islamic-umalqura',{day:'numeric',month:'numeric',year:'numeric'});
+    const dijelovi={};
+    fmt.formatToParts(d).forEach(p=>{ dijelovi[p.type]=p.value; });
+    const danH=parseInt(dijelovi.day,10);
+    const mH=parseInt(String(dijelovi.month).replace(/\D+/g,''),10);
+    const godH=parseInt(String(dijelovi.year).replace(/\D+/g,''),10);
+    if(danH&&mH&&godH) hidz=danH+'. '+HIDZ_MJESECI[mH-1]+' '+godH+'. h.g.';
+  }catch(e){ /* stariji preglednici bez islamskog kalendara — prikaži samo gregorijanski */ }
+  $('heroDatum').innerHTML=esc(greg)+(hidz?' <span class="hidz">• '+esc(hidz)+'</span>':'');
+}
+
+/* ================= STATUS GOOGLE DISKA + BRZO OSVJEŽAVANJE ================= */
+function osvjeziStatus(){
+  const povezano=!!getUrl();
+  $('statusTacka').innerHTML=povezano?'<span class="green">●</span>':'<span class="amber">●</span>';
+  $('statusDisk').textContent='Google Disk • '+(povezano?'Povezano':'Nije povezano (upiši URL u Postavkama)');
+}
+async function osvjeziSinhronizacija(btn){
+  if(!getUrl()){ toast('Web App URL nije unesen — Postavke → Google Apps Script URL.'); return; }
+  const stari=btn.textContent; btn.disabled=true; btn.textContent='⟳…';
+  try{
+    await preuzmiTestove(); await preuzmiKljuceve();
+    toast('Sinhronizacija osvježena.');
+  }catch(e){ toast('Greška syncа: '+e.message); }
+  btn.disabled=false; btn.textContent=stari;
+  osvjeziStatus();
+}
+
+/* ================= DEMO TEST ================= */
 const DEMO_TEST = {
   id: 'demo-01',
   naziv: 'Probni test — Opća znanja (demo)',
@@ -311,17 +576,39 @@ function sviKljucevi(){ return JSON.parse(localStorage.getItem('gp_kljucevi')||'
 function sviRezultati(){ return JSON.parse(localStorage.getItem('gp_rezultati')||'[]'); }
 function spremiRezultati(r){ localStorage.setItem('gp_rezultati', JSON.stringify(r)); }
 
-/* ================= TAB NAVIGACIJA ================= */
+/* ================= TAB + POD-PROZOR NAVIGACIJA ================= */
 function prebaciTab(id, btn){
+  zatvoriPod();
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aktivan'));
   document.querySelectorAll('nav button').forEach(b=>b.classList.remove('aktivan'));
-  $(id).classList.add('aktivan'); btn.classList.add('aktivan');
-  if(id==='tab1'){ prikaziTestove(); prikaziPripreme(); popuniAiSelect(); }
+  $(id).classList.add('aktivan'); if(btn) btn.classList.add('aktivan');
+  if(id==='tab0'){ prikaziDatumHero(); osvjeziStatus(); prikaziTestove(); }
   if(id==='tab3') { prikaziDnevnik(); popuniFilere(); }
   if(id==='tab4') prikaziRaspored();
+  window.scrollTo(0,0);
 }
+/* Pod-prozori (bento kartice) — sa podrškom za Android sistemsko Back dugme. */
+const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema'};
+function otvoriPod(id){
+  document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
+  $(id).classList.add('otvoren');
+  $(id).querySelector('.podSadrzaj').scrollTop=0;
+  history.pushState({pod:id}, '', '#'+id);
+  if(id==='podTestovi'){ prikaziTestove(); popuniAiSelect(); }
+  if(id==='podAI'){ ucitajTeme(); }
+  if(id==='podBlic'){ }
+  if(id==='podSedmica'){ prikaziPripreme(); }
+}
+function zatvoriPod(){
+  document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
+}
+function nazadIzPoda(){
+  if(history.state && history.state.pod) history.back();
+  else zatvoriPod();
+}
+window.addEventListener('popstate', ()=>{ zatvoriPod(); });
 
-/* ================= TAB 1: TESTOVI + ULAZNI QR ================= */
+/* ================= TESTOVI + ULAZNI QR ================= */
 function prikaziTestove(){
   const lista=$('listaTestova'); lista.innerHTML='';
   const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
@@ -333,14 +620,15 @@ function prikaziTestove(){
   });
   $('napomenaTestovi').textContent = keš.length
     ? ' Sinhronizovano sa Google Diska: '+keš.length+' test(ova).'
-    : '⚠️ Nema sinhronizovanih testova — prikazan je demo. Preuzmi testove u Tab 3.';
+    : '⚠️ Nema sinhronizovanih testova — prikazan je demo. Preuzmi testove u Dnevnik → Google Disk Sync.';
+  const bt=$('brojTestova'); if(bt) bt.textContent=keš.length;
 }
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---- Google Gemini AI (vlastiti ključ svakog nastavnika) ---- */
 async function gemini(promptTekst){
   const kljuc=(localStorage.getItem('gp_gemini')||'').trim();
-  if(!kljuc) throw new Error('Gemini API ključ nije unesen (Tab 4 → Postavke).');
+  if(!kljuc) throw new Error('Gemini API ključ nije unesen (Postavke).');
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(kljuc),{
     method:'POST',
     headers:{'Content-Type':'application/json'},
@@ -440,8 +728,8 @@ async function generisiTemaTest(){
       id:'tema-'+Date.now().toString(36),
       naziv, odjeljenje:nivo, trajanjeSec:60, pitanja:nova
     });
-    $('tmStatus').innerHTML='<span class="green">✅ Test generisan: '+nova.length+' pitanja. QR kod je prikazan iznad.</span>';
-    prikaziUlazniQr(test);
+    $('tmStatus').innerHTML='<span class="green">✅ Test generisan: '+nova.length+' pitanja. QR kod je prikazan u pod-prozoru Moji testovi.</span>';
+    zatvoriPod(); otvoriPod('podTestovi'); prikaziUlazniQr(test);
   }catch(e){
     $('tmStatus').innerHTML='<span class="red">Greška: '+esc(e.message)+'</span>';
   }
@@ -501,6 +789,34 @@ function uvjedjiWord(){
   $('ntStatus').innerHTML=uvezeno
     ? '<span class="green">✅ Uvezeno '+uvezeno+' pitanja'+(preskočeno?' (preskočeno '+preskočeno+' redaka)':'')+' — dopuni prazna polja i spremi test.</span>'
     : '<span class="red">Nijedan redak nije prepoznat. Provjeri format (vidi upute iznad).</span>';
+}
+/* Brzi uvoz iz Worda (pod-prozor Blic-kviz & Uvoz): sve u jednom koraku. */
+function brziUvozWorda(){
+  const redci=$('buUvoz').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const pitanja=[];
+  let preskočeno=0;
+  redci.forEach(r=>{
+    const q=uveziRedditak(r);
+    if(!q){ preskočeno++; return; }
+    if(q.tip==='mcq') q.t=+q.t;
+    else if(q.tip==='multi') q.t=q.t.split(',').map(Number);
+    else if(q.tip==='tf') q.t=+q.t;
+    else q.a=String(q.t).split(/[,\/;]/).map(s=>velikoSlovo(s.trim())).filter(Boolean);
+    if(q.tip==='fill') delete q.t;
+    pitanja.push(q);
+  });
+  if(!pitanja.length){ $('buStatus').innerHTML='<span class="red">Nijedan redak nije prepoznat. Provjeri format.</span>'; return; }
+  const test={
+    id:'uv-'+Date.now().toString(36),
+    naziv:'Uvoz — '+new Date().toLocaleDateString('bs-BA',{day:'2-digit',month:'2-digit',year:'numeric'}),
+    odjeljenje:'—',
+    trajanjeSec:60,
+    pitanja
+  };
+  upisiNoviTest(test);
+  $('buStatus').innerHTML='<span class="green">✅ Uvezeno '+pitanja.length+' pitanja'+(preskočeno?' (preskočeno '+preskočeno+' redaka)':'')+' — QR kod je prikazan.</span>';
+  zatvoriPod(); otvoriPod('podTestovi'); prikaziUlazniQr(test);
+  toast('Brzi uvoz gotov: '+pitanja.length+' pitanja.');
 }
 function upisiNoviTest(test){
   const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
@@ -700,11 +1016,12 @@ function generisiBlic(){
   klj[test.id]={ id:test.id, pitanja:test.pitanja };
   localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
   prikaziTestove(); popuniAiSelect();
+  zatvoriPod(); otvoriPod('podTestovi');
   prikaziUlazniQr(test);
   toast('Blic-kviz generisan: '+test.pitanja.length+' pitanja.');
 }
 
-/* ================= TAB 2: SKENER ================= */
+/* ================= SKENER ================= */
 let skener=null;
 async function toggleKamera(){
   if(skener){
@@ -864,7 +1181,7 @@ async function obradiIzlazniQr(kod){
   toast('Upisano u dnevnik: '+ime+' — '+bodovi+'/'+ukupno+' ('+proc+'%) → ocjena '+ocjena);
 }
 
-/* ================= TAB 3: DNEVNIK & SYNC ================= */
+/* ================= DNEVNIK & SYNC ================= */
 function popuniFilere(){
   const rez=sviRezultati();
   const odj=$('filOdjeljenje'), tst=$('filTest');
@@ -911,7 +1228,7 @@ function obrisiRezultat(id){
 /* ---- Google Apps Script veza ---- */
 async function gasPost(tijelo){
   const url=getUrl();
-  if(!url) throw new Error('Web App URL nije unesen (Tab 4).');
+  if(!url) throw new Error('Web App URL nije unesen (Postavke).');
   const payload={ ...tijelo, tajni_kljuc:getKljuc() };
   const odg=await fetch(url,{
     method:'POST',
@@ -923,7 +1240,7 @@ async function gasPost(tijelo){
 }
 async function gasGet(akcija){
   const url=getUrl();
-  if(!url) throw new Error('Web App URL nije unesen (Tab 4).');
+  if(!url) throw new Error('Web App URL nije unesen (Postavke).');
   const sep=url.includes('?')?'&':'?';
   const odg=await fetch(url+sep+'akcija='+encodeURIComponent(akcija)+'&tajni_kljuc='+encodeURIComponent(getKljuc()));
   return JSON.parse(await odg.text());
@@ -954,7 +1271,7 @@ async function preuzmiTestove(){
     localStorage.setItem('gp_testovi', JSON.stringify(lista));
     prikaziTestove();
     syncStatus('✅ Preuzeto '+lista.length+' test(ova).');
-  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
+  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); throw e; }
 }
 async function preuzmiKljuceve(){
   try{
@@ -963,7 +1280,7 @@ async function preuzmiKljuceve(){
     const klj=odg.kljucevi||odg.podaci||{};
     localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
     syncStatus('✅ Ključevi preuzeti ('+Object.keys(klj).length+' testova).');
-  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
+  }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); throw e; }
 }
 async function preuzmiRaspored(){
   try{
@@ -976,7 +1293,7 @@ async function preuzmiRaspored(){
   }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); }
 }
 
-/* ================= TAB 4: RASPORED & POSTAVKE ================= */
+/* ================= RASPORED & POSTAVKE ================= */
 /* Džepni podsjetnik: prvo raspored_podsjetnik.json (keširan offline od Service Workera),
  * fallback na ručno preuzeti raspored sa Google Diska (localStorage). */
 async function ucitajRasporedPodatke(){
@@ -994,7 +1311,7 @@ async function prikaziRaspored(){
   const pod = await ucitajRasporedPodatke();
   const danas=$('rasporedDanas'), sve=$('rasporedSve');
   if(!pod){
-    danas.innerHTML='<p class="mut">Nema podataka — preuzmi raspored u Tab 3 (ili pokreni sync).</p>';
+    danas.innerHTML='<p class="mut">Nema podataka — preuzmi raspored u Dnevniku (ili pokreni sync).</p>';
     sve.textContent='';
     return;
   }
@@ -1005,6 +1322,16 @@ async function prikaziRaspored(){
   ).join(''):'<p class="mut">Nema jedinica za danas.</p>');
   sve.innerHTML=JSON.stringify(pod).slice(0,400);
 }
+
+/* ---- Tamni / Svijetli režim ---- */
+function primijeniTemu(tamno){
+  document.documentElement.dataset.theme = tamno ? 'dark' : 'light';
+  localStorage.setItem('gp_tema', tamno ? 'dark' : 'light');
+  $('metaTheme').setAttribute('content', tamno ? '#081410' : '#f2f6f3');
+  const chk=$('chkTema'); if(chk) chk.checked=tamno;
+  const st=$('temaStatus'); if(st) st.textContent='Trenutno: '+(tamno?'tamni režim (smaragdna i zlatna tema).':'svijetli režim.');
+}
+function promijeniTemu(tamno){ primijeniTemu(tamno); toast(tamno?'Tamni režim uključen.':'Svijetli režim uključen.'); }
 
 function ucitajPostavke(){
   $('setUrl').value=localStorage.getItem('gp_url')||'';
@@ -1018,6 +1345,7 @@ function spremiPostavke(){
   localStorage.setItem('gp_baza', $('setBaza').value.trim());
   localStorage.setItem('gp_gemini', $('setGemini').value.trim());
   toast('Postavke spremljene.');
+  osvjeziStatus();
 }
 
 /* ================= ČAROBNI QR KOD ZA PODEŠAVANJE =================
@@ -1041,7 +1369,7 @@ function obradiSetupIzUrla(){
     history.replaceState(null,'',location.pathname+location.search);
     toast('✅ Podešavanje primljeno s PC-a — sinhronizujem s Google Diskom…', 5000);
     prebaciTab('tab3', document.querySelector('nav button[data-tab="tab3"]'));
-    preuzmiTestove().then(()=>preuzmiKljuceve());
+    preuzmiTestove().then(()=>preuzmiKljuceve()).catch(()=>{});
     return true;
   }catch(e){
     toast('QR podešavanje nije u ispravnom formatu: '+e.message);
@@ -1056,11 +1384,19 @@ function obradiSetupIzUrla(){
   if(!klj[DEMO_TEST.id]) klj[DEMO_TEST.id]={ id:DEMO_TEST.id, pitanja:DEMO_TEST.pitanja, odjeljenje:DEMO_TEST.odjeljenje };
   localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
 })();
+primijeniTemu((localStorage.getItem('gp_tema')||'dark')==='dark');
 ucitajPostavke();
+prikaziDatumHero();
+osvjeziStatus();
 prikaziTestove();
 prikaziPripreme();
 popuniAiSelect();
 ucitajTeme();
+/* Duboki link na pod-prozor (npr. #podAI) — otvori bez dodatnog pushState-a. */
+(function(){
+  const m=location.hash.match(/^#(podTestovi|podAI|podBlic|podSedmica)$/);
+  if(m){ $(m[1]).classList.add('otvoren'); }
+})();
 obradiSetupIzUrla();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
