@@ -1398,24 +1398,24 @@ async function ucitajRasporedPodatke(){
 async function prikaziRaspored(){
   const pod = await ucitajRasporedPodatke();
   const danas=$('rasporedDanas'), sve=$('rasporedSve');
-  if(!pod){
-    danas.innerHTML='<p class="mut">Nema podataka — preuzmi raspored u Dnevniku (ili pokreni sync).</p>';
-    sve.textContent='';
+  const jed=(pod && (pod.jedinice||pod.dan))||[];
+  const prazno='<p class="mut">Nema sinhronizovanih unosa. Povežite Google Disk u Postavkama i pritisnite Osvježi.</p>';
+  if(!jed.length){
+    danas.innerHTML=prazno;
+    sve.innerHTML=prazno;
     return;
   }
-  const jed=pod.jedinice||pod.dan||[];
-  const d0=new Date().toLocaleDateString('bs',{weekday:'long'});
-  danas.innerHTML='<p class="mut">'+esc(d0)+'</p>'+(jed.length?jed.map(j=>
-    '<div class="rezRed"><b>'+esc(j.sat||j.vrijeme||'')+'</b> '+esc(j.predmet||j.naziv||'')+'<br><span class="mut">'+esc(j.jedinica||j.opis||'')+'</span></div>'
-  ).join(''):'<p class="mut">Nema jedinica za danas.</p>');
-  sve.innerHTML=JSON.stringify(pod).slice(0,400);
+  const red=j=>'<div class="rezRed"><b>'+esc(j.sat||j.vrijeme||'')+'</b> '+esc(j.predmet||j.naziv||'')+'<br><span class="mut">'+esc(j.jedinica||j.opis||'')+'</span></div>';
+  const d0=new Date().toLocaleDateString('bs-BA',{weekday:'long'});
+  danas.innerHTML='<p class="mut">'+esc(d0)+'</p>'+jed.map(red).join('');
+  sve.innerHTML=jed.map(red).join('');
 }
 
 /* ---- Tamni / Svijetli režim ---- */
 function primijeniTemu(tamno){
   document.documentElement.dataset.theme = tamno ? 'dark' : 'light';
   localStorage.setItem('gp_tema', tamno ? 'dark' : 'light');
-  $('metaTheme').setAttribute('content', tamno ? '#081410' : '#f2f6f3');
+  const mt=$('metaTheme'); if(mt) mt.setAttribute('content', tamno ? '#081410' : '#f2f6f3');
   const chk=$('chkTema'); if(chk) chk.checked=tamno;
   const st=$('temaStatus'); if(st) st.textContent='Trenutno: '+(tamno?'tamni režim (smaragdna i zlatna tema).':'svijetli režim.');
 }
