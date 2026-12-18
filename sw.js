@@ -2,7 +2,7 @@
  * Strategija: cache-first za lokalne resurse (100% offline u učionici),
  * runtime keširanje CDN skripti (QRCode, html5-qrcode) prvom prilikom.
  */
-const VERZ_IJA = 'gp-mobile-v1.5.0';
+const VERZ_IJA = 'gp-mobile-v1.5.1';
 const LOKALNI = [
   './',
   './index.html',

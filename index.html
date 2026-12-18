@@ -75,9 +75,8 @@
     border:1px solid rgba(229,193,88,0.22);border-radius:20px;padding:16px 14px;cursor:pointer;
     display:flex;flex-direction:column;gap:8px;min-height:132px;transition:transform .12s ease;box-shadow:0 2px 12px rgba(0,0,0,.14)}
   .bentoKartica:active{transform:scale(.97);border-color:var(--acc)}
-  .bentoKartica .ikona{width:42px;height:42px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;
-    background:radial-gradient(circle at 30% 30%,rgba(229,193,88,.28),rgba(229,193,88,.08));
-    border:1px solid rgba(229,193,88,.35);box-shadow:0 0 14px rgba(229,193,88,.25)}
+  .bentoKartica .ikona{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
+  .bentoKartica .ikona svg{width:46px;height:46px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
   .bentoKartica b{font-size:.95rem;line-height:1.25}
   .bentoKartica .opis{font-size:.75rem;color:var(--mut);line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical}
   .bentoKartica .broj{color:var(--acc);font-weight:800}
@@ -96,7 +95,10 @@
     border-top:1px solid var(--line);display:flex;z-index:30;padding-bottom:env(safe-area-inset-bottom)}
   nav button{flex:1;background:transparent;color:var(--mut);border-radius:0;padding:10px 4px;font-size:.72rem;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:2px}
   nav button.aktivan{color:var(--acc)}
-  nav button span.ic{font-size:1.25rem}
+  nav button span.ic{display:flex}
+  nav button span.ic svg{width:26px;height:26px;filter:grayscale(1) opacity(.45);transition:filter .15s ease}
+  nav button.aktivan span.ic svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.3))}
+  .ikTraka{width:22px;height:22px;vertical-align:-5px;margin-right:7px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
 
   #qrUlazBox{display:flex;justify-content:center;background:#fff;padding:16px;border-radius:14px;margin:10px 0}
   #qrCam{border-radius:14px;overflow:hidden}
@@ -114,6 +116,70 @@
 </head>
 <body>
 
+<!-- ============ SVG IKONE (3D gradijent set) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gPlava" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8AB4FF"/><stop offset="1" stop-color="#5B5BEF"/></linearGradient>
+    <linearGradient id="gLjubicasta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D8A6FF"/><stop offset="1" stop-color="#8B3AEC"/></linearGradient>
+    <linearGradient id="gZlatna" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>
+    <linearGradient id="gTirkizna" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7C8"/><stop offset="1" stop-color="#0D9488"/></linearGradient>
+    <linearGradient id="gZelena" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6EE7A0"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+    <linearGradient id="gSiva" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3CFC7"/><stop offset="1" stop-color="#5F7268"/></linearGradient>
+  </defs>
+  <!-- Bento: Moji testovi -->
+  <symbol id="icTestovi" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gPlava)"/>
+    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".22"/>
+    <rect x="15" y="12" width="18" height="24" rx="3.5" fill="#fff"/>
+    <path d="M19.5 19h9M19.5 24h9M19.5 29h5.5" stroke="#5B5BEF" stroke-width="2.6" stroke-linecap="round"/>
+  </symbol>
+  <!-- Bento: AI Generator -->
+  <symbol id="icAI" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gLjubicasta)"/>
+    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".22"/>
+    <path d="M24 9l3.4 9.1 9.1 3.4-9.1 3.4L24 34l-3.4-9.1-9.1-3.4 9.1-3.4z" fill="#fff"/>
+    <circle cx="35" cy="34" r="3" fill="#fff" opacity=".9"/>
+  </symbol>
+  <!-- Bento: Blic-kviz & Uvoz -->
+  <symbol id="icBlic" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gZlatna)"/>
+    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".25"/>
+    <path d="M26.5 8L13.5 27.5h7.5L19 40l13.5-19.5h-7.5z" fill="#fff"/>
+  </symbol>
+  <!-- Bento: Sedmična priprema -->
+  <symbol id="icSedmica" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#gTirkizna)"/>
+    <ellipse cx="24" cy="9" rx="17" ry="7" fill="#fff" opacity=".22"/>
+    <path d="M18 10.5v6M30 10.5v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="12" y="14" width="24" height="21" rx="3.5" fill="#fff"/>
+    <path d="M12 17.5a3.5 3.5 0 0 1 3.5-3.5h17a3.5 3.5 0 0 1 3.5 3.5v3.5h-24z" fill="#0D9488"/>
+    <circle cx="18.5" cy="27" r="1.8" fill="#0D9488"/><circle cx="24" cy="27" r="1.8" fill="#0D9488"/><circle cx="29.5" cy="27" r="1.8" fill="#0D9488"/>
+  </symbol>
+  <!-- Nav: Početna -->
+  <symbol id="icNavPocetna" viewBox="0 0 48 48">
+    <path d="M24 6L5 22h6v19h10V30h6v11h10V22h6z" fill="url(#gZelena)"/>
+  </symbol>
+  <!-- Nav: Skener -->
+  <symbol id="icNavSkener" viewBox="0 0 48 48">
+    <path d="M8 16V8h8M40 16V8h-8M8 32v8h8M40 32v8h-8" stroke="url(#gPlava)" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M26 11L14.5 27.5h7L19.5 39 31 22.5h-7z" fill="url(#gPlava)"/>
+  </symbol>
+  <!-- Nav: Dnevnik -->
+  <symbol id="icNavDnevnik" viewBox="0 0 48 48">
+    <rect x="10" y="6" width="28" height="36" rx="5" fill="url(#gLjubicasta)"/>
+    <path d="M17 16h14M17 23h14M17 30h9" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>
+  </symbol>
+  <!-- Nav: Postavke -->
+  <symbol id="icNavPostavke" viewBox="0 0 48 48">
+    <g stroke="url(#gSiva)" stroke-width="3.6" stroke-linecap="round" fill="none">
+      <path d="M8 14h32M8 24h32M8 34h32"/>
+    </g>
+    <circle cx="18" cy="14" r="4.6" fill="url(#gSiva)"/>
+    <circle cx="30" cy="24" r="4.6" fill="url(#gSiva)"/>
+    <circle cx="16" cy="34" r="4.6" fill="url(#gSiva)"/>
+  </symbol>
+</svg>
+
 <!-- ============ TAB 0: POČETNA — HERO + BENTO 2×2 ============ -->
 <section id="tab0" class="tab aktivan">
   <div class="wrap" style="padding-top:0;padding-left:0;padding-right:0">
@@ -129,22 +195,22 @@
     <div class="wrap" style="padding-top:0">
       <div class="bento">
         <div class="bentoKartica" onclick="otvoriPod('podTestovi')">
-          <div class="ikona">📚</div>
+          <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icTestovi"/></svg></div>
           <b>Moji testovi</b>
           <span class="opis">Sinhronizovani testovi (<span class="broj" id="brojTestova">…</span>)</span>
         </div>
         <div class="bentoKartica" onclick="otvoriPod('podAI')">
-          <div class="ikona">🤖</div>
+          <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icAI"/></svg></div>
           <b>AI Generator</b>
           <span class="opis">Test iz nastavnih tema i dopuna</span>
         </div>
         <div class="bentoKartica" onclick="otvoriPod('podBlic')">
-          <div class="ikona">⚡</div>
+          <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icBlic"/></svg></div>
           <b>Blic-kviz &amp; Uvoz</b>
           <span class="opis">Brzi kviz ili uvoz iz Worda</span>
         </div>
         <div class="bentoKartica" onclick="otvoriPod('podSedmica')">
-          <div class="ikona">🗓</div>
+          <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icSedmica"/></svg></div>
           <b>Sedmična priprema</b>
           <span class="opis">AI priprema i plan časa</span>
         </div>
@@ -158,7 +224,7 @@
 <div class="podprozor" id="podTestovi">
   <div class="podTraka">
     <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
-    <b>📚 Moji testovi</b>
+    <b><svg class="ikTraka" viewBox="0 0 48 48"><use href="#icTestovi"/></svg>Moji testovi</b>
   </div>
   <div class="podSadrzaj">
     <div class="card">
@@ -251,7 +317,7 @@
 <div class="podprozor" id="podAI">
   <div class="podTraka">
     <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
-    <b>🤖 AI Generator</b>
+    <b><svg class="ikTraka" viewBox="0 0 48 48"><use href="#icAI"/></svg>AI Generator</b>
   </div>
   <div class="podSadrzaj">
     <div class="card">
@@ -298,7 +364,7 @@
 <div class="podprozor" id="podBlic">
   <div class="podTraka">
     <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
-    <b>⚡ Blic-kviz &amp; Uvoz</b>
+    <b><svg class="ikTraka" viewBox="0 0 48 48"><use href="#icBlic"/></svg>Blic-kviz &amp; Uvoz</b>
   </div>
   <div class="podSadrzaj">
     <div class="card">
@@ -338,7 +404,7 @@
 <div class="podprozor" id="podSedmica">
   <div class="podTraka">
     <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
-    <b>🗓 Sedmična priprema (AI)</b>
+    <b><svg class="ikTraka" viewBox="0 0 48 48"><use href="#icSedmica"/></svg>Sedmična priprema (AI)</b>
   </div>
   <div class="podSadrzaj">
     <div class="card">
@@ -480,10 +546,10 @@
 </section>
 
 <nav>
-  <button class="aktivan" data-tab="tab0" onclick="prebaciTab('tab0',this)"><span class="ic">🏠</span>Početna</button>
-  <button data-tab="tab2" onclick="prebaciTab('tab2',this)"><span class="ic">📷</span>Skener</button>
-  <button data-tab="tab3" onclick="prebaciTab('tab3',this)"><span class="ic">📒</span>Dnevnik</button>
-  <button data-tab="tab4" onclick="prebaciTab('tab4',this)"><span class="ic">⚙️</span>Postavke</button>
+  <button class="aktivan" data-tab="tab0" onclick="prebaciTab('tab0',this)"><span class="ic"><svg viewBox="0 0 48 48"><use href="#icNavPocetna"/></svg></span>Početna</button>
+  <button data-tab="tab2" onclick="prebaciTab('tab2',this)"><span class="ic"><svg viewBox="0 0 48 48"><use href="#icNavSkener"/></svg></span>Skener</button>
+  <button data-tab="tab3" onclick="prebaciTab('tab3',this)"><span class="ic"><svg viewBox="0 0 48 48"><use href="#icNavDnevnik"/></svg></span>Dnevnik</button>
+  <button data-tab="tab4" onclick="prebaciTab('tab4',this)"><span class="ic"><svg viewBox="0 0 48 48"><use href="#icNavPostavke"/></svg></span>Postavke</button>
 </nav>
 
 <script src="teme.js"></script>
