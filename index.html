@@ -55,7 +55,7 @@
   /* ================= HERO BANNER ================= */
   .hero{position:relative;overflow:hidden;border-radius:0 0 24px 24px;
     background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 100%);
-    color:#f3ecd8;padding:22px 18px 16px;margin:-12px -14px 0}
+    color:#f3ecd8;padding:calc(env(safe-area-inset-top, 12px) + 12px) 18px 16px;margin:-12px -14px 0}
   .hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E5C158' stroke-opacity='0.14'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Cpath d='M32 14L50 32L32 50L14 32Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3Cpath d='M0 0L14 14M64 0L50 14M0 64L14 50M64 64L50 50'/%3E%3C/g%3E%3C/svg%3E");
     background-size:64px 64px}
@@ -223,7 +223,7 @@
           <span class="opis">I razred O.Š. — Bloom</span>
         </div>
       </div>
-      <p class="mut" style="text-align:center;margin-top:14px">Nastavnička PWA • offline u učionici • sync: GeneratorPriprema_Sync</p>
+      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.6.1</p>
     </div>
   </div>
 </section>
@@ -1943,6 +1943,11 @@ obradiSetupIzUrla();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
+/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.6.1. */
+fetch('./sw.js').then(r=>r.text()).then(t=>{
+  const m=t.match(/v(\d+\.\d+\.\d+)/);
+  if(m && m[1]){ const el=$('oznakaVerzije'); if(el) el.textContent='v'+m[1]; }
+}).catch(()=>{});
 </script>
 </body>
 </html>
