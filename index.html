@@ -1102,9 +1102,31 @@ function paketZaQr(test, grupa){
   const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, grupa:grupa==='B'?'B':'A' };
   return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
 }
+/* Sigurni kapacitet jednog QR koda koji telefonska kamera pouzdano čita sa ekrana
+ * (QR verzija 40, nivo M = ~2.300 bajtova; praktično ~1.800 znakova ≈ 10-12 pitanja).
+ * Iznad toga qrcodejs tiho ostavlja PRAZAN bijeli kvadrat — zato imamo eksplicitnu
+ * provjeru dužine linka i jasnu poruku umjesto praznog kvadrata. */
+const QR_SIGURNO_MAX=1800;
+function qrPoruka(el, txt){
+  el.innerHTML='<div style="padding:20px 14px;text-align:center;color:#8a1d1d;font-size:.85rem;max-width:250px;line-height:1.4">'+txt+'</div>';
+}
 function nacrtaQr(link, elId){
   const el=$(elId); el.innerHTML='';
-  new QRCode(el, { text:link, width:250, height:250, correctLevel:QRCode.CorrectLevel.M });
+  if(link.length>QR_SIGURNO_MAX){
+    qrPoruka(el,'⚠️ Test je prevelik za jedan QR kod ('+link.length+' znakova, a sigurni kapacitet je ~'+QR_SIGURNO_MAX+
+      ').<br>Kamera ga ne bi mogla očitati.<br><br>Koristite link ispod (Kopiraj) ili podijelite test na manje dijelove.');
+    return false;
+  }
+  try{
+    new QRCode(el, { text:link, width:250, height:250, correctLevel:QRCode.CorrectLevel.M });
+    // QRCoder/qrcodejs ponekad "uspje" bez ijednog crtano elementa — provjeri ishod.
+    if(!el.querySelector('img,canvas,table')) throw new Error('QR kod se nije nacrtao');
+    return true;
+  }catch(e){
+    qrPoruka(el,'⚠️ QR kod nije uspio ('+(e&&e.message?e.message:'nepoznata greška')+
+      ').<br>Link je dostupan ispod — kopirajte ga učenicima.');
+    return false;
+  }
 }
 function prikaziUlazniQr(test){
   $('karticaQr').style.display='block';
@@ -1115,12 +1137,16 @@ function prikaziUlazniQr(test){
 function nacrtajQrSaRotacijom(test){
   clearInterval(rotacijaTimer);
   const chk=$('chkRotacija');
+  // Šifra i link se popunjavaju PRIJE crtanja QR-a: ako QR pukne (prevelik payload),
+  // kod testa i link i dalje moraju biti vidljivi (prije je cijena teoretičkog
+  // prosljeđivanja pada bila "—" i prazan bijeli kvadrat za testove od 30 pitanja).
+  if(!test.id){ test.id='mn-'+Date.now().toString(36); }
   const crtaj=(grupa)=>{
     const link=paketZaQr(test, grupa);
-    nacrtaQr(link, 'qrUlaz');
-    $('qrLinkInfo').textContent='Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=…';
-    $('qrLinkTekuci').value=link;
     $('qrKodTesta').textContent=test.id;
+    $('qrLinkTekuci').value=link;
+    $('qrLinkInfo').textContent='Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=… ('+link.length+' znakova)';
+    nacrtaQr(link, 'qrUlaz');
   };
   crtaj('A');
   if(chk.checked){
