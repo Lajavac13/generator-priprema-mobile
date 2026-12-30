@@ -71,7 +71,7 @@
   .statusBar .tacka{font-size:.9rem}
   .statusBar button{margin-left:auto;background:rgba(229,193,88,.16);color:#E5C158;border:1px solid rgba(229,193,88,.4);border-radius:10px;padding:6px 10px;font-size:.75rem}
 
-  /* ================= BENTO MREŽA 2×2 ================= */
+  /* ================= BENTO MREŽA 2×3 (simetrično, 6 kartica) ================= */
   .bento{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
   .bentoKartica{background:linear-gradient(160deg,var(--panel) 0%,var(--panel2) 100%);
     border:1px solid rgba(229,193,88,0.22);border-radius:20px;padding:16px 14px;cursor:pointer;
@@ -90,7 +90,7 @@
   .podprozor{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column}
   .podprozor.otvoren{display:flex}
   .podTraka{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
-    background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0}
+    background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
   .podTraka .nazadBtn{background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:12px;padding:8px 14px;font-size:.9rem;font-weight:700}
   .podTraka b{font-size:1rem}
   .podSadrzaj{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto;width:100%}
@@ -163,6 +163,14 @@
     <path d="M12 17.5a3.5 3.5 0 0 1 3.5-3.5h17a3.5 3.5 0 0 1 3.5 3.5v3h-24z" fill="#E5C158"/>
     <circle cx="18.5" cy="27" r="1.7" fill="#E5C158"/><circle cx="24" cy="27" r="1.7" fill="#E5C158"/><circle cx="29.5" cy="27" r="1.7" fill="#E5C158"/>
   </symbol>
+  <!-- Bento: Moj raspored -->
+  <symbol id="icRaspored" viewBox="0 0 48 48">
+    <rect x="2" y="2" width="44" height="44" rx="13" fill="#10B981" fill-opacity=".14" stroke="#E5C158" stroke-opacity=".28" stroke-width="1.5"/>
+    <path d="M17 10v6M31 10v6" stroke="#E5C158" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="11" y="13.5" width="26" height="23" rx="3.5" fill="none" stroke="#E5C158" stroke-width="2.2"/>
+    <path d="M11 17h26" stroke="#E5C158" stroke-width="2.2"/>
+    <path d="M16 23h6M16 28h6M16 33h4M28 23h4M28 28h4" stroke="#E5C158" stroke-width="2" stroke-linecap="round"/>
+  </symbol>
   <!-- Nav: Početna -->
   <symbol id="icNavPocetna" viewBox="0 0 48 48">
     <path d="M24 6L5 22h6v19h10V30h6v11h10V22h6z" fill="url(#gZelena)"/>
@@ -222,12 +230,15 @@
           <b>Sedmična priprema</b>
           <span class="opis">AI priprema i plan časa</span>
         </div>
-        <div class="bentoKartica puna" onclick="otvoriPod('podOpisno')">
+        <div class="bentoKartica" onclick="otvoriPod('podOpisno')">
           <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icOpisno"/></svg></div>
-          <div class="tekstBento">
-            <b>Opisno ocjenjivanje</b>
-            <span class="opis">I razred O.Š. — Bloom</span>
-          </div>
+          <b>Opisno ocjenjivanje</b>
+          <span class="opis">Opcenovano — Bloom, I/II polugodište</span>
+        </div>
+        <div class="bentoKartica" onclick="otvoriPod('podRaspored')">
+          <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icRaspored"/></svg></div>
+          <b>Moj raspored</b>
+          <span class="opis">Raspored časova po danima</span>
         </div>
       </div>
       <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.0</p>
@@ -244,6 +255,15 @@
   <div class="podSadrzaj">
     <div class="card">
       <h2>📚 Sinhronizovani testovi</h2>
+      <div class="flex" style="margin:6px 0;flex-wrap:wrap;gap:6px" id="filNivoGumbi">
+        <button type="button" class="small ghost filTestNivo aktivan" data-nivo="" style="flex:1;outline:2px solid var(--acc)" onclick="promijeniNivoTestova(this)">Svi</button>
+        <button type="button" class="small ghost filTestNivo" data-nivo="os" style="flex:1" onclick="promijeniNivoTestova(this)">O.Š.</button>
+        <button type="button" class="small ghost filTestNivo" data-nivo="ss" style="flex:1" onclick="promijeniNivoTestova(this)">S.Š.</button>
+      </div>
+      <div class="polje" style="margin:6px 0">
+        <label>Razred</label>
+        <select id="filRazredTestovi" onchange="prikaziTestove()"><option value="">Svi razredi</option></select>
+      </div>
       <div class="lista" id="listaTestova"></div>
       <p class="mut" id="napomenaTestovi"></p>
     </div>
@@ -276,8 +296,19 @@
         <input id="ntNaziv" autocapitalize="sentences" placeholder="npr. Kontrolni — VII-a">
       </div>
       <div class="flex">
-        <div class="polje" style="flex:2">
-          <label>Odjeljenje</label>
+        <div class="polje" style="flex:1">
+          <label>Nivo škole</label>
+          <select id="ntNivo" onchange="popuniNtRazrede()">
+            <option value="os">O.Š.</option>
+            <option value="ss">S.Š.</option>
+          </select>
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Razred</label>
+          <select id="ntRazred"></select>
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Odjeljenje (opcionalno)</label>
           <input id="ntOdjeljenje" autocapitalize="sentences" placeholder="npr. VII-a">
         </div>
         <div class="polje" style="flex:1">
@@ -403,7 +434,7 @@
         </div>
         <div class="polje" style="flex:1">
           <label>Sekunde po pitanju</label>
-          <input id="blicVrijeme" type="number" value="45" min="0" step="5">
+          <input id="blicVrijeme" type="number" value="60" min="0" step="5">
         </div>
       </div>
       <div class="flex">
@@ -560,9 +591,13 @@
   </div>
 </section>
 
-<!-- ============ TAB: DNEVNIK / RASPORED & SYNC ============ -->
-<section id="tab3" class="tab">
-  <div class="wrap">
+<!-- ============ POD-PROZOR: MOJ RASPORED ============ -->
+<div class="podprozor" id="podRaspored">
+  <div class="podTraka">
+    <button class="nazadBtn" onclick="nazadIzPoda()">← Nazad</button>
+    <b><svg class="ikTraka" viewBox="0 0 48 48"><use href="#icRaspored"/></svg>Moj raspored</b>
+  </div>
+  <div class="podSadrzaj">
     <div class="card">
       <h2>🗓 Moj raspored časova</h2>
       <p class="mut">Raspored sinhronizovan sa Google Diska, pregled po danima — spremljen na telefonu i radi bez interneta.</p>
@@ -607,6 +642,12 @@
       </div>
       <div id="rasporedRezultati"></div>
     </div>
+  </div>
+</div>
+
+<!-- ============ TAB: DNEVNIK & SYNC ============ -->
+<section id="tab3" class="tab">
+  <div class="wrap">
     <div class="card">
       <h2>📒 Dnevnik rezultata</h2>
       <div class="polje">
@@ -829,7 +870,7 @@ function prebaciTab(id, btn){
   window.scrollTo(0,0);
 }
 /* Pod-prozori (bento kartice) — sa podrškom za Android sistemsko Back dugme. */
-const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema', podOpisno:'Opisno ocjenjivanje (I razred)'};
+const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema', podOpisno:'Opisno ocjenjivanje (I/II polugodište)', podRaspored:'Moj raspored'};
 function otvoriPod(id){
   document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
   $(id).classList.add('otvoren');
@@ -841,6 +882,7 @@ function otvoriPod(id){
   if(id==='podBlic'){ popuniBlicRazrede(); }
   if(id==='podSedmica'){ prikaziPripreme(); }
   if(id==='podOpisno'){ popuniOpTeme(); }
+  if(id==='podRaspored'){ prikaziRaspored(); }
 }
 function zatvoriPod(){
   document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
@@ -852,10 +894,35 @@ function nazadIzPoda(){
 window.addEventListener('popstate', ()=>{ zatvoriPod(); });
 
 /* ================= TESTOVI + ULAZNI QR ================= */
+/* Filter O.Š./S.Š. i razred iznad liste testova — ključevi 'os'/'ss' + normRazred(). */
+function nivoOdjeljenja(o){
+  const nk=normRazred(o);
+  return /\bss$/.test(nk) ? 'ss' : (/\bos$/.test(nk) ? 'os' : '');
+}
+function popuniFilRazredTestovi(){
+  const sel=$('filRazredTestovi'); if(!sel) return;
+  const prethodno=sel.value;
+  sel.innerHTML='<option value="">Svi razredi</option>'+
+    bazaTema().map(r=>'<option value="'+esc(normRazred(r.k))+'">'+esc(r.razred||r.k)+'</option>').join('');
+  if([...sel.options].some(o=>o.value===prethodno)) sel.value=prethodno;
+}
+function promijeniNivoTestova(btn){
+  document.querySelectorAll('.filTestNivo').forEach(b=>b.classList.toggle('aktivan', b===btn));
+  btn.style.outline='2px solid var(--acc)';
+  document.querySelectorAll('.filTestNivo').forEach(b=>{ if(b!==btn) b.style.outline=''; });
+  prikaziTestove();
+}
 function prikaziTestove(){
   const lista=$('listaTestova'); lista.innerHTML='';
+  popuniFilRazredTestovi();
   const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
-  sviTestovi().forEach(t=>{
+  const fNivo=((document.querySelector('.filTestNivo.aktivan')||{dataset:{}}).dataset.nivo)||'';
+  const fRazred=$('filRazredTestovi') ? $('filRazredTestovi').value : '';
+  sviTestovi().filter(t=>{
+    if(fNivo && nivoOdjeljenja(t.odjeljenje)!==fNivo) return false;
+    if(fRaz && normRazred(t.odjeljenje)!==fRaz) return false;
+    return true;
+  }).forEach(t=>{
     const d=document.createElement('div'); d.className='stavka';
     d.innerHTML='<div style="flex:1"><b>'+esc(t.naziv)+'</b><br><span class="mut">'+esc(t.odjeljenje||'—')+' • '+t.pitanja.length+' pitanja • '+t.trajanjeSec+'s/pitanje</span></div>'+
       '<button class="small bad" title="Obriši test" onclick="event.stopPropagation();obrisiTest(\''+esc(t.id)+'\')">🗑️ Obriši</button>';
@@ -1110,6 +1177,16 @@ function sinhronizirajBrzoVrijeme(){
     b.style.outline = (bv===v)?'2px solid var(--acc)':'';
   });
 }
+/* Popuna razreda (svih 13: I–IX OŠ i I–IV SŠ) u formi novog testa, po nivou OŠ/SŠ. */
+function popuniNtRazrede(){
+  const nivo=$('ntNivo').value, sel=$('ntRazred'); if(!sel) return;
+  const prethodno=sel.value;
+  sel.innerHTML='<option value="">— Izaberi razred —</option>'+
+    bazaTema().filter(r=>((r.nivo||'').toUpperCase().indexOf(nivo.toUpperCase())===0) ||
+      (nivo==='os' ? /osnovn/i.test(r.k) : /srednj/i.test(r.k)))
+      .map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+  if([...sel.options].some(o=>o.value===prethodno)) sel.value=prethodno;
+}
 function spremiNoviTest(){
   const redovi=[...$('ntPitanja').children].map(d=>{
     const tip=d.dataset.tip;
@@ -1133,10 +1210,13 @@ function spremiNoviTest(){
     return {p, tip:'fill', o:[], a};
   }).filter(Boolean);
   if(!redovi.length){ $('ntStatus').innerHTML='<span class="red">Dodaj bar jedno valjano pitanje (ručno ili uvozom iz Worda).</span>'; return; }
+  const ntRaz=bazaTema().find(r=>r.k===$('ntRazred').value);
+  const odjeljenje = ntRaz ? (ntRaz.razred||ntRaz.k) + ($('ntOdjeljenje').value.trim() ? ' — '+$('ntOdjeljenje').value.trim() : '')
+                           : ($('ntOdjeljenje').value.trim()||'—');
   const test=upisiNoviTest({
     id:'rc-'+Date.now().toString(36),
     naziv: velikoSlovo($('ntNaziv').value.trim())||'Novi test',
-    odjeljenje: $('ntOdjeljenje').value.trim()||'—',
+    odjeljenje,
     trajanjeSec: (function(){ const v=parseInt($('ntVrijeme').value,10); return isNaN(v)?60:Math.max(0,v); })(),
     pitanja: redovi
   });
@@ -1451,7 +1531,7 @@ function generisiBlic(){
     naziv: velikoSlovo($('blicNaziv').value.trim()) || (r ? 'Blic-kviz — '+(r.razred||r.k) : 'Blic-kviz') +
            (jedinice.length ? ' ('+jedinice.length+' jedinica)' : ''),
     odjeljenje: r ? (r.razred||r.k) : '—',
-    trajanjeSec: isNaN(bv)?45:Math.max(0,bv),
+    trajanjeSec: isNaN(bv)?60:Math.max(0,bv),
     pitanja
   };
   const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
@@ -2164,10 +2244,11 @@ sigkorak(prikaziTestove);
 sigkorak(prikaziPripreme);
 sigkorak(popuniAiSelect);
 sigkorak(ucitajTeme);
+sigkorak(popuniNtRazrede);
 /* Duboki link na pod-prozor (npr. #podAI) — otvori bez dodatnog pushState-a. */
 (function(){
-  const m=location.hash.match(/^#(podTestovi|podAI|podBlic|podSedmica|podOpisno)$/);
-  if(m){ $(m[1]).classList.add('otvoren'); if(m[1]==='podOpisno') popuniOpTeme(); }
+  const m=location.hash.match(/^#(podTestovi|podAI|podBlic|podSedmica|podOpisno|podRaspored)$/);
+  if(m){ $(m[1]).classList.add('otvoren'); if(m[1]==='podOpisno') popuniOpTeme(); if(m[1]==='podRaspored') prikaziRaspored(); }
 })();
 obradiSetupIzUrla();
 if('serviceWorker' in navigator){
