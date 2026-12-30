@@ -75,6 +75,9 @@
     border:1px solid rgba(229,193,88,0.22);border-radius:20px;padding:16px 14px;cursor:pointer;
     display:flex;flex-direction:column;gap:8px;min-height:132px;transition:transform .12s ease;box-shadow:0 2px 12px rgba(0,0,0,.14)}
   .bentoKartica:active{transform:scale(.97);border-color:var(--acc)}
+  /* Peta kartica (Opisno ocjenjivanje) prelazi preko cijele širine mreže — nema praznog trećeg reda. */
+  .bentoKartica.puna{grid-column:1 / -1;flex-direction:row;align-items:center;min-height:0}
+  .bentoKartica.puna .tekstBento{display:flex;flex-direction:column;gap:4px}
   .bentoKartica .ikona{width:46px;height:46px;display:flex;align-items:center;justify-content:center}
   .bentoKartica .ikona svg{width:46px;height:46px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
   .bentoKartica b{font-size:.95rem;line-height:1.25}
@@ -217,10 +220,12 @@
           <b>Sedmična priprema</b>
           <span class="opis">AI priprema i plan časa</span>
         </div>
-        <div class="bentoKartica" onclick="otvoriPod('podOpisno')">
+        <div class="bentoKartica puna" onclick="otvoriPod('podOpisno')">
           <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icOpisno"/></svg></div>
-          <b>Opisno ocjenjivanje</b>
-          <span class="opis">I razred O.Š. — Bloom</span>
+          <div class="tekstBento">
+            <b>Opisno ocjenjivanje</b>
+            <span class="opis">I razred O.Š. — Bloom</span>
+          </div>
         </div>
       </div>
       <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.6.2</p>
@@ -517,9 +522,9 @@
       <h2>📷 Skener izlaznih QR kodova</h2>
       <p class="mut">Usmjeri stražnju kameru na učenikov QR. Kod počinje sa <code>GP1|</code>.</p>
       <div id="qrCam"></div>
-      <div class="flex" style="margin-top:8px">
-        <button id="btnKamera" onclick="toggleKamera()">Uključi kameru</button>
-        <button class="ghost small" onclick="rucniUnos()">Ručni unos koda</button>
+      <div class="flex" style="margin-top:12px;gap:10px">
+        <button id="btnKamera" onclick="toggleKamera()" style="flex:1;font-size:1.1rem;font-weight:700;padding:16px 12px;border-radius:14px">📷 Uključi kameru</button>
+        <button class="ghost small" onclick="rucniUnos()" style="padding:16px 12px">Ručni unos koda</button>
       </div>
     </div>
     <div class="card" id="karticaRezultat" style="display:none">
@@ -1324,7 +1329,7 @@ async function toggleKamera(){
   if(skener){
     try{ await skener.stop(); }catch(e){ /* nije pokrenuta — sigurno ignoriši */ }
     skener=null;
-    $('btnKamera').textContent='Uključi kameru';
+    $('btnKamera').textContent='📷 Uključi kameru';
     return;
   }
   skener=new Html5Qrcode('qrCam');
@@ -1334,7 +1339,7 @@ async function toggleKamera(){
       { fps:5, qrbox:{width:240,height:240} },
       teks=>{ obradiIzlazniQr(teks); }
     );
-    $('btnKamera').textContent='Isključi kameru';
+    $('btnKamera').textContent='⏹ Isključi kameru';
   }catch(e){
     skener=null; // reset da sljedeći klik ne pokuša stop na nepokrenutom skeneru
     const poruka = (e && (e.message || (typeof e==='string'?e:''))) || 'uređaj nema kameru ili je dozvola odbijena';
@@ -1458,9 +1463,18 @@ async function obradiIzlazniQr(kod){
       '<span class="badge">seed '+esc(seedStr)+'</span>'+
       (greskaKljuca?'<span class="badge red">nema ključa testa</span>':'')+
     '</div>'+
-    '<h3 style="color:var(--txt)">Bodovi</h3>'+
-    '<div style="font-size:1.6rem;font-weight:800">'+bodovi+' / '+ukupno+' <span class="mut">('+proc+'%)</span></div>'+
-    '<div style="font-size:1.1rem">Predložena ocjena: <b class="'+(ocjena>=4?'green':ocjena>=3?'amber':'red')+'">'+ocjena+'</b> / 5</div>'+
+    '<h3 style="color:var(--txt)">Rezultat</h3>'+
+    '<div style="display:flex;align-items:center;gap:14px;margin:10px 0;padding:16px 14px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)">'+
+      '<div style="text-align:center;min-width:120px">'+
+        '<div style="font-size:2.4rem;font-weight:800;line-height:1.1">'+bodovi+' / '+ukupno+'</div>'+
+        '<div class="mut" style="font-size:.85rem">osvojenih bodova ('+proc+'%)</div>'+
+      '</div>'+
+      '<div style="width:1px;align-self:stretch;background:var(--line)"></div>'+
+      '<div style="text-align:center;min-width:100px">'+
+        '<div style="font-size:2.8rem;font-weight:800;line-height:1.1" class="'+(ocjena>=4?'green':ocjena>=3?'amber':'red')+'">'+ocjena+'</div>'+
+        '<div class="mut" style="font-size:.85rem">zaključna ocjena od 5</div>'+
+      '</div>'+
+    '</div>'+
     '<p>'+acStatus+'</p>'+
     '<h3 style="color:var(--txt)">Analiza pitanja</h3><table><tr><th>#</th><th>Status</th><th>Tačan odgovor</th></tr>'+
     detalji.map(d=>'<tr><td>'+d.i+'</td><td>'+(d.tacan?'<span class="green">✔</span>':'<span class="red">✘</span> <span class="mut">'+esc(d.odaberniTekst)+'</span>')+'</td><td class="mut">'+esc(d.tekuciTekst)+'</td></tr>').join('')+
