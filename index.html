@@ -241,7 +241,7 @@
           <span class="opis">Raspored časova po danima</span>
         </div>
       </div>
-      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.2</p>
+      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.3</p>
     </div>
   </div>
 </section>
@@ -513,7 +513,7 @@
   <div class="podSadrzaj">
     <div class="card">
       <h2>📝 Opisna ocjena — I razred O.Š.</h2>
-      <p class="mut">Islamska vjeronauka, Bloomova taksonomija (kognitivni, afektivni i psihomotorni domen). Paragraf se sastavlja na čistom bosanskom jeziku — spreman za e-Dnevnik.</p>
+      <p class="mut">Islamska vjeronauka, taksonomija PZ TK (kognitivni, afektivni i psihomotorni domen) — isključivo mjerljivi glagoli radnje, bez nejasnih „zna” i „razumije”. Paragraf se sastavlja na čistom bosanskom jeziku — spreman za e-Dnevnik.</p>
       <div class="polje">
         <label>Ime i prezime učenika (opcionalno)</label>
         <input id="opIme" autocapitalize="words" placeholder="npr. Amina Hodžić">
@@ -543,7 +543,7 @@
         <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
           <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="1" checked style="width:auto;margin:0"> 1. U potpunosti</label>
           <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="2" style="width:auto;margin:0"> 2. Uz manju podršku</label>
-          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="3" style="width:auto;margin:0"> 3. Djelimično / individualni tempo</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opKognitivni" value="3" style="width:auto;margin:0"> 3. Uz stalnu podršku</label>
         </div>
       </div>
       <div class="polje">
@@ -551,7 +551,7 @@
         <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
           <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="1" checked style="width:auto;margin:0"> 1. U potpunosti</label>
           <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="2" style="width:auto;margin:0"> 2. Uz manju podršku</label>
-          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="3" style="width:auto;margin:0"> 3. Djelimično / individualni tempo</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opAfektivni" value="3" style="width:auto;margin:0"> 3. Uz stalnu podršku</label>
         </div>
       </div>
       <div class="polje">
@@ -559,7 +559,7 @@
         <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
           <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="1" checked style="width:auto;margin:0"> 1. U potpunosti</label>
           <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="2" style="width:auto;margin:0"> 2. Uz manju podršku</label>
-          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="3" style="width:auto;margin:0"> 3. Djelimično / individualni tempo</label>
+          <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPsihomotorni" value="3" style="width:auto;margin:0"> 3. Uz stalnu podršku</label>
         </div>
       </div>
       <button onclick="generisiOpisnu()" style="width:100%;margin-top:6px">✨ Generiši opisnu ocjenu</button>
@@ -567,6 +567,8 @@
     <div class="card" id="opRezultat" style="display:none">
       <h2>📄 Opisna ocjena</h2>
       <div id="opTekst" style="white-space:pre-wrap;line-height:1.6"></div>
+      <button onclick="dodajPohvalu()" style="width:100%;margin-top:12px" class="ghost">🌟 Dodaj pohvalu / preporuku za napredak</button>
+      <button onclick="geminiDoradaOpisnu()" style="width:100%;margin-top:8px">🤖 Gemini AI dorada (PZ TK glagoli)</button>
       <button onclick="kopirajOpisnu()" style="width:100%;margin-top:12px;font-size:1.05rem;padding:15px">📋 Kopiraj za e-Dnevnik</button>
     </div>
   </div>
@@ -961,16 +963,18 @@ function obrisiSveTestove(){
 function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ---- Google Gemini AI (vlastiti ključ svakog nastavnika) ---- */
-async function gemini(promptTekst){
+async function gemini(promptTekst, systemTekst){
   const kljuc=(localStorage.getItem('gp_gemini')||'').trim();
   if(!kljuc) throw new Error('Gemini API ključ nije unesen (Postavke).');
+  const tijelo={
+    contents:[{parts:[{text:promptTekst}]}],
+    generationConfig:{temperature:0.7}
+  };
+  if(systemTekst) tijelo.systemInstruction={parts:[{text:systemTekst}]};
   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key='+encodeURIComponent(kljuc),{
     method:'POST',
     headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({
-      contents:[{parts:[{text:promptTekst}]}],
-      generationConfig:{temperature:0.7}
-    })
+    body:JSON.stringify(tijelo)
   });
   const j=await r.json();
   const txt=(j?.candidates?.[0]?.content?.parts||[]).map(p=>p.text||'').join('');
@@ -2085,23 +2089,75 @@ function opTemeZaSemestar(sem){
   (r.blokovi||[]).forEach(b=>(b.j||[]).forEach(j=>{ if(j.s===sem) jed.push(j.n); }));
   return jed.length ? jed : OPIS_TEME;
 }
+/* PZ TK — kompletna službena taksonomija glagola radnje (iz priloženih tabela
+ * Pedagoškog zavoda TK). Strogo pravilo: ZABRANJESI glagole „zna" i „razumije" —
+ * koriste se isključivo mjerljivi glagoli iz ovih domena. */
+const OPIS_TAKSONOMIJA_PZTK={
+  kognitivni:[
+    ['Znanje (pamćenje)','definiše, identifikuje, označava, nabraja, imenuje, sjeća se, iznosi'],
+    ['Shvatanje (razumijevanje)','opisuje, prodiskutuje, objašnjava, locira, parafrazira, daje primjer, prevodi'],
+    ['Primjena','primjenjuje, iznosi, ilustrira, priprema, rješava, upotrebljava'],
+    ['Analiza','analizira, kategorizuje, upoređuje, razdvaja, odvaja, skicira'],
+    ['Sinteza','kombinuje, konstruiše, dizajnira, razvija, generiše, planira, predlaže'],
+    ['Evaluacija','ocjenjuje, zaključuje, interpretira, opravdava, selektuje, podržava']
+  ],
+  afektivni:[
+    ['Prijem (prihvatanje)','prihvata, prepoznaje, pazi se, sluša, primjećuje, obraća pažnju, toleriše'],
+    ['Odgovor (reagovanje)','pristaje na, slobodno odgovara, asistira, mari se, komunicira, prigovara, konformira, doprinosi, sarađuje, prati, posluša, dobrovoljno čita, odgovara, posjećuje, dobrovoljno se javi'],
+    ['Vrednovanje','usvaja, pretpostavlja, pokazuje odgovornost, ponaša se prikladno, odabira, obaveže se, želi, iskazuje lojalnost, izražava se, inicira, preferira, traži, pokazuje brigu, pokaže konstantnu brigu, iskoristi resurse za'],
+    ['Organizovanje','adaptira, izjednači, aranžira, balansira, klasifikuje, konceptualizira, formuliše, grupiše, organizuje, rangira, teoretizira'],
+    ['Ulaženje u bit (karakterizacija)','djeluje po, zastupa, brani, daje primjer, utiče, opravdava ponašanje, održi, servira, podrži']
+  ],
+  psihomotorni:[
+    ['Percepcija','otkriva, čuje, sluša, posmatra, usvaja, prepoznaje, vidi, osjeća, okusi, pogleda, gleda'],
+    ['Spremnost','dovede tijelo u određenu poziciju, stavi šake/ruke, uspravi tijelo, sjedi, stoji, mirno čeka'],
+    ['Vođeni odgovor','kopira, duplira, imitira, manipuliše vođenjem, operiše pod nadzorom, ponavlja, pokušava'],
+    ['Mehanizam','kompletira sa pouzdanjem, sprovodi, demonstrira, izvršava, poboljšava efikasnost, napravi, sustigne, proizvodi, pokaže spremnost'],
+    ['Potpuno očekivan odgovor','ponaša se uobičajeno, napreduje sa sigurnošću, uputi, nadmaši, održi efikasnost, odradi, usavrši, organizuje, dovede do perfekcije, automatski odradi, nastavi'],
+    ['Prilagođavanje','adaptira, reorganizuje, mijenja, revidira, izmjenjuje'],
+    ['Stvaranje','ocjenjuje, odluči, evaluira, interpretira, opravdava, selektuje, podrži']
+  ]
+};
+/* Offline šablon (bez AI-ja): tri nivoa postignuća mapirana na mjerljive
+ * glagole PZ TK, u 3. licu jednine prezenta — 0 pojava zabranjenih „zna/razumije". */
 const OPIS_FRAZE={
   kognitivni:{
-    1:'U kognitivnom domenu gradivo savladava u potpunosti: samostalno prepoznaje, imenuje, objašnjava i pouzdano primjenjuje naučeno znanje iz vjeronauke.',
-    2:'U kognitivnom domenu gradivo savladava uz manju podršku nastavnika: uz blagi podsticaj tačno prepoznaje i ponavlja naučeno, a za samostalnu primjenu povremeno zahtijeva pomoć.',
-    3:'U kognitivnom domenu gradivo savladava djelimično, individualnim tempom: uz stalnu podršku nastavnika i roditelja prepoznaje i pamti najosnovnije sadržaje.'
+    1:'U kognitivnom domenu (znanje i mišljenje) gradivo savladava u potpunosti: samostalno prepoznaje, imenuje, nabraja i opisuje naučeno, objašnjava i povezuje pojmove vjere, primjenjuje naučeno na praktične primjere i samostalno riješi jednostavne zadatke iz vjeronauke.',
+    2:'U kognitivnom domenu gradivo savladava uz manju podršku: uz podsticaj nastavnika prepoznaje, imenuje i osnovno opisuje naučeno gradivo, a uz blagu uputu ponavlja i primjenjuje naučeno na jednostavne primjere.',
+    3:'U kognitivnom domenu gradivo savladava uz stalnu podršku: uz neposrednu pomoć i vođenje nastavnika prepoznaje osnovne pojmove vjere, ponavlja naučeno uz vođstvo i imenuje najjednostavnije pojmove iz odabranih lekcija.'
   },
   afektivni:{
-    1:'U afektivnom domenu gaji aktivan stav prema nastavi: redovno sudjeluje u času, uljudno pozdravlja, poštuje nastavnika i vršnjake te voljno pristupa svim aktivnostima.',
-    2:'U afektivnom domenu sudjeluje uredno i mirno: u aktivnosti se uključuje uz blagi podsticaj, poštuje pravila u razredu i uljudno komunicira sa svojim okruženjem.',
-    3:'U afektivnom domenu nastavi i aktivnostima okruženja pristupa individualnim tempom: emocije i ponašanje zahtijevaju stalnu podršku, no postupno gradi povjerenje, mirno boravi u razredu i uz blagu pomoć se uključuje u zajednicu odjeljenja.'
+    1:'U afektivnom domenu (stavovi i vrijednosti): pažljivo sluša, aktivno učestvuje u času, pokazuje interes, empatiju i poštovanje prema drugima, rado sarađuje u grupi i primjenjuje usvojene moralne vrijednosti u ponašanju.',
+    2:'U afektivnom domenu: uz podsticaj prihvata pravila zajedničkog rada, sarađuje sa vršnjacima i razvija pozitivan odnos prema vrijednostima.',
+    3:'U afektivnom domenu: uz stalno ohrabrivanje prati aktivnosti na času i postepeno se uključuje u zajednički rad.'
   },
   psihomotorni:{
-    1:'U psihomotornom domenu sve praktične zadatke — pisanje, crtanje, bojenje te recitovanje dovâ i sura — izvodi uredno, samostalno i tačno.',
-    2:'U psihomotornom domenu praktične zadatke izvodi uz manju podršku: zadatke rješava tačnije, no pri pisanju i recitovanju povremeno zahtijeva vođstvo nastavnika.',
-    3:'U psihomotornom domenu praktične i grafičko-motorske zadatke radi djelimično, individualnim tempom, uz čestu podršku „ruka u ruci”; napredak bilježi postepeno, ali sigurno.'
+    1:'U psihomotornom domenu (praktične vještine): samostalno, uredno i pravilno izvodi zadane praktične aktivnosti — pisanje, crtanje, bojenje te recitovanje dovâ i sura — likovno se izražava i samostalno koristi radni materijal.',
+    2:'U psihomotornom domenu: uz manju pomoć nastavnika pravilno izvodi osnovne praktične korake i dovršava radne zadatke.',
+    3:'U psihomotornom domenu: uz vođenje i demonstraciju nastavnika učestvuje u praktičnim i likovnim aktivnostima, imitira pokazane radnje i postepeno savladava osnovne korake.'
   }
 };
+/* System prompt za Gemini doradu opisne ocjene — strogo PZ TK pravilo. */
+const OPIS_SYSTEM_PROMPT=
+  'Si si pedagoški asistent za Islamsku vjeronauku u Bosni i Hercegovini (PZ TK smjernice). '+
+  'Doraduješ opisnu ocjenu za I razred OŠ tako što zadržiš sadržaj, a jezik učiniš pedagoški tačnim.\n\n'+
+  'STROGO PRAVILO PZ TK: Koristi isključivo mjerljive glagole radnje (imenuje, opisuje, razlikuje, '+
+  'pokazuje poštovanje, pravilno izvodi), a NIKAD ne koristi glagole „zna" i „razumije" '+
+  '(ni njihove izvedenice tipa „umije", „s razumijevanjem" kao zamjenica za mjerljivo ponašanje).\n\n'+
+  'Obavezni rječnik glagola po domenima (biraš u skladu s nivoom postignuća učenika):\n'+
+  'KOGNITIVNI DOMEN — Znanje: '+OPIS_TAKSONOMIJA_PZTK.kognitivni[0][1]+'; Shvatanje: '+OPIS_TAKSONOMIJA_PZTK.kognitivni[1][1]+'; '+
+  'Primjena: '+OPIS_TAKSONOMIJA_PZTK.kognitivni[2][1]+'; Analiza: '+OPIS_TAKSONOMIJA_PZTK.kognitivni[3][1]+'; '+
+  'Sinteza: '+OPIS_TAKSONOMIJA_PZTK.kognitivni[4][1]+'; Evaluacija: '+OPIS_TAKSONOMIJA_PZTK.kognitivni[5][1]+'.\n'+
+  'AFEKTIVNI DOMEN — Prijem: '+OPIS_TAKSONOMIJA_PZTK.afektivni[0][1]+'; Odgovor: '+OPIS_TAKSONOMIJA_PZTK.afektivni[1][1]+'; '+
+  'Vrednovanje: '+OPIS_TAKSONOMIJA_PZTK.afektivni[2][1]+'; Organizovanje: '+OPIS_TAKSONOMIJA_PZTK.afektivni[3][1]+'; '+
+  'Ulaženje u bit: '+OPIS_TAKSONOMIJA_PZTK.afektivni[4][1]+'.\n'+
+  'PSIHOMOTORNI DOMEN — Percepcija: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[0][1]+'; Spremnost: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[1][1]+'; '+
+  'Vođeni odgovor: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[2][1]+'; Mehanizam: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[3][1]+'; '+
+  'Potpuno očekivan odgovor: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[4][1]+'; Prilagođavanje: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[5][1]+'; '+
+  'Stvaranje: '+OPIS_TAKSONOMIJA_PZTK.psihomotorni[6][1]+'.\n\n'+
+  'Nivoi postignuća: 1 = u potpunosti (samostalno), 2 = uz manju podršku (uz podsticaj nastavnika), '+
+  '3 = uz stalnu podršku (uz neposrednu pomoć i vođenje nastavnika). Glagolestavljaj u 3. licu jednine prezenta. '+
+  'Vrati ISKLJUČIVO doradjeni tekst opisne ocjene, bez naslova i bez komentarisanja.';
 const OPIS_DOMENI=[
   {k:'kognitivni', radio:'opKognitivni', naziv:'kognitivnom domenu'},
   {k:'afektivni', radio:'opAfektivni', naziv:'afektivnom domenu'},
@@ -2159,8 +2215,56 @@ function generisiOpisnu(){
   }
 
   $('opTekst').textContent=tekst;
+  $('opTekst').dataset.pohvala='';
   $('opRezultat').style.display='block';
   $('opRezultat').scrollIntoView({behavior:'smooth'});
+}
+/* Jedan klik: dopisuje pohvalu/preporuku za napredak na kraj paragrafa —
+ * tekst je odmah spreman za direktno kopiranje u e-Dnevnik. */
+function dodajPohvalu(){
+  const el=$('opTekst'); if(!el || !el.textContent.trim()){ toast('Prvo generiši opisnu ocjenu.'); return; }
+  if(el.dataset.pohvala==='1'){ toast('Pohvala je već dodata.'); return; }
+  const zenski=document.querySelector('input[name="opSpol"]:checked')?.value==='z';
+  const nivoi={};
+  OPIS_DOMENI.forEach(d=>{
+    const r=document.querySelector('input[name="'+d.radio+'"]:checked');
+    nivoi[d.k]=r?+r.value:1;
+  });
+  const sviPrvi=OPIS_DOMENI.every(d=>nivoi[d.k]===1);
+  let pohvala;
+  if(sviPrvi){
+    pohvala=zenski
+      ? '\n\nPohvala i preporuka: Učenica je tokom perioda pokazala izuzetan trud, pažljivo slušala, aktivno učestvovala u času i rado sarađivala sa vršnjacima. Želimo joj daljnji napredak i puno uspjeha u učenju i ponašanju.'
+      : '\n\nPohvala i preporuka: Učenik je tokom perioda pokazao izuzetan trud, pažljivo slušao, aktivno učestvovao u času i rado sarađivao sa vršnjacima. Želimo mu daljnji napredak i puno uspjeha u učenju i ponašanju.';
+  }else{
+    pohvala=zenski
+      ? '\n\nPohvala i preporuka: Učenica je uočljiv napredak napravila kroz redovno ponašanje, volontersko učešće u aktivnostima na času i napredak u praktičnim vještinama. Preporuka je nastavak redovne podrške i ohrabrivanja malim, ostvarivim koracima — vjerujemo u njezin daljnji uspjeh.'
+      : '\n\nPohvala i preporuka: Učenik je napravio uočljiv napredak kroz redovno ponašanje, volontersko učešće u aktivnostima na času i napredak u praktičnim vještinama. Preporuka je nastavak redovne podrške i ohrabrivanja malim, ostvarivim koracima — vjerujemo u njegovo daljnje napredovanje.';
+  }
+  el.textContent=el.textContent.trim()+pohvala;
+  el.dataset.pohvala='1';
+  el.scrollIntoView({behavior:'smooth'});
+  toast('🌟 Pohvala dodata — tekst je spreman za e-Dnevnik.');
+}
+/* Gemini AI dorada paragrafa uz strogi PZ TK system prompt (mjerpjivi glagoli,
+ * bez „zna" i „razumije", kompletan rječnik po domenima). */
+async function geminiDoradaOpisnu(){
+  const t=$('opTekst').textContent.trim();
+  if(!t){ toast('Prvo generiši opisnu ocjenu.'); return; }
+  const el=$('opTekst');
+  const staro=el.textContent;
+  el.textContent='⏳ Gemini doradjuje opisnu ocjenu po smjernicama PZ TK…';
+  try{
+    const doradjeno=await gemini(
+      'Doradaj sljedeću opisnu ocjenu za I razred OŠ (Islamska vjeronauka), zadržavajući sve sadržajne informacije ' +
+      '(ime, period, obrađene teme, nivoe po domenima i pohvalu ako je dodata):\n\n'+t,
+      OPIS_SYSTEM_PROMPT);
+    el.textContent=(doradjeno||'').trim()||staro;
+    toast('🤖 Gemini dorada završena — provjeri tekst prije kopiranja.');
+  }catch(e){
+    el.textContent=staro;
+    toast('Gemini dorada nije uspjela: '+e.message);
+  }
 }
 function kopirajOpisnu(){
   const t=$('opTekst').textContent.trim();
@@ -2262,7 +2366,7 @@ if('serviceWorker' in navigator){
     location.reload();
   });
 }
-/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.2. */
+/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.3. */
 fetch('./sw.js').then(r=>r.text()).then(t=>{
   const m=t.match(/v(\d+\.\d+\.\d+)/);
   if(m && m[1]){ const el=$('oznakaVerzije'); if(el) el.textContent='v'+m[1]; }

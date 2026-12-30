@@ -1,4 +1,4 @@
-/* Generator Priprema Mobile — Service Worker v1.7.2
+/* Generator Priprema Mobile — Service Worker v1.7.3
  * Strategija:
  *  - HTML dokumenti (navigacije, index.html, ucenik.html) i sw.js: NETWORK-FIRST
  *    (telefon uvijek dobija najnoviju verziju), s čistim fallbackom na keš kad
@@ -7,7 +7,7 @@
  * skipWaiting + clients.claim: nova verzija preuzima kontrolu odmah,
  * bez ručnog brisanja keša.
  */
-const VERZ_IJA = 'gp-mobile-v1.7.2';
+const VERZ_IJA = 'gp-mobile-v1.7.3';
 const LOKALNI = [
   './',
   './index.html',
