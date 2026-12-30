@@ -223,7 +223,7 @@
           <span class="opis">I razred O.Š. — Bloom</span>
         </div>
       </div>
-      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.6.1</p>
+      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.6.2</p>
     </div>
   </div>
 </section>
@@ -258,6 +258,7 @@
         </div>
       </div>
       <p class="mut">Kod testa (za ručni unos): <b id="qrKodTesta">—</b></p>
+      <button class="ghost" id="btnPodijeli" style="display:none;width:100%;margin-top:8px" onclick="podijeliTrenutniTest()">✂ Podijeli ovaj test na manje dijelove (po 6 pitanja)</button>
       <button class="ghost" onclick="sakrijQr()">Zatvori QR</button>
     </div>
 
@@ -1097,16 +1098,18 @@ function spremiNoviTest(){
 }
 
 let rotacijaTimer=null;
+let trenutniQrTest=null;
 function paketZaQr(test, grupa){
   // U paketu NOVO nema ključa ni tačnih odgovora — učenikov telefon ih ne vidi.
   const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, grupa:grupa==='B'?'B':'A' };
   return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
 }
 /* Sigurni kapacitet jednog QR koda koji telefonska kamera pouzdano čita sa ekrana
- * (QR verzija 40, nivo M = ~2.300 bajtova; praktično ~1.800 znakova ≈ 10-12 pitanja).
+ * (QR verzija 40, nivo M = ~2.300 bajtova, ali dugi URL-ovi i teški paketi sa
+ * dužim rečenicama u SŠ traže konzervativniji prag).
  * Iznad toga qrcodejs tiho ostavlja PRAZAN bijeli kvadrat — zato imamo eksplicitnu
  * provjeru dužine linka i jasnu poruku umjesto praznog kvadrata. */
-const QR_SIGURNO_MAX=1800;
+const QR_SIGURNO_MAX=1250;
 function qrPoruka(el, txt){
   el.innerHTML='<div style="padding:20px 14px;text-align:center;color:#8a1d1d;font-size:.85rem;max-width:250px;line-height:1.4">'+txt+'</div>';
 }
@@ -1136,6 +1139,7 @@ function prikaziUlazniQr(test){
 }
 function nacrtajQrSaRotacijom(test){
   clearInterval(rotacijaTimer);
+  trenutniQrTest=test;
   const chk=$('chkRotacija');
   // Šifra i link se popunjavaju PRIJE crtanja QR-a: ako QR pukne (prevelik payload),
   // kod testa i link i dalje moraju biti vidljivi (prije je cijena teoretičkog
@@ -1146,6 +1150,8 @@ function nacrtajQrSaRotacijom(test){
     $('qrKodTesta').textContent=test.id;
     $('qrLinkTekuci').value=link;
     $('qrLinkInfo').textContent='Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=… ('+link.length+' znakova)';
+    // Za testove koji prelaze sigurni kapacitet QR-a ponudi dijeljenje na manje dijelove.
+    const btn=$('btnPodijeli'); if(btn) btn.style.display = link.length>QR_SIGURNO_MAX ? 'block' : 'none';
     nacrtaQr(link, 'qrUlaz');
   };
   crtaj('A');
@@ -1153,6 +1159,36 @@ function nacrtajQrSaRotacijom(test){
     let g='B';
     rotacijaTimer=setInterval(()=>{ crtaj(g); g = g==='A'?'B':'A'; }, 4000);
   }
+}
+/* Dijeljenje velikog testa na manje dijelove (po 6 pitanja) — svaki dio dobija
+ * vlastiti id (šifru) i vlastiti ključ, pa QR ostaje oštar i ispod sigurnog kapaciteta. */
+function podijeliTrenutniTest(){
+  const test=trenutniQrTest;
+  if(!test || !test.pitanja || test.pitanja.length<2){ toast('Test je prekratak za dijeljenje.'); return; }
+  const po=6;
+  const dijelovi=[];
+  for(let i=0;i<test.pitanja.length;i+=po) dijelovi.push(test.pitanja.slice(i,i+po));
+  const N=dijelovi.length;
+  const baza=String(test.id).replace(/-d\d+(-[a-z0-9]+)?$/,'');
+  const ostali=JSON.parse(localStorage.getItem('gp_testovi')||'[]').filter(t=>t.id!==test.id);
+  localStorage.setItem('gp_testovi', JSON.stringify(ostali));
+  const oznaka=Date.now().toString(36);
+  const novi=[];
+  dijelovi.forEach((psn,i)=>{
+    const t={
+      id: baza+'-d'+(i+1)+'-'+oznaka,
+      naziv: test.naziv+' (Dio '+(i+1)+'/'+N+')',
+      odjeljenje: test.odjeljenje,
+      trajanjeSec: test.trajanjeSec,
+      pitanja: psn
+    };
+    upisiNoviTest(t);
+    novi.push(t);
+  });
+  sakrijQr();
+  prikaziTestove(); popuniAiSelect();
+  prikaziUlazniQr(novi[0]);
+  toast('Test "'+test.naziv+'" podijeljen na '+N+' dijelova (po '+po+' pitanja). Svaki dio ima vlastitu šifru, ključ i QR kod.');
 }
 $('chkRotacija')?.addEventListener('change', ()=>{
   const naziv=$('qrNazivTesta').textContent;
@@ -1943,7 +1979,7 @@ obradiSetupIzUrla();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
-/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.6.1. */
+/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.6.2. */
 fetch('./sw.js').then(r=>r.text()).then(t=>{
   const m=t.match(/v(\d+\.\d+\.\d+)/);
   if(m && m[1]){ const el=$('oznakaVerzije'); if(el) el.textContent='v'+m[1]; }
