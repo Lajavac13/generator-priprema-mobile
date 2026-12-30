@@ -241,7 +241,7 @@
           <span class="opis">Raspored časova po danima</span>
         </div>
       </div>
-      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.3</p>
+      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.4</p>
     </div>
   </div>
 </section>
@@ -2366,7 +2366,7 @@ if('serviceWorker' in navigator){
     location.reload();
   });
 }
-/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.3. */
+/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.4. */
 fetch('./sw.js').then(r=>r.text()).then(t=>{
   const m=t.match(/v(\d+\.\d+\.\d+)/);
   if(m && m[1]){ const el=$('oznakaVerzije'); if(el) el.textContent='v'+m[1]; }
