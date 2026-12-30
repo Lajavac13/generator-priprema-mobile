@@ -647,6 +647,14 @@ if(paket && paket.ceka){
 /* Registracija service workera za offline rad */
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  /* Novi service worker odmah preuzima kontrolu; stranica se jednom osvježava
+     kako telefon uvijek prikazuje najnoviju verziju bez starog keša. */
+  let osvjezenoJednom=false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(osvjezenoJednom) return;
+    osvjezenoJednom=true;
+    location.reload();
+  });
 }
 </script>
 </body>

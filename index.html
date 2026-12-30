@@ -2253,6 +2253,14 @@ sigkorak(popuniNtRazrede);
 obradiSetupIzUrla();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
+  /* Novi service worker odmah preuzima kontrolu; stranica se jednom osvježava
+     kako telefon uvijek prikazuje najnoviju verziju bez starog keša. */
+  let osvjezenoJednom=false;
+  navigator.serviceWorker.addEventListener('controllerchange', ()=>{
+    if(osvjezenoJednom) return;
+    osvjezenoJednom=true;
+    location.reload();
+  });
 }
 /* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.0. */
 fetch('./sw.js').then(r=>r.text()).then(t=>{
