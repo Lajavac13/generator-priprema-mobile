@@ -241,7 +241,7 @@
           <span class="opis">Raspored časova po danima</span>
         </div>
       </div>
-      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.0</p>
+      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.2</p>
     </div>
   </div>
 </section>
@@ -716,14 +716,14 @@
       <h2>📘 Uputstvo — od nule do digitalnog testiranja</h2>
       <p class="mut"><b>3 koraka za novog nastavnika:</b></p>
       <p><b>1. Napravi bazu (Google Sheets).</b> Jedan klik na
-        <a href="https://docs.google.com/spreadsheets/d/1Br0m5SJHIyXRlxU7Ui8QKCNYpQ3j1YrBZHmdreP7yKA/copy" target="_blank" rel="noopener">predložak baze (Napravi kopiju)</a>
+        <a href="https://docs.google.com/spreadsheets/d/1Br0m5SJHIyXRlxU7Ui8QKCNYpQ3j1YrBZHmdreP7yKA/copy" target="_blank" rel="noopener" style="color:#f5c84b">predložak baze (Napravi kopiju)</a>
         — kopija postaje TVOJA baza (kartice dnevnika su već u njoj; ako kreneš od prazne tabele,
         kreiraju se automatski pri prvom syncu). U svojoj tabeli otvori <i>Proširenja → Apps Script</i>,
         zalijepi <b>Code.gs</b>, provjeri <b>TAJNI_KLJUC</b> i deploy-aj kao <b>Web app</b>
         (Execute as: Me, Access: Anyone) — kopiraj URL koji završava na <code>/exec</code>.</p>
       <p><b>2. Postavi PC aplikaciju.</b> U WinUI aplikaciji: <i>Postavke → Google Disk sync</i> upiši
         URL i isti tajni ključ. Besplatni Gemini API ključ dobiješ na
-        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>.</p>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:#f5c84b">aistudio.google.com/apikey</a>.</p>
       <p><b>3. Skeniraj QR i gotovo.</b> U WinUI aplikaciji: <i>Postavke → 📱 Poveži mobilni telefon</i> →
         generiši QR → skeniraj ga kamerom telefona. Ova aplikacija se automatski podesi
         (sync URL, tajni ključ, Gemini ključ) i odmah preuzme testove s Google Diska.</p>
@@ -2262,7 +2262,7 @@ if('serviceWorker' in navigator){
     location.reload();
   });
 }
-/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.0. */
+/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.2. */
 fetch('./sw.js').then(r=>r.text()).then(t=>{
   const m=t.match(/v(\d+\.\d+\.\d+)/);
   if(m && m[1]){ const el=$('oznakaVerzije'); if(el) el.textContent='v'+m[1]; }
