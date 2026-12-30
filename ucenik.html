@@ -8,22 +8,27 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});</script>
 <style>
   :root{--bg:#0f1218;--panel:#1a2029;--txt:#e8edf4;--acc:#4ea1ff;--ok:#39d98a;--bad:#ff5d5d;--mut:#8b96a5}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;user-select:none;-webkit-user-select:none}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;min-height:100dvh;user-select:none;-webkit-user-select:none}
   .wrap{max-width:640px;margin:0 auto;padding:12px}
   .card{background:var(--panel);border-radius:14px;padding:16px;margin:10px 0}
   h1{font-size:1.25rem;margin:4px 0}
   h2{font-size:1.05rem;margin:2px 0 8px}
   button{background:var(--acc);color:#04101f;border:0;border-radius:10px;padding:14px 18px;font-size:1rem;font-weight:700;width:100%;cursor:pointer}
   button.ghost{background:transparent;color:var(--acc);border:1px solid var(--acc)}
-  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3442;background:#10151d;color:var(--txt);font-size:1rem;margin:6px 0;user-select:text;-webkit-user-select:text}
+  input,select{width:100%;padding:12px;border-radius:10px;border:1px solid #2b3442;background:#10151d;color:var(--txt);font-size:16px;margin:6px 0;user-select:text;-webkit-user-select:text}
   .tacgumb{display:block;width:100%;text-align:left;background:#10151d;color:var(--txt);border:1px solid #2b3442;border-radius:12px;padding:14px;margin:8px 0;font-weight:600;font-size:1rem}
   .tacgumb:active{border-color:var(--acc)}
   .tacgumb.izabran{border-color:var(--acc);background:#12233a;box-shadow:inset 0 0 0 1px var(--acc)}
+  .tacgumb.zakljucan{pointer-events:none;opacity:.85}
+  #odgovori.spava button,#odgovori.spava input{pointer-events:none}
   .tipBadge{display:inline-block;background:#12233a;border:1px solid var(--acc);color:var(--acc);border-radius:8px;padding:3px 9px;font-size:.75rem;margin:0 0 6px}
   .red{color:var(--bad);font-weight:700}
+  .green{color:var(--ok);font-weight:700}
   .mut{color:var(--mut);font-size:.85rem}
   .bar{height:8px;background:#2b3442;border-radius:4px;overflow:hidden;margin:8px 0}
   .bar>i{display:block;height:100%;background:var(--acc);width:100%}
@@ -33,6 +38,8 @@
   #qrBox{display:flex;justify-content:center;background:#fff;padding:14px;border-radius:12px}
   .center{text-align:center}
   .hidden{display:none}
+  #camVideo{width:100%;border-radius:12px;background:#000;margin:8px 0}
+  #cekajDio{background:#12233a;border:1px solid var(--acc);border-radius:12px;padding:12px;margin:10px 0;font-weight:600}
 </style>
 </head>
 <body>
@@ -42,10 +49,23 @@
   <div id="ekranUlog" class="card">
     <h1>📝 Blind Test</h1>
     <p class="mut">Unesi svoje ime i prezime. Test počinje odmah — vrijeme ti teče po pitanju, nema povratka.</p>
+    <div id="cekajDio" class="hidden"></div>
     <input id="ulIme" placeholder="Ime" autocomplete="off" autocapitalize="words">
     <input id="ulPrezime" placeholder="Prezime" autocomplete="off" autocapitalize="words">
     <button id="btnStart">Započni test →</button>
     <p id="errPaket" class="red hidden">Paket pitanja nije pronađen u linku. Zatraži od nastavnika QR kod koji sadrži <code>#d=...</code>.</p>
+
+    <!-- Skener QR (iOS compatible: playsinline video + jsQR fallback sa fotografije) -->
+    <button class="ghost" style="margin-top:12px" id="btnKamera" onclick="toggleKamera()">📱 Skeniraj QR kod testa kamerom</button>
+    <div id="skenerBox" class="hidden">
+      <video id="camVideo" playsinline autoplay muted></video>
+      <button class="ghost" onclick="gasiKameru()">⏹ Ugasi kameru</button>
+    </div>
+    <label class="ghost" style="display:block;text-align:center;margin-top:8px;cursor:pointer">
+      📷 Slikaj QR kod (za iPhone / starije telefone)
+      <input type="file" id="ulFajlQr" accept="image/*" capture="environment" style="display:none">
+    </label>
+    <p class="mut" id="skenerStatus"></p>
   </div>
 
   <!-- ===== EKRAN 1: TEST ===== -->
@@ -76,15 +96,74 @@
 
 <script>
 'use strict';
-/* ============ PAKET IZ URL HASH-A ============ */
-function dekodirajPaket(){
+/* ============ PAKET IZ URL HASH-A ============
+ * Novi format (v1.7.0): #d=lz~<LZ-String compressToEncodedURIComponent>
+ *   payload: {i:id, n:naziv, o:odjeljenje, d:trajanjeSec(0=bez), g:grupa,
+ *             x:dio, z:dioUkupno, q:[{q:pitanje, o:[opcije], t:tip, a:odgovor}]}
+ * Stari format i dalje radi: #d=<base64(JSON)> sa punim ključevima. */
+function dekodirajSirovi(){
   const m = location.hash.match(/[#&]d=([^&]+)/);
   if(!m) return null;
+  const s = m[1];
   try{
-    const bin = atob(decodeURIComponent(m[1]));
+    if(s.startsWith('lz~')){
+      const json = LZString.decompressFromEncodedURIComponent(s.slice(3));
+      return json ? JSON.parse(json) : null;
+    }
+    const bin = atob(decodeURIComponent(s));
     const bytes = Uint8Array.from(bin, c=>c.charCodeAt(0));
     return JSON.parse(new TextDecoder('utf-8').decode(bytes));
   }catch(e){ return null; }
+}
+function normalizirajPaket(pl){
+  if(!pl) return null;
+  if(Array.isArray(pl.q)){
+    // kompakt v1.7.0 format
+    return {
+      id: pl.i||'', naziv: pl.n||'', odjeljenje: pl.o||'',
+      trajanjeSec: (typeof pl.d==='number') ? pl.d : 60,
+      x: pl.x||0, z: pl.z||0,
+      pitanja: (pl.q||[]).map(x=>({
+        p: x.q, tip: x.t||'mcq', o: x.o||[],
+        t: x.a, a: (x.t==='fill' && Array.isArray(x.a)) ? x.a : []
+      }))
+    };
+  }
+  if(Array.isArray(pl.pitanja)){
+    // stari base64 format
+    return Object.assign({x:0, z:0, trajanjeSec: (typeof pl.trajanjeSec==='number'?pl.trajanjeSec:60)}, pl);
+  }
+  return null;
+}
+
+/* ============ SPOJANJE DIJELOVA testa (QR 1/2 + QR 2/2) ============
+ * Dijelovi istog testa dijele id. Svaki skenirani dio se upisuje u localStorage;
+ * kada su svi dijelovi prisutni, test se spoji i kreće odjednom (sva pitanja). */
+function kljucDijelova(id){ return 'gp_dio_'+String(id||'?'); }
+function obradiPaket(){
+  const sirovi = dekodirajSirovi();
+  const pl = normalizirajPaket(sirovi);
+  if(!pl) return null;
+  if(!pl.id || !pl.z || pl.z < 2){
+    try{ localStorage.removeItem(kljucDijelova(pl.id)); }catch(e){}
+    return pl;
+  }
+  // dio većeg testa — upiši i provjeri ima li sve
+  try{
+    const k = kljucDijelova(pl.id);
+    const st = JSON.parse(localStorage.getItem(k) || '{}');
+    st[pl.x] = { n:pl.naziv, o:pl.odjeljenje, d:pl.trajanjeSec, q:(sirovi.q||[]) };
+    localStorage.setItem(k, JSON.stringify(st));
+    if(Object.keys(st).length < pl.z){
+      return { ceka:true, x:pl.x, z:pl.z, id:pl.id };
+    }
+    // svi dijelovi tu — spoji u cijeli test
+    const q = [];
+    for(let i=1; i<=pl.z; i++) q.push.apply(q, (st[i] && st[i].q) || []);
+    const prvi = st[1] || st[Object.keys(st)[0]];
+    localStorage.removeItem(k);
+    return normalizirajPaket({ i:pl.id, n:prvi.n, o:prvi.o, d:prvi.d, q });
+  }catch(e){ return pl; }
 }
 
 /* ============ SEEDED PRNG (mulberry32) — isti seed = isti redoslijed ============ */
@@ -104,7 +183,7 @@ function promjesaj(arr, rand){
 }
 
 /* ============ STANJE ============ */
-const paket = dekodirajPaket();
+let paket = obradiPaket();
 let seed = Math.floor(Math.random()*9000)+1000; // 1000–9999
 let rand = rng(seed);
 let pitanjaMjesana = [];   // promiješan redoslijed pitanja
@@ -114,6 +193,17 @@ let izlasci = 0, vanSec = 0, vanOtkad = null;
 let tajmerId = null;
 let imeUcenika = '';
 let zakljucano = false;
+let pauzaDo = 0;           // vrijeme do kojeg opcije na novom pitanju NE reaguju na klik (600 ms)
+
+/* ============ EKRAN ČEKANJA DRUGOG DIJA (QR 1/2 → skeniraj 2/2) ============ */
+function prikaziCekajDio(info){
+  const el = document.getElementById('cekajDio');
+  const sljedeci = info.x < info.z ? info.x+1 : 1;
+  el.classList.remove('hidden');
+  el.innerHTML = '📦 Primljen dio <b>'+info.x+'/'+info.z+'</b> testa „'+esc((paket&&paket.id)||info.id)+'”.<br>'+
+    'Skeniraj <b>QR '+sljedeci+'/'+info.z+'</b> koji ti pokazuje nastavnik — test će se pojaviti odjednom sa svim pitanjima.';
+}
+function esc(s){ return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ============ CANVAS: crtanje pitanja + vodeni žig ============ */
 function crtajPitanje(tekst, oznaka){
@@ -164,7 +254,29 @@ function crtajPitanje(tekst, oznaka){
 
 /* ============ TOK TESTA ============ */
 function sekundiPoPitanju(){
-  return (paket && paket.trajanjeSec) || 60;
+  // 0 = bez ograničenja vremena
+  const d = paket ? paket.trajanjeSec : 60;
+  return (typeof d==='number') ? d : 60;
+}
+
+function pauzaAktivna(){ return Date.now() < pauzaDo; }
+
+function zakljucajSveOpcije(izabraniEl){
+  document.querySelectorAll('#odgovori .tacgumb').forEach(b=>{
+    b.classList.add('zakljucan');
+    if(izabraniEl && b===izabraniEl) b.classList.add('izabran');
+  });
+  document.querySelectorAll('#odgovori input, #odgovori button').forEach(b=>{ b.style.pointerEvents='none'; });
+}
+
+function dugmeSljedeci(){
+  const box = document.getElementById('odgovori');
+  const b = document.createElement('button');
+  b.id = 'btnSljedeci';
+  b.textContent = 'Sljedeće pitanje →';
+  b.onclick = ()=>sljedeci(false);
+  box.appendChild(b);
+  setTimeout(()=>{ try{ b.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){} }, 60);
 }
 
 function prikaziPitanje(ostaloMs){
@@ -176,6 +288,10 @@ function prikaziPitanje(ostaloMs){
   const box = document.getElementById('odgovori');
   box.innerHTML='';
   const slova=['A','B','C','D'];
+  // Obavezna pauza 600 ms: opcije na novom pitanju ne reaguju dok prst skinemo s ekrana
+  const spava = pauzaAktivna();
+  box.classList.toggle('spava', spava);
+  if(spava) setTimeout(()=>box.classList.remove('spava'), Math.max(0, pauzaDo-Date.now()));
 
   if(p.tip==='fill'){
     // DOPUNI POJAM — slobodan unos teksta
@@ -186,7 +302,11 @@ function prikaziPitanje(ostaloMs){
     box.appendChild(inp);
     const b=document.createElement('button');
     b.textContent='Potvrdi odgovor';
-    b.onclick=()=>{ const v=inp.value.trim(); if(!v){ inp.focus(); return; } odgovoriDijelovi('f:'+v); };
+    b.onclick=()=>{
+      if(zakljucano || pauzaAktivna()) return;
+      const v=inp.value.trim(); if(!v){ inp.focus(); return; }
+      potvrdiOdgovor('f:'+v, null);
+    };
     box.appendChild(b);
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); b.click(); } });
     pokreniTajmer(ostaloMs);
@@ -202,14 +322,15 @@ function prikaziPitanje(ostaloMs){
       b.className='tacgumb';
       b.dataset.orig=o.orig;
       b.textContent = slova[i]+'. '+o.t;
-      b.onclick=()=>b.classList.toggle('izabran');
+      b.onclick=()=>{ if(zakljucano || pauzaAktivna()) return; b.classList.toggle('izabran'); };
       box.appendChild(b);
     });
     const potv=document.createElement('button');
     potv.textContent='Potvrdi odgovore';
     potv.onclick=()=>{
-      const izabrane=[...box.querySelectorAll('.tacgumb.izabran')].map(x=>x.dataset.orig);
-      odgovoriDijelovi('m:'+(izabrane.length?izabrane.join('.'):'-1'));
+      if(zakljucano || pauzaAktivna()) return;
+      const izabrane=[...box.querySelectorAll('.tacgumb.izabran')];
+      potvrdiOdgovor('m:'+(izabrane.length?izabrane.map(x=>x.dataset.orig).join('.'):'-1'), null);
     };
     box.appendChild(potv);
     pokreniTajmer(ostaloMs);
@@ -225,10 +346,26 @@ function prikaziPitanje(ostaloMs){
     const b=document.createElement('button');
     b.className='tacgumb';
     b.textContent = slova[i]+'. '+o.t;
-    b.onclick=()=>odgovoriDijelovi(i);
+    // SAMO standardni click (bez touchstart/touchend) — eliminira dvostruki dodir
+    b.onclick=()=>{
+      if(zakljucano || pauzaAktivna()) return;
+      potvrdiOdgovor(i, b);
+    };
     box.appendChild(b);
   });
   pokreniTajmer(ostaloMs);
+}
+
+/* Klik na odgovor: ODMAH zaključaj opcije, označi odabrani i prikaži
+ * „Sljedeće pitanje →" — nikakav automatski prelazak. */
+function potvrdiOdgovor(val, izabraniEl){
+  if(zakljucano) return;
+  zakljucano=true;
+  clearInterval(tajmerId);
+  zakljucajSveOpcije(izabraniEl);
+  biljeziOdgovor(val);
+  sacuvajStanje(trenutnoOstaloMs);
+  dugmeSljedeci();
 }
 
 /* STROGI TAJMER: performance.now() je monoton — promjena sata/datuma na
@@ -238,11 +375,19 @@ let trenutnoOstaloMs = 0;
 function pokreniTajmer(ostaloMs){
   clearInterval(tajmerId);
   zakljucano=false;
-  const ukupnoMs = sekundiPoPitanju()*1000;
-  const startMs = (typeof ostaloMs==='number') ? Math.max(0, Math.min(ostaloMs, ukupnoMs)) : ukupnoMs;
-  const t0 = performance.now();
   const el = document.getElementById('bVrijeme');
   const bar = document.getElementById('barVrijeme');
+  const ukupnoMs = sekundiPoPitanju()*1000;
+  if(ukupnoMs<=0){
+    // Bez ograničenja vremena
+    el.textContent='⏱ ∞';
+    bar.style.width='100%';
+    bar.style.background='var(--acc)';
+    sacuvajStanje(null);
+    return;
+  }
+  const startMs = (typeof ostaloMs==='number') ? Math.max(0, Math.min(ostaloMs, ukupnoMs)) : ukupnoMs;
+  const t0 = performance.now();
   sacuvajStanje(startMs); // stanje tekućeg pitanja preživljava reload
   const tick=()=>{
     trenutnoOstaloMs = Math.max(0, startMs-(performance.now()-t0));
@@ -259,15 +404,6 @@ function pokreniTajmer(ostaloMs){
   };
   tajmerId = setInterval(tick, 250);
   tick();
-}
-
-function odgovoriDijelovi(val){
-  if(zakljucano) return;
-  zakljucano=true;
-  clearInterval(tajmerId);
-  biljeziOdgovor(val);
-  sacuvajStanje(trenutnoOstaloMs);
-  sljedeci(false);
 }
 
 function biljeziOdgovor(val){
@@ -289,6 +425,7 @@ function biljeziOdgovor(val){
 function sljedeci(istek){
   pitanjeIdx++;
   if(pitanjeIdx >= pitanjaMjesana.length){ zavrsiTest(); return; }
+  pauzaDo = Date.now()+600; // 600 ms pauza prije aktivacije opcija na novom pitanju
   prikaziPitanje();
   if(istek){
     const u=document.getElementById('upozorenje');
@@ -317,6 +454,82 @@ document.addEventListener('visibilitychange', ()=>{
 document.addEventListener('contextmenu', e=>{ if(e.target.tagName!=='INPUT') e.preventDefault(); });
 document.addEventListener('copy', e=>{ if(e.target.tagName!=='INPUT') e.preventDefault(); });
 document.addEventListener('selectstart', e=>{ if(e.target.tagName!=='INPUT') e.preventDefault(); });
+
+/* ============ SKENER QR (ucaj u test) — iOS Safari compatible ============ */
+let camStream=null, camRaf=null;
+async function toggleKamera(){
+  if(camStream){ gasiKameru(); return; }
+  const video = document.getElementById('camVideo');
+  const status = document.getElementById('skenerStatus');
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: { ideal:'environment' }, width:{ideal:1280}, height:{ideal:720} },
+      audio: false
+    });
+  }catch(e){
+    status.textContent='Kamera nije dostupna ('+(e.message||e.name)+'). Koristi dugme „Slikaj QR kod" ispod — radi na svakom iPhoneu.';
+    return;
+  }
+  // iOS: obavezno playsinline + muted + autoplay na video elementu
+  video.setAttribute('playsinline',''); video.setAttribute('autoplay',''); video.muted=true;
+  video.srcObject = camStream;
+  try{ await video.play(); }catch(e){}
+  document.getElementById('skenerBox').classList.remove('hidden');
+  document.getElementById('btnKamera').textContent='📱 Kamera radi — usmjeri na QR';
+  status.textContent='Učitavam QR…';
+  const canvas=document.createElement('canvas');
+  const ctx=canvas.getContext('2d', { willReadFrequently:true });
+  const petlja=()=>{
+    if(!camStream) return;
+    if(video.readyState===video.HAVE_ENOUGH_DATA){
+      canvas.width=video.videoWidth; canvas.height=video.videoHeight;
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const img=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const rez=(window.jsQR && jsQR(img.data, img.width, img.height, { inversionAttempts:'dontInvert' }));
+      if(rez && rez.data){ obradiSkeniraniQr(rez.data); return; }
+      status.textContent='Tražim QR kod…';
+    }
+    camRaf=requestAnimationFrame(petlja);
+  };
+  camRaf=requestAnimationFrame(petlja);
+}
+function gasiKameru(){
+  cancelAnimationFrame(camRaf); camRaf=null;
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById('skenerBox').classList.add('hidden');
+  document.getElementById('btnKamera').textContent='📱 Skeniraj QR kod testa kamerom';
+}
+function obradiSkeniraniQr(tekst){
+  gasiKameru();
+  if(/#d=/.test(tekst) || /^https?:/.test(tekst)){
+    location.replace(tekst);
+  }else{
+    document.getElementById('skenerStatus').textContent='QR nije link testa — probaj ponovo.';
+  }
+}
+// Fallback: fotografija → jsQR (radi na svakom iPhoneu bez dozvole za kameru)
+document.getElementById('ulFajlQr').addEventListener('change', async (e)=>{
+  const f=e.target.files && e.target.files[0];
+  if(!f) return;
+  const status=document.getElementById('skenerStatus');
+  status.textContent='Dekodiram fotografiju…';
+  try{
+    const img=await createImageBitmap(f);
+    const cv=document.createElement('canvas');
+    const maxW=1600;
+    const skala=Math.min(1, maxW/Math.max(img.width,img.height));
+    cv.width=Math.round(img.width*skala); cv.height=Math.round(img.height*skala);
+    const ctx=cv.getContext('2d', { willReadFrequently:true });
+    ctx.drawImage(img,0,0,cv.width,cv.height);
+    const d=ctx.getImageData(0,0,cv.width,cv.height);
+    const rez=(window.jsQR && jsQR(d.data, d.width, d.height));
+    if(rez && rez.data) obradiSkeniraniQr(rez.data);
+    else status.textContent='QR kod nije prepoznat na fotografiji. Približi se i probaj ponovo.';
+  }catch(err){
+    status.textContent='Greška pri dekodiranju: '+(err.message||err);
+  }
+  e.target.value='';
+});
 
 /* ============ ILAZ: SHA-256 potpis + QR ============ */
 async function sha256hex(text){
@@ -383,7 +596,12 @@ function pokreniNoviTest(){
   const ime = document.getElementById('ulIme').value.trim();
   const prezime = document.getElementById('ulPrezime').value.trim();
   if(!ime || !prezime){ alert('Upiši ime i prezime.'); return; }
-  if(!paket || !Array.isArray(paket.pitanja) || !paket.pitanja.length){
+  if(!paket || paket.ceka){
+    if(paket && paket.ceka){ prikaziCekajDio(paket); }
+    document.getElementById('errPaket').classList.remove('hidden');
+    return;
+  }
+  if(!Array.isArray(paket.pitanja) || !paket.pitanja.length){
     document.getElementById('errPaket').classList.remove('hidden'); return;
   }
   imeUcenika = ime+' '+prezime;
@@ -395,10 +613,16 @@ function pokreniNoviTest(){
 }
 document.getElementById('btnStart').onclick = pokreniNoviTest;
 
+/* Ako je test podijeljen na dijelove (QR 1/2, 2/2…) i još nisu svi skenirani,
+ * prikaži poruku čekanja; nakon potpunog spajanja test kreće normalno. */
+if(paket && paket.ceka){
+  prikaziCekajDio(paket);
+}
+
 /* Oporavak nakon F5/reload: test se NASTAVLJA iz sessionStorage,
  * a tajmer tekućeg pitanja se ne resetuje (oduzima se i vrijeme proteklo preko reloada). */
 (function oporavakStanja(){
-  if(!paket || !Array.isArray(paket.pitanja) || !paket.pitanja.length) return;
+  if(!paket || paket.ceka || !Array.isArray(paket.pitanja) || !paket.pitanja.length) return;
   let s = null;
   try{ s = JSON.parse(sessionStorage.getItem(KLJUC_STANJA) || 'null'); }catch(e){}
   if(!s || typeof s.idx !== 'number' || s.idx >= paket.pitanja.length || !s.imeUcenika) return;

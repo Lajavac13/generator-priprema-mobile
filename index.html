@@ -10,6 +10,8 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="nastava.js"></script>
+<script>var LZString=function(){var r=String.fromCharCode,o="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=",n="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-$",e={};function t(r,o){if(!e[r]){e[r]={};for(var n=0;n<r.length;n++)e[r][r.charAt(n)]=n}return e[r][o]}var i={compressToBase64:function(r){if(null==r)return"";var n=i._compress(r,6,function(r){return o.charAt(r)});switch(n.length%4){default:case 0:return n;case 1:return n+"===";case 2:return n+"==";case 3:return n+"="}},decompressFromBase64:function(r){return null==r?"":""==r?null:i._decompress(r.length,32,function(n){return t(o,r.charAt(n))})},compressToUTF16:function(o){return null==o?"":i._compress(o,15,function(o){return r(o+32)})+" "},decompressFromUTF16:function(r){return null==r?"":""==r?null:i._decompress(r.length,16384,function(o){return r.charCodeAt(o)-32})},compressToUint8Array:function(r){for(var o=i.compress(r),n=new Uint8Array(2*o.length),e=0,t=o.length;e<t;e++){var s=o.charCodeAt(e);n[2*e]=s>>>8,n[2*e+1]=s%256}return n},decompressFromUint8Array:function(o){if(null==o)return i.decompress(o);for(var n=new Array(o.length/2),e=0,t=n.length;e<t;e++)n[e]=256*o[2*e]+o[2*e+1];var s=[];return n.forEach(function(o){s.push(r(o))}),i.decompress(s.join(""))},compressToEncodedURIComponent:function(r){return null==r?"":i._compress(r,6,function(r){return n.charAt(r)})},decompressFromEncodedURIComponent:function(r){return null==r?"":""==r?null:(r=r.replace(/ /g,"+"),i._decompress(r.length,32,function(o){return t(n,r.charAt(o))}))},compress:function(o){return i._compress(o,16,function(o){return r(o)})},_compress:function(r,o,n){if(null==r)return"";var e,t,i,s={},u={},a="",p="",c="",l=2,f=3,h=2,d=[],m=0,v=0;for(i=0;i<r.length;i+=1)if(a=r.charAt(i),Object.prototype.hasOwnProperty.call(s,a)||(s[a]=f++,u[a]=!0),p=c+a,Object.prototype.hasOwnProperty.call(s,p))c=p;else{if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++),s[p]=f++,c=String(a)}if(""!==c){if(Object.prototype.hasOwnProperty.call(u,c)){if(c.charCodeAt(0)<256){for(e=0;e<h;e++)m<<=1,v==o-1?(v=0,d.push(n(m)),m=0):v++;for(t=c.charCodeAt(0),e=0;e<8;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}else{for(t=1,e=0;e<h;e++)m=m<<1|t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t=0;for(t=c.charCodeAt(0),e=0;e<16;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1}0==--l&&(l=Math.pow(2,h),h++),delete u[c]}else for(t=s[c],e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;0==--l&&(l=Math.pow(2,h),h++)}for(t=2,e=0;e<h;e++)m=m<<1|1&t,v==o-1?(v=0,d.push(n(m)),m=0):v++,t>>=1;for(;;){if(m<<=1,v==o-1){d.push(n(m));break}v++}return d.join("")},decompress:function(r){return null==r?"":""==r?null:i._decompress(r.length,32768,function(o){return r.charCodeAt(o)})},_decompress:function(o,n,e){var t,i,s,u,a,p,c,l=[],f=4,h=4,d=3,m="",v=[],g={val:e(0),position:n,index:1};for(t=0;t<3;t+=1)l[t]=t;for(s=0,a=Math.pow(2,2),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;c=r(s);break;case 2:return""}for(l[3]=c,i=c,v.push(c);;){if(g.index>o)return"";for(s=0,a=Math.pow(2,d),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;switch(c=s){case 0:for(s=0,a=Math.pow(2,8),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 1:for(s=0,a=Math.pow(2,16),p=1;p!=a;)u=g.val&g.position,g.position>>=1,0==g.position&&(g.position=n,g.val=e(g.index++)),s|=(u>0?1:0)*p,p<<=1;l[h++]=r(s),c=h-1,f--;break;case 2:return v.join("")}if(0==f&&(f=Math.pow(2,d),d++),l[c])m=l[c];else{if(c!==h)return null;m=i+i.charAt(0)}v.push(m),l[h++]=i+m.charAt(0),i=m,0==--f&&(f=Math.pow(2,d),d++)}}};return i}();"function"==typeof define&&define.amd?define(function(){return LZString}):"undefined"!=typeof module&&null!=module?module.exports=LZString:"undefined"!=typeof angular&&null!=angular&&angular.module("LZString",[]).factory("LZString",function(){return LZString});</script>
 <style>
   /* ================= TEME: TAMNI (zadano, smaragdna+zlatna) I SVIJETLI ================= */
   :root, :root[data-theme="dark"]{
@@ -228,7 +230,7 @@
           </div>
         </div>
       </div>
-      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.6.2</p>
+      <p class="mut" id="oznakaVerzije" style="text-align:center;margin-top:14px;font-size:.75rem;opacity:.65">v1.7.0</p>
     </div>
   </div>
 </section>
@@ -253,7 +255,7 @@
           <input type="checkbox" id="chkRotacija" style="width:auto;margin:0"> Rotacija Grupa A/B (4s)
         </label>
       </div>
-      <div id="qrUlazBox"><div id="qrUlaz"></div></div>
+      <div id="qrUlazBox"></div>
       <p class="mut" id="qrLinkInfo"></p>
       <div class="polje">
         <label>Link za učenike (dijeli preko Vibera/WhAppa/SMS-a):</label>
@@ -280,7 +282,13 @@
         </div>
         <div class="polje" style="flex:1">
           <label>Sekunde po pitanju</label>
-          <input id="ntVrijeme" type="number" value="60">
+          <input id="ntVrijeme" type="number" value="60" min="0" step="5" oninput="sinhronizirajBrzoVrijeme()">
+          <div style="display:flex;gap:4px;margin-top:4px">
+            <button type="button" class="small ghost brzVrijeme" onclick="postaviBrzoVrijeme(45)">45s</button>
+            <button type="button" class="small ghost brzVrijeme" onclick="postaviBrzoVrijeme(60)">60s</button>
+            <button type="button" class="small ghost brzVrijeme" onclick="postaviBrzoVrijeme(90)">90s</button>
+            <button type="button" class="small ghost brzVrijeme" onclick="postaviBrzoVrijeme(0)">Bez</button>
+          </div>
         </div>
       </div>
       <div id="ntPitanja"></div>
@@ -395,7 +403,17 @@
         </div>
         <div class="polje" style="flex:1">
           <label>Sekunde po pitanju</label>
-          <input id="blicVrijeme" type="number" value="45">
+          <input id="blicVrijeme" type="number" value="45" min="0" step="5">
+        </div>
+      </div>
+      <div class="flex">
+        <div class="polje" style="flex:1">
+          <label>Razred (opciono)</label>
+          <select id="blicRazred" onchange="popuniBlicJedinice()"></select>
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Nastavne jedinice (opciono)</label>
+          <div id="blicJedinice" style="max-height:110px;overflow:auto"><p class="mut">Označi razred da se učitaju jedinice.</p></div>
         </div>
       </div>
       <button onclick="generisiBlic()">Generiši blic-kviz i prikaži QR</button>
@@ -429,13 +447,21 @@
       </div>
       <div class="flex">
         <div class="polje" style="flex:1">
-          <label>Razred / Odjeljenje</label>
+          <label>Razred</label>
+          <select id="prRazredBaza" onchange="popuniPrJedinice()"></select>
+        </div>
+        <div class="polje" style="flex:1">
+          <label>Odjeljenje</label>
           <input id="prRazred" autocapitalize="sentences" placeholder="npr. VII-a">
         </div>
-        <div class="polje" style="flex:2">
+        <div class="polje" style="flex:1">
           <label>Sedmica / naslov</label>
           <input id="prSedmica" autocapitalize="sentences" placeholder="npr. Sedmica 12">
         </div>
+      </div>
+      <div class="polje">
+        <label>Nastavne jedinice (opciono — označi iz kurikuluma)</label>
+        <div id="prJedinice" style="max-height:150px;overflow:auto"><p class="mut">Označi razred iznad da se učitaju jedinice.</p></div>
       </div>
       <div class="polje">
         <label>Tema i nastava jedinica za sedmicu</label>
@@ -472,8 +498,8 @@
         <div class="polje" style="flex:1">
           <label>Period</label>
           <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
-            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="1" checked style="width:auto;margin:0"> I polugodište</label>
-            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="2" style="width:auto;margin:0"> Kraj nastavne godine</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="1" checked onchange="popuniOpTeme(true)" style="width:auto;margin:0"> I polugodište</label>
+            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="2" onchange="popuniOpTeme(true)" style="width:auto;margin:0"> II polugodište (kraj nastavne godine)</label>
           </div>
         </div>
       </div>
@@ -811,7 +837,8 @@ function otvoriPod(id){
   history.pushState({pod:id}, '', '#'+id);
   if(id==='podTestovi'){ prikaziTestove(); popuniAiSelect(); }
   if(id==='podAI'){ ucitajTeme(); }
-  if(id==='podBlic'){ }
+  if(id==='podSedmica'){ popuniPrRazrede(); }
+  if(id==='podBlic'){ popuniBlicRazrede(); }
   if(id==='podSedmica'){ prikaziPripreme(); }
   if(id==='podOpisno'){ popuniOpTeme(); }
 }
@@ -915,31 +942,37 @@ function normalizirajPitanje(q){
   return (Number.isInteger(t)&&t>=0&&t<o.length) ? {p:velikoSlovo(String(q.p)), tip:'mcq', o, t} : null;
 }
 
-/* ---- Baza nastavnih tema (teme.js — ista kao u WinUI aplikaciji) ---- */
-function bazaTema(){ return (window.GP_TEME && window.GP_TEME.nivoi) || {}; }
+/* ---- Baza nastavnih tema (nastava.js — svih 13 razreda: I–IX OŠ i I–IV SŠ) ---- */
+function bazaTema(){
+  const N=window.GP_NASTAVA;
+  if(N && Array.isArray(N.razredi)) return N.razredi;
+  return [];
+}
 function ucitajTeme(){
-  const t=bazaTema(), sel=$('tmNivo');
+  const raz=bazaTema(), sel=$('tmNivo');
   if(!sel.options.length){
-    const nivoi=Object.keys(t);
-    if(!nivoi.length){ $('tmLista').innerHTML='<p class="mut">Baza tema nije učitana (datoteka teme.js).</p>'; return; }
-    nivoi.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+    if(!raz.length){ $('tmLista').innerHTML='<p class="mut">Baza tema nije učitana (datoteka nastava.js).</p>'; return; }
+    raz.forEach(r=>{ const o=document.createElement('option'); o.value=r.k; o.textContent=r.razred||r.k; sel.appendChild(o); });
   }
-  const blok=$('tmBlok'); blok.innerHTML='';
-  const jed=t[sel.value]||[];
-  [...new Set(jed.map(j=>j.blok).filter(Boolean))].forEach(b=>{
-    const o=document.createElement('option'); o.value=b; o.textContent=b; blok.appendChild(o);
+  const r=raz.find(x=>x.k===sel.value);
+  const blok=$('tmBlok'); blok.innerHTML='<option value="">— Svi blokovi —</option>';
+  ((r&&r.blokovi)||[]).forEach(b=>{
+    const o=document.createElement('option'); o.value=b.b; o.textContent=b.b; blok.appendChild(o);
   });
   prikaziTemeBloka();
 }
 function prikaziTemeBloka(){
-  const t=bazaTema();
-  const jed=(t[$('tmNivo').value]||[]).filter(j=>j.blok===$('tmBlok').value);
+  const r=bazaTema().find(x=>x.k===$('tmNivo').value);
+  const izborBloka=$('tmBlok').value;
+  let jed=[];
+  ((r&&r.blokovi)||[]).forEach(b=>{ if(!izborBloka||b.b===izborBloka) jed=jed.concat(b.j||[]); });
   const box=$('tmLista'); box.innerHTML='';
   if(!jed.length){ box.innerHTML='<p class="mut">Nema jedinica za ovaj izbor.</p>'; return; }
   jed.forEach(j=>{
+    const sem = j.s===1 ? ' <span class="mut">(I polugodište)</span>' : j.s===2 ? ' <span class="mut">(II polugodište)</span>' : '';
     const d=document.createElement('label');
     d.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem';
-    d.innerHTML='<input type="checkbox" class="tmCheck" value="'+esc(j.tema)+'" style="width:auto;margin:0"> <span>'+esc(j.tema)+'</span>';
+    d.innerHTML='<input type="checkbox" class="tmCheck" value="'+esc(j.n)+'" style="width:auto;margin:0"> <span>'+esc(j.n)+sem+'</span>';
     box.appendChild(d);
   });
 }
@@ -949,8 +982,9 @@ async function generisiTemaTest(){
   const tipovi=[...document.querySelectorAll('.tmTip:checked')].map(c=>c.value);
   if(!tipovi.length){ toast('Označi bar jedan tip pitanja.'); return; }
   const broj=Math.min(30,Math.max(1,parseInt($('tmBroj').value,10)||10));
-  const nivo=$('tmNivo').value||'';
-  const predmet=(window.GP_TEME&&window.GP_TEME.predmet)||'nastava';
+  const nivoRaz=bazaTema().find(x=>x.k===$('tmNivo').value);
+  const nivo=(nivoRaz&&nivoRaz.razred)||$('tmNivo').value||'';
+  const predmet=(window.GP_NASTAVA&&window.GP_NASTAVA.predmet)||(window.GP_TEME&&window.GP_TEME.predmet)||'nastava';
   const naziv=$('tmNaziv').value.trim() || ('Test — '+izabrane[0]+(izabrane.length>1?' i '+izabrane.length+' tema':''));
   try{
     $('tmStatus').innerHTML='⏳ Gemini generiše test iz '+izabrane.length+' tema…';
@@ -1068,6 +1102,14 @@ function upisiNoviTest(test){
   prikaziTestove(); popuniAiSelect();
   return test;
 }
+function postaviBrzoVrijeme(s){ $('ntVrijeme').value=s; sinhronizirajBrzoVrijeme(); }
+function sinhronizirajBrzoVrijeme(){
+  const v=parseInt($('ntVrijeme').value,10);
+  document.querySelectorAll('.brzVrijeme').forEach(b=>{
+    const bv=parseInt(b.textContent,10)||0;
+    b.style.outline = (bv===v)?'2px solid var(--acc)':'';
+  });
+}
 function spremiNoviTest(){
   const redovi=[...$('ntPitanja').children].map(d=>{
     const tip=d.dataset.tip;
@@ -1095,7 +1137,7 @@ function spremiNoviTest(){
     id:'rc-'+Date.now().toString(36),
     naziv: velikoSlovo($('ntNaziv').value.trim())||'Novi test',
     odjeljenje: $('ntOdjeljenje').value.trim()||'—',
-    trajanjeSec: parseInt($('ntVrijeme').value,10)||60,
+    trajanjeSec: (function(){ const v=parseInt($('ntVrijeme').value,10); return isNaN(v)?60:Math.max(0,v); })(),
     pitanja: redovi
   });
   $('ntStatus').innerHTML='<span class="green">✅ Test spremljen: '+redovi.length+' pitanja. QR kod je prikazan iznad.</span>';
@@ -1104,17 +1146,43 @@ function spremiNoviTest(){
 
 let rotacijaTimer=null;
 let trenutniQrTest=null;
-function paketZaQr(test, grupa){
-  // U paketu NOVO nema ključa ni tačnih odgovora — učenikov telefon ih ne vidi.
-  const payload = { id:test.id, naziv:test.naziv, odjeljenje:test.odjeljenje, trajanjeSec:test.trajanjeSec, pitanja:test.pitanja, grupa:grupa==='B'?'B':'A' };
-  return basePages()+'/ucenik.html#d='+b64enc(JSON.stringify(payload));
+/* v1.7.0 — kompaktan LZ-String paket (min. ključevi) + automatsko dijeljenje
+ * na QR 1/N … N/N kada kompresovani link pređe sigurni kapacitet.
+ * Payload: {i:id, n:naziv, o:odjeljenje, d:trajanjeSec(0=bez), g:grupa,
+ *           x:dio, z:dioUkupno, q:[{q:pitanje, o:[opcije], t:tip, a:odgovor}]} */
+function paketQrJson(test, grupa, pitanjaDio, dioIdx, dioUkupno){
+  const payload={ i:test.id, n:test.naziv, o:test.odjeljenje,
+    d:(typeof test.trajanjeSec==='number'?test.trajanjeSec:60),
+    g:grupa==='B'?'B':'A',
+    q:pitanjaDio.map(p=>({ q:p.p, o:p.o||[], t:p.tip||(Array.isArray(p.t)?'multi':'mcq'), a:(p.a!==undefined?p.a:p.t) })) };
+  if(dioUkupno>1){ payload.x=dioIdx; payload.z=dioUkupno; }
+  return JSON.stringify(payload);
 }
-/* Sigurni kapacitet jednog QR koda koji telefonska kamera pouzdano čita sa ekrana
- * (QR verzija 40, nivo M = ~2.300 bajtova, ali dugi URL-ovi i teški paketi sa
- * dužim rečenicama u SŠ traže konzervativniji prag).
- * Iznad toga qrcodejs tiho ostavlja PRAZAN bijeli kvadrat — zato imamo eksplicitnu
- * provjeru dužine linka i jasnu poruku umjesto praznog kvadrata. */
-const QR_SIGURNO_MAX=1250;
+function paketZaQr(test, grupa, dioIdx, dioUkupno){
+  dioIdx=dioIdx||1; dioUkupno=dioUkupno||1;
+  const comp=LZString.compressToEncodedURIComponent(paketQrJson(test,grupa,test.pitanja,dioIdx,dioUkupno));
+  return basePages()+'/ucenik.html#d=lz~'+comp;
+}
+/* Pakuj pitanja u dijelove tako da SVAKY link ostane ispod sigurnog kapaciteta
+ * QR koda (LZ kompresija obično smjesti 10–20 pitanja u JEDAN QR). */
+function dijeloviQr(test, grupa){
+  const maxLink=QR_SIGURNO_MAX;
+  const okvir=basePages().length + '/ucenik.html#d=lz~'.length;
+  const jsonPitanja=p=>JSON.stringify({ q:p.p, o:p.o||[], t:p.tip||(Array.isArray(p.t)?'multi':'mcq'), a:(p.a!==undefined?p.a:p.t) }).length+1;
+  const zagl=JSON.stringify({ i:test.id, n:test.naziv, o:test.odjeljenje, d:(typeof test.trajanjeSec==='number'?test.trajanjeSec:60), g:grupa, x:1, z:99, q:[] }).length+8;
+  const dijelovi=[]; let cur=[], curLen=0;
+  for(const p of test.pitanja){
+    const l=jsonPitanja(p);
+    if(cur.length && okvir+zagl+curLen+l>maxLink){ dijelovi.push(cur); cur=[]; curLen=0; }
+    cur.push(p); curLen+=l;
+  }
+  if(cur.length) dijelovi.push(cur);
+  return dijelovi;
+}
+/* Sigurni kapacitet jednog QR koda koji telefonska kamera pouzdano čita sa ekrana.
+ * LZ kompresija (v1.7.0) drastično smanjuje dužinu linka — prag je podignut na
+ * 1.400 znakova; iznad toga test se automatski dijeli na QR 1/2, QR 2/2… */
+const QR_SIGURNO_MAX=1400;
 function qrPoruka(el, txt){
   el.innerHTML='<div style="padding:20px 14px;text-align:center;color:#8a1d1d;font-size:.85rem;max-width:250px;line-height:1.4">'+txt+'</div>';
 }
@@ -1142,25 +1210,50 @@ function prikaziUlazniQr(test){
   nacrtajQrSaRotacijom(test);
   $('karticaQr').scrollIntoView({behavior:'smooth'});
 }
+let qrLinkoviTrenutni=[];
+function kopirajLinkDio(i){
+  const v=qrLinkoviTrenutni[i]; if(!v) return;
+  navigator.clipboard?.writeText(v).then(()=>toast('Link '+(i+1)+' kopiran — dijeli učenicima.'),()=>toast('Kopiranje nije dopušteno — kopiraj ručno.'));
+}
 function nacrtajQrSaRotacijom(test){
   clearInterval(rotacijaTimer);
   trenutniQrTest=test;
   const chk=$('chkRotacija');
   // Šifra i link se popunjavaju PRIJE crtanja QR-a: ako QR pukne (prevelik payload),
-  // kod testa i link i dalje moraju biti vidljivi (prije je cijena teoretičkog
-  // prosljeđivanja pada bila "—" i prazan bijeli kvadrat za testove od 30 pitanja).
+  // kod testa i link i dalje moraju biti vidljivi.
   if(!test.id){ test.id='mn-'+Date.now().toString(36); }
+  $('qrKodTesta').textContent=test.id;
   const crtaj=(grupa)=>{
-    const link=paketZaQr(test, grupa);
-    $('qrKodTesta').textContent=test.id;
-    $('qrLinkTekuci').value=link;
-    $('qrLinkInfo').textContent='Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=… ('+link.length+' znakova)';
-    // Za testove koji prelaze sigurni kapacitet QR-a ponudi dijeljenje na manje dijelove.
-    const btn=$('btnPodijeli'); if(btn) btn.style.display = link.length>QR_SIGURNO_MAX ? 'block' : 'none';
-    nacrtaQr(link, 'qrUlaz');
+    // Testovi podijeljeni na PC-u (Google Disk dio/dioUkupno) već su poredani po dužini;
+    // ostali se sami režu na QR 1/N…N/N po STVARNOJ dužini komprimovanog linka.
+    const dijelovi = (test.dioUkupno>1) ? [test.pitanja] : dijeloviQr(test, grupa);
+    const N=dijelovi.length;
+    qrLinkoviTrenutni=[];
+    const box=$('qrUlazBox');
+    box.innerHTML='';
+    dijelovi.forEach((psn,i)=>{
+      const dioIdx = test.dioUkupno>1 ? test.dio : i+1;
+      const dioUk  = test.dioUkupno>1 ? test.dioUkupno : N;
+      const dio={ ...test, pitanja:psn };
+      const link=paketZaQr(dio, grupa, dioIdx, dioUk);
+      qrLinkoviTrenutni.push(link);
+      const wrap=document.createElement('div');
+      wrap.style.cssText='text-align:center;margin:6px 0';
+      wrap.innerHTML = (N>1 ? '<div style="font-weight:700;color:var(--acc);margin-bottom:4px">QR '+dioIdx+'/'+dioUk+' — '+psn.length+' pitanja</div>' : '')+
+                       '<div id="qrDio'+i+'" style="display:flex;justify-content:center"></div>'+
+                       '<p class="mut" style="margin:4px 0">'+link.length+' znakova • grupa '+grupa+'</p>'+
+                       '<button class="small ghost" style="width:auto" onclick="kopirajLinkDio('+i+')">Kopiraj link '+(i+1)+'</button>';
+      box.appendChild(wrap);
+      nacrtaQr(link, 'qrDio'+i);
+    });
+    $('qrLinkTekuci').value=qrLinkoviTrenutni[0]||'';
+    $('qrLinkInfo').textContent = N>1
+      ? 'Test je podijeljen na '+N+' QR koda (QR 1/'+N+' … QR '+N+'/'+N+'). Učenik skenira sve — telefon ga spoji u cjelinu. Grupa '+grupa+'.'
+      : 'Grupa '+grupa+' • '+basePages()+'/ucenik.html#d=lz~… ('+qrLinkoviTrenutni[0].length+' znakova)';
+    const btn=$('btnPodijeli'); if(btn) btn.style.display = N>1 ? 'block' : 'none';
   };
   crtaj('A');
-  if(chk.checked){
+  if(chk && chk.checked){
     let g='B';
     rotacijaTimer=setInterval(()=>{ crtaj(g); g = g==='A'?'B':'A'; }, 4000);
   }
@@ -1230,16 +1323,41 @@ function obrisiPripremu(id){
   localStorage.setItem('gp_pripreme', JSON.stringify(sviPripreme().filter(x=>x.id!==id)));
   prikaziPripreme();
 }
+/* Sedmična priprema: izbor razreda (I–IX OŠ, I–IV SŠ) + opciono jedinice iz kurikuluma */
+function popuniPrRazrede(){
+  const s=$('prRazredBaza'); if(!s || s.options.length) return;
+  const raz=bazaTema();
+  s.innerHTML='<option value="">— Bez baze (upiši ručno) —</option>'+
+    raz.map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+  popuniPrJedinice();
+}
+function popuniPrJedinice(){
+  const box=$('prJedinice'); if(!box) return;
+  const k=$('prRazredBaza') ? $('prRazredBaza').value : '';
+  const r=bazaTema().find(x=>x.k===k);
+  if(!r){ box.innerHTML='<p class="mut">Označi razred da se učitaju nastavne jedinice.</p>'; return; }
+  let jed=[];
+  (r.blokovi||[]).forEach(b=>(b.j||[]).forEach(j=>jed.push({blok:b.b,n:j.n})));
+  if(!jed.length){ box.innerHTML='<p class="mut">Nema jedinica za ovaj razred.</p>'; return; }
+  box.innerHTML=jed.map(j=>
+    '<label style="display:flex;gap:8px;align-items:center;padding:2px 0;font-size:.85rem">'+
+    '<input type="checkbox" class="prCheck" value="'+esc(j.n)+'" style="width:auto;margin:0"> <span><b class="mut">'+esc(j.blok)+'</b> — '+esc(j.n)+'</span></label>').join('');
+}
 async function generisiSedmicu(){
-  const predmet=velikoSlovo($('prPredmet').value.trim()), razred=$('prRazred').value.trim()||'—',
+  const k=$('prRazredBaza') ? $('prRazredBaza').value : '';
+  const r=bazaTema().find(x=>x.k===k);
+  const predmet=velikoSlovo($('prPredmet').value.trim())||(window.GP_NASTAVA&&window.GP_NASTAVA.predmet)||'',
+        razred=($('prRazred').value.trim())||(r?r.razred:'')||'—',
         sedmica=$('prSedmica').value.trim()||('Sedmica '+new Date().toISOString().slice(0,10)),
-        tema=velikoSlovo($('prTema').value.trim());
-  if(!predmet||!tema){ toast('Unesi predmet i temu sedmice.'); return; }
+        jedinice=[...document.querySelectorAll('.prCheck:checked')].map(c=>c.value),
+        tema=velikoSlovo($('prTema').value.trim()) || jedinice.join(', ');
+  if(!tema){ toast('Unesi temu sedmice ili označi nastavne jedinice.'); return; }
   try{
     $('listaPriprema').innerHTML='<p class="mut">⏳ Gemini razmišlja…</p>';
     const tekst=await gemini(
       'Si asistent profesora u BiH. Napiši sedmičnu nastavnu pripremu na bosanskom jeziku.\n'+
       'Predmet: '+predmet+' | Razred: '+razred+' | '+sedmica+' | Tema: '+tema+'\n'+
+      (jedinice.length ? 'Nastavne jedinice koje treba pokriti (sa kurikuluma za ovaj razred):\n'+jedinice.map(x=>'• '+x).join('\n')+'\n' : '')+
       'Struktura: (1) ishodi učenja, (2) dan-po-dan plan (pon-pet) sa aktivnostima i vremenom, (3) materijali/pomoć, (4) zadaci za učenike, (5) kratka samoprocjena. Kratko, jasno, praktično za učenje u razredu.'
     );
     const sve=sviPripreme();
@@ -1293,6 +1411,26 @@ async function aiDopuni(){
   }
 }
 
+function popuniBlicRazrede(){
+  const s=$('blicRazred'); if(!s || s.options.length) return;
+  const raz=bazaTema();
+  s.innerHTML='<option value="">— Bez razreda —</option>'+
+    raz.map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+  popuniBlicJedinice();
+}
+function popuniBlicJedinice(){
+  const box=$('blicJedinice'); if(!box) return;
+  const k=$('blicRazred') ? $('blicRazred').value : '';
+  const r=bazaTema().find(x=>x.k===k);
+  if(!r){ box.innerHTML='<p class="mut">Označi razred da se učitaju jedinice.</p>'; return; }
+  let jed=[];
+  (r.blokovi||[]).forEach(b=>(b.j||[]).forEach(j=>jed.push(j.n)));
+  if(!jed.length){ box.innerHTML='<p class="mut">Nema jedinica za ovaj razred.</p>'; return; }
+  box.innerHTML=jed.map(n=>
+    '<label style="display:flex;gap:8px;align-items:center;padding:2px 0;font-size:.85rem">'+
+    '<input type="checkbox" class="blicCheck" value="'+esc(n)+'" style="width:auto;margin:0"> <span>'+esc(n)+'</span></label>').join('');
+}
+
 function generisiBlic(){
   const redci=$('blicTekst').value.split('\n').map(r=>r.trim()).filter(Boolean);
   const pitanja=[];
@@ -1304,11 +1442,16 @@ function generisiBlic(){
     pitanja.push({p:velikoSlovo(dij[0]), o:[velikoSlovo(dij[1]),velikoSlovo(dij[2]),velikoSlovo(dij[3]),velikoSlovo(dij[4])], t});
   }
   if(!pitanja.length){ toast('Nema valjanih pitanja.'); return; }
+  const k=$('blicRazred') ? $('blicRazred').value : '';
+  const r=bazaTema().find(x=>x.k===k);
+  const jedinice=[...document.querySelectorAll('.blicCheck:checked')].map(c=>c.value);
+  const bv=parseInt($('blicVrijeme').value,10);
   const test={
     id:'blic-'+Date.now().toString(36),
-    naziv: velikoSlovo($('blicNaziv').value.trim()) || 'Blic-kviz',
-    odjeljenje:'—',
-    trajanjeSec: parseInt($('blicVrijeme').value,10)||45,
+    naziv: velikoSlovo($('blicNaziv').value.trim()) || (r ? 'Blic-kviz — '+(r.razred||r.k) : 'Blic-kviz') +
+           (jedinice.length ? ' ('+jedinice.length+' jedinica)' : ''),
+    odjeljenje: r ? (r.razred||r.k) : '—',
+    trajanjeSec: isNaN(bv)?45:Math.max(0,bv),
     pitanja
   };
   const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]');
@@ -1493,19 +1636,44 @@ async function obradiIzlazniQr(kod){
 }
 
 /* ================= DNEVNIK & SYNC ================= */
+/* Normalizacija naziva razreda/odjeljenja radi filtera u Dnevniku:
+ * 'III srednja', 'III. razred SŠ', '3. razred SŠ', '3s' → isti ključ 'iii ss'. */
+function normRazred(s){
+  let t=String(s||'').toLowerCase()
+    .replace(/[č]/g,'c').replace(/[š]/g,'s').replace(/[ž]/g,'z').replace(/[đ]/g,'dj');
+  // Rimski brojcarevi → arapski
+  const rim={i:1,v:5,x:10,l:50,c:100};
+  t=t.replace(/\b([ivxlc]{1,5})\b\.?/g, (m,r)=>{
+    if(!/^(i|ii|iii|iv|v|vi|vii|viii|ix|x)$/i.test(r)) return m;
+    let n=0,p=0;
+    for(const ch of r.toLowerCase()){ const val=rim[ch]||0; n += (val<p)?-val:val; p=Math.max(p,val); }
+    return String(n);
+  });
+  const nivo=/srednj|s[sš]\b|ss\b|gimnazij/.test(t)?'ss':(/osnovn|o[sš]\b|os\b/.test(t)?'os':'');
+  const broj=(t.match(/\b(\d{1,2})\b/)||[])[1]||'';
+  return (broj?broj+' ':'')+(nivo||'');
+}
 function popuniFilere(){
   const rez=sviRezultati();
   const odj=$('filOdjeljenje'), tst=$('filTest');
   const oVals=[...new Set(rez.map(r=>r.odjeljenje).filter(Boolean))];
   const tVals=[...new Set(rez.map(r=>r.idTesta))];
+  // Sačuvaj trenutni izbor ako je i dalje validan
+  const prethodno=odj.value;
   odj.innerHTML='<option value="">Sva odjeljenja</option>'+oVals.map(v=>'<option>'+esc(v)+'</option>').join('');
+  if(oVals.includes(prethodno)) odj.value=prethodno;
   tst.innerHTML='<option value="">Svi testovi</option>'+tVals.map(v=>'<option>'+esc(v)+'</option>').join('');
 }
 function prikaziDnevnik(){
   popuniFilere();
   const fo=$('filOdjeljenje').value, ft=$('filTest').value;
   let rez=sviRezultati();
-  if(fo) rez=rez.filter(r=>r.odjeljenje===fo);
+  if(fo){
+    const nk=normRazred(fo);
+    rez=rez.filter(r=>normRazred(r.odjeljenje)===nk);
+    //fallback: ako normalizacija ne da ništa (npr. nazivi bez razreda), vrati doslovno poklapanje
+    if(!rez.length) rez=sviRezultati().filter(r=>String(r.odjeljenje||'').trim().toLowerCase()===String(fo).trim().toLowerCase());
+  }
   if(ft) rez=rez.filter(r=>r.idTesta===ft);
   const box=$('dnevnikLista'); box.innerHTML='';
   if(!rez.length){ box.innerHTML='<p class="mut">Nema zabilježenih rezultata.</p>'; return; }
@@ -1828,6 +1996,15 @@ const OPIS_TEME=[
   'Poslanik Muhammed, a.s.',
   'Istine moje vjere'
 ];
+/* Teme I razreda OŠ se učitavaju iz nastava.js (godisnji plan + kurikulum):
+ * s=1 → I polugodište, s=2 → II polugodište. Fallback: gornji OPIS_TEME. */
+function opTemeZaSemestar(sem){
+  const r=bazaTema().find(x=>x.k==='I_osnovna');
+  if(!r) return OPIS_TEME;
+  const jed=[];
+  (r.blokovi||[]).forEach(b=>(b.j||[]).forEach(j=>{ if(j.s===sem) jed.push(j.n); }));
+  return jed.length ? jed : OPIS_TEME;
+}
 const OPIS_FRAZE={
   kognitivni:{
     1:'U kognitivnom domenu gradivo savladava u potpunosti: samostalno prepoznaje, imenuje, objašnjava i pouzdano primjenjuje naučeno znanje iz vjeronauke.',
@@ -1850,9 +2027,12 @@ const OPIS_DOMENI=[
   {k:'afektivni', radio:'opAfektivni', naziv:'afektivnom domenu'},
   {k:'psihomotorni', radio:'opPsihomotorni', naziv:'psihomotornom domenu'}
 ];
-function popuniOpTeme(){
-  const box=$('opTeme'); if(!box || box.children.length) return;
-  OPIS_TEME.forEach(t=>{
+function popuniOpTeme(force){
+  const box=$('opTeme'); if(!box) return;
+  if(!force && box.children.length) return;
+  const sem=(document.querySelector('input[name="opPeriod"]:checked')||{value:'1'}).value==='2'?2:1;
+  box.innerHTML='';
+  opTemeZaSemestar(sem).forEach(t=>{
     const l=document.createElement('label');
     l.style.cssText='display:flex;gap:8px;align-items:center;padding:4px 0;font-size:.9rem';
     l.innerHTML='<input type="checkbox" class="opTemaCheck" value="'+esc(t)+'" style="width:auto;margin:0"> <span>'+esc(t)+'</span>';
@@ -1876,7 +2056,7 @@ function generisiOpisnu(){
 
   let tekst;
   if(period==='1') tekst='Tokom prvog polugodišta, '+subjekt+' '+pokaz+' zainteresovanost i redovno ponašanje na nastavi Islamske vjeronauke (I razred O.Š.).';
-  else tekst='Na kraju nastavne godine, '+subjekt+' '+pokaz+' redovno ponašanje i trajni napredak na nastavi Islamske vjeronauke (I razred O.Š.).';
+  else tekst='Na kraju drugog polugodišta (kraj nastavne godine), '+subjekt+' '+pokaz+' redovno ponašanje i trajni napredak na nastavi Islamske vjeronauke (I razred O.Š.).';
 
   if(teme.length){
     const listaTeme=teme.length===1 ? teme[0] : teme.slice(0,-1).join(', ')+' i '+teme[teme.length-1];
@@ -1993,7 +2173,7 @@ obradiSetupIzUrla();
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
-/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.6.2. */
+/* Oznaka verzije se automatski povlači iz sw.js (VERZ_IJA); fallback: v1.7.0. */
 fetch('./sw.js').then(r=>r.text()).then(t=>{
   const m=t.match(/v(\d+\.\d+\.\d+)/);
   if(m && m[1]){ const el=$('oznakaVerzije'); if(el) el.textContent='v'+m[1]; }

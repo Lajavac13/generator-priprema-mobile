@@ -2,12 +2,13 @@
  * Strategija: cache-first za lokalne resurse (100% offline u učionici),
  * runtime keširanje CDN skripti (QRCode, html5-qrcode) prvom prilikom.
  */
-const VERZ_IJA = 'gp-mobile-v1.6.2';
+const VERZ_IJA = 'gp-mobile-v1.7.0';
 const LOKALNI = [
   './',
   './index.html',
   './ucenik.html',
   './teme.js',
+  './nastava.js',
   './manifest.json',
   './raspored_podsjetnik.json',
   './icon-192.png',
@@ -15,7 +16,8 @@ const LOKALNI = [
 ];
 const CDN = [
   'https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js',
-  'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js'
+  'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js',
+  'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'
 ];
 
 self.addEventListener('install', (e) => {
