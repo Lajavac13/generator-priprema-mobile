@@ -30,6 +30,9 @@
   html,body{margin:0;background:var(--bg);color:var(--txt);font-family:'Segoe UI',system-ui,sans-serif}
   body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
   .wrap{max-width:720px;margin:0 auto;padding:12px 14px}
+  /* v1.7.4: sigurni razmak od vrha ekrana za tabove Skener/Dnevnik/Postavke —
+     naslovi kartica i dugmad nikad ne budu ispod statusne trake telefona. */
+  #tab2>.wrap,#tab3>.wrap,#tab4>.wrap{padding-top:calc(env(safe-area-inset-top, 18px) + 14px)}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.12)}
   h2{font-size:1.02rem;margin:0 0 10px}
   h3{font-size:.9rem;margin:12px 0 6px;color:var(--mut)}
@@ -57,7 +60,7 @@
   /* ================= HERO BANNER ================= */
   .hero{position:relative;overflow:hidden;border-radius:0 0 24px 24px;
     background:linear-gradient(135deg,var(--hero1) 0%,var(--hero2) 100%);
-    color:#f3ecd8;padding:calc(env(safe-area-inset-top, 12px) + 12px) 18px 16px;margin:-12px -14px 0}
+    color:#f3ecd8;padding:calc(env(safe-area-inset-top, 24px) + 28px) 18px 16px;margin:-12px -14px 0}
   .hero::before{content:"";position:absolute;inset:0;opacity:.5;pointer-events:none;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23E5C158' stroke-opacity='0.14'%3E%3Cpath d='M32 0L64 32L32 64L0 32Z'/%3E%3Cpath d='M32 14L50 32L32 50L14 32Z'/%3E%3Ccircle cx='32' cy='32' r='7'/%3E%3Cpath d='M0 0L14 14M64 0L50 14M0 64L14 50M64 64L50 50'/%3E%3C/g%3E%3C/svg%3E");
     background-size:64px 64px}
@@ -89,7 +92,7 @@
   /* ================= POD-PROZORI ================= */
   .podprozor{position:fixed;inset:0;background:var(--bg);z-index:40;display:none;flex-direction:column}
   .podprozor.otvoren{display:flex}
-  .podTraka{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  .podTraka{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top, 18px) + 14px) 14px 10px;
     background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50}
   .podTraka .nazadBtn{background:transparent;border:1px solid var(--line);color:var(--acc);border-radius:12px;padding:8px 14px;font-size:.9rem;font-weight:700}
   .podTraka b{font-size:1rem}
@@ -233,7 +236,7 @@
         <div class="bentoKartica" onclick="otvoriPod('podOpisno')">
           <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icOpisno"/></svg></div>
           <b>Opisno ocjenjivanje</b>
-          <span class="opis">Opcenovano — Bloom, I/II polugodište</span>
+          <span class="opis">Opcenovano — Bloom, I polugodište</span>
         </div>
         <div class="bentoKartica" onclick="otvoriPod('podRaspored')">
           <div class="ikona"><svg viewBox="0 0 48 48"><use href="#icRaspored"/></svg></div>
@@ -261,8 +264,16 @@
         <button type="button" class="small ghost filTestNivo" data-nivo="ss" style="flex:1" onclick="promijeniNivoTestova(this)">S.Š.</button>
       </div>
       <div class="polje" style="margin:6px 0">
-        <label>Razred</label>
+        <label>Razred (svih 13: I–IX O.Š. i I–IV S.Š.)</label>
         <select id="filRazredTestovi" onchange="prikaziTestove()"><option value="">Svi razredi</option></select>
+      </div>
+      <div class="polje" style="margin:6px 0">
+        <label>Naziv škole (pamti se na telefonu)</label>
+        <input id="filSkola" autocapitalize="sentences" placeholder="npr. Mješovita škola Donja Mahala" oninput="spremiSkolu()">
+      </div>
+      <div class="polje" style="margin:6px 0">
+        <label>Odjeljenje (filter)</label>
+        <input id="filOdjeljenjeTekst" autocapitalize="sentences" placeholder="npr. I-1, VII-a, III-2" oninput="prikaziTestove()">
       </div>
       <div class="lista" id="listaTestova"></div>
       <p class="mut" id="napomenaTestovi"></p>
@@ -294,6 +305,10 @@
       <div class="polje">
         <label>Naziv testa</label>
         <input id="ntNaziv" autocapitalize="sentences" placeholder="npr. Kontrolni — VII-a">
+      </div>
+      <div class="polje">
+        <label>Naziv škole (automatski popunjeno)</label>
+        <input id="ntSkola" autocapitalize="sentences" placeholder="npr. Mješovita škola Donja Mahala">
       </div>
       <div class="flex">
         <div class="polje" style="flex:1">
@@ -423,6 +438,7 @@
     <div class="card">
       <h2>⚡ Blic-kviz (brzi generator)</h2>
       <p class="mut">Jedno pitanje po retku: <code>Pitanje | A | B | C | D | tacan(1-4)</code></p>
+      <button type="button" class="small ghost" style="width:100%;margin:0 0 8px" onclick="umetniPrimjerBlic()">✍️ Umetni primjer pitanja</button>
       <div class="polje">
         <label>Pitanja kviza</label>
         <textarea id="blicTekst" autocapitalize="sentences" placeholder="Koliko je 2+2? | 3 | 4 | 5 | 6 | 2&#10;Glavni grad BiH? | Sarajevo | Mostar | Tuzla | Bihać | 1"></textarea>
@@ -530,7 +546,7 @@
           <label>Period</label>
           <div class="flex" style="flex-direction:column;align-items:flex-start;gap:6px">
             <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="1" checked onchange="popuniOpTeme(true)" style="width:auto;margin:0"> I polugodište</label>
-            <label style="display:flex;gap:6px;align-items:center"><input type="radio" name="opPeriod" value="2" onchange="popuniOpTeme(true)" style="width:auto;margin:0"> II polugodište (kraj nastavne godine)</label>
+            <p class="mut" style="margin:2px 0 0;font-size:.78rem">Opisna ocjena u I razredu O.Š. (TK) piše se isključivo na I polugodištu.</p>
           </div>
         </div>
       </div>
@@ -642,7 +658,6 @@
         </div>
         <p class="mut" id="ruStatus"></p>
       </div>
-      <div id="rasporedRezultati"></div>
     </div>
   </div>
 </div>
@@ -872,13 +887,13 @@ function prebaciTab(id, btn){
   window.scrollTo(0,0);
 }
 /* Pod-prozori (bento kartice) — sa podrškom za Android sistemsko Back dugme. */
-const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema', podOpisno:'Opisno ocjenjivanje (I/II polugodište)', podRaspored:'Moj raspored'};
+const POD_NASLOVI={podTestovi:'Moji testovi', podAI:'AI Generator', podBlic:'Blic-kviz & Uvoz', podSedmica:'Sedmična priprema', podOpisno:'Opisno ocjenjivanje (I polugodište)', podRaspored:'Moj raspored'};
 function otvoriPod(id){
   document.querySelectorAll('.podprozor').forEach(p=>p.classList.remove('otvoren'));
   $(id).classList.add('otvoren');
   $(id).querySelector('.podSadrzaj').scrollTop=0;
   history.pushState({pod:id}, '', '#'+id);
-  if(id==='podTestovi'){ prikaziTestove(); popuniAiSelect(); }
+  if(id==='podTestovi'){ ucitajSkolu(); popuniNtRazrede(); prikaziTestove(); popuniAiSelect(); }
   if(id==='podAI'){ ucitajTeme(); }
   if(id==='podSedmica'){ popuniPrRazrede(); }
   if(id==='podBlic'){ popuniBlicRazrede(); }
@@ -908,6 +923,17 @@ function popuniFilRazredTestovi(){
     bazaTema().map(r=>'<option value="'+esc(normRazred(r.k))+'">'+esc(r.razred||r.k)+'</option>').join('');
   if([...sel.options].some(o=>o.value===prethodno)) sel.value=prethodno;
 }
+/* v1.7.4 — Naziv škole: pamti se u localStorage i automatski popunjava obrasce. */
+function spremiSkola(){
+  const v=($('filSkola')?$('filSkola').value:'').trim();
+  localStorage.setItem('gp_skola_naziv', v);
+  if($('ntSkola') && document.activeElement!==$('ntSkola')) $('ntSkola').value=v;
+}
+function ucitajSkolu(){
+  const v=localStorage.getItem('gp_skola_naziv')||'';
+  if($('filSkola')) $('filSkola').value=v;
+  if($('ntSkola') && !$('ntSkola').value) $('ntSkola').value=v;
+}
 function promijeniNivoTestova(btn){
   document.querySelectorAll('.filTestNivo').forEach(b=>b.classList.toggle('aktivan', b===btn));
   btn.style.outline='2px solid var(--acc)';
@@ -920,9 +946,11 @@ function prikaziTestove(){
   const keš = JSON.parse(localStorage.getItem('gp_testovi')||'[]');
   const fNivo=((document.querySelector('.filTestNivo.aktivan')||{dataset:{}}).dataset.nivo)||'';
   const fRazred=$('filRazredTestovi') ? $('filRazredTestovi').value : '';
+  const fOdj=(($('filOdjeljenjeTekst')||{}).value||'').trim().toLowerCase();
   sviTestovi().filter(t=>{
     if(fNivo && nivoOdjeljenja(t.odjeljenje)!==fNivo) return false;
-    if(fRaz && normRazred(t.odjeljenje)!==fRaz) return false;
+    if(fRazred && normRazred(t.odjeljenje)!==fRazred) return false;
+    if(fOdj && !(t.odjeljenje||'').toLowerCase().includes(fOdj)) return false;
     return true;
   }).forEach(t=>{
     const d=document.createElement('div'); d.className='stavka';
@@ -1019,10 +1047,18 @@ function bazaTema(){
   if(N && Array.isArray(N.razredi)) return N.razredi;
   return [];
 }
+/* v1.7.4 fallback: ako nastava.js kasni (spora mreža, star keš), ponovi pokušaj
+   popunjavanja padajućih menija dok baza svih 13 razreda ne postane dostupna. */
+function kadBazaTema(cb, pokusaji){
+  if(typeof pokusaji!=='number') pokusaji=12;
+  if(bazaTema().length){ cb(); return; }
+  if(pokusaji<=0) return;
+  setTimeout(function(){ kadBazaTema(cb, pokusaji-1); }, 250);
+}
 function ucitajTeme(){
   const raz=bazaTema(), sel=$('tmNivo');
   if(!sel.options.length){
-    if(!raz.length){ $('tmLista').innerHTML='<p class="mut">Baza tema nije učitana (datoteka nastava.js).</p>'; return; }
+    if(!raz.length){ $('tmLista').innerHTML='<p class="mut">Učitavanje baze tema (nastava.js)…</p>'; kadBazaTema(ucitajTeme); return; }
     raz.forEach(r=>{ const o=document.createElement('option'); o.value=r.k; o.textContent=r.razred||r.k; sel.appendChild(o); });
   }
   const r=raz.find(x=>x.k===sel.value);
@@ -1184,6 +1220,7 @@ function sinhronizirajBrzoVrijeme(){
 /* Popuna razreda (svih 13: I–IX OŠ i I–IV SŠ) u formi novog testa, po nivou OŠ/SŠ. */
 function popuniNtRazrede(){
   const nivo=$('ntNivo').value, sel=$('ntRazred'); if(!sel) return;
+  if(!bazaTema().length){ kadBazaTema(popuniNtRazrede); return; }
   const prethodno=sel.value;
   sel.innerHTML='<option value="">— Izaberi razred —</option>'+
     bazaTema().filter(r=>((r.nivo||'').toUpperCase().indexOf(nivo.toUpperCase())===0) ||
@@ -1217,6 +1254,9 @@ function spremiNoviTest(){
   const ntRaz=bazaTema().find(r=>r.k===$('ntRazred').value);
   const odjeljenje = ntRaz ? (ntRaz.razred||ntRaz.k) + ($('ntOdjeljenje').value.trim() ? ' — '+$('ntOdjeljenje').value.trim() : '')
                            : ($('ntOdjeljenje').value.trim()||'—');
+  /* v1.7.4 — Naziv škole: zapamti u localStorage i popuni filter polje. */
+  const skola=($('ntSkola')?$('ntSkola').value:'').trim();
+  if(skola){ localStorage.setItem('gp_skola_naziv', skola); if($('filSkola')) $('filSkola').value=skola; }
   const test=upisiNoviTest({
     id:'rc-'+Date.now().toString(36),
     naziv: velikoSlovo($('ntNaziv').value.trim())||'Novi test',
@@ -1409,10 +1449,14 @@ function obrisiPripremu(id){
 }
 /* Sedmična priprema: izbor razreda (I–IX OŠ, I–IV SŠ) + opciono jedinice iz kurikuluma */
 function popuniPrRazrede(){
-  const s=$('prRazredBaza'); if(!s || s.options.length) return;
-  const raz=bazaTema();
+  const s=$('prRazredBaza'); if(!s) return;
+  if(s.dataset.puno==='1' && bazaTema().length) return;
+  if(!bazaTema().length){ kadBazaTema(popuniPrRazrede); return; }
+  const prethodno=s.value;
   s.innerHTML='<option value="">— Bez baze (upiši ručno) —</option>'+
-    raz.map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+    bazaTema().map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+  if([...s.options].some(o=>o.value===prethodno)) s.value=prethodno;
+  s.dataset.puno='1';
   popuniPrJedinice();
 }
 function popuniPrJedinice(){
@@ -1496,10 +1540,14 @@ async function aiDopuni(){
 }
 
 function popuniBlicRazrede(){
-  const s=$('blicRazred'); if(!s || s.options.length) return;
-  const raz=bazaTema();
+  const s=$('blicRazred'); if(!s) return;
+  if(s.dataset.puno==='1' && bazaTema().length) return;
+  if(!bazaTema().length){ kadBazaTema(popuniBlicRazrede); return; }
+  const prethodno=s.value;
   s.innerHTML='<option value="">— Bez razreda —</option>'+
-    raz.map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+    bazaTema().map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
+  if([...s.options].some(o=>o.value===prethodno)) s.value=prethodno;
+  s.dataset.puno='1';
   popuniBlicJedinice();
 }
 function popuniBlicJedinice(){
@@ -1515,6 +1563,18 @@ function popuniBlicJedinice(){
     '<input type="checkbox" class="blicCheck" value="'+esc(n)+'" style="width:auto;margin:0"> <span>'+esc(n)+'</span></label>').join('');
 }
 
+/* v1.7.4 — sivi placeholder u polju često se uzima kao „već upisan tekst”, pa
+   učenici/nastavnici kliknu Generiši i dobiju „Nema valjanih pitanja”. Ovo dugme
+   Stvarno upiše primjer tri pitanja u textarea. */
+function umetniPrimjerBlic(){
+  const t=$('blicTekst'); if(!t) return;
+  const primjer='Koliko je 2+2? | 3 | 4 | 5 | 6 | 2\n'+
+    'Glavni grad Bosne i Hercegovine? | Sarajevo | Mostar | Tuzla | Bihać | 1\n'+
+    'Ko je prvi halifa? | Ebu Bekr | Osman | Ali | Omer | 1';
+  t.value = t.value.trim() ? t.value.replace(/\s+$/,'')+'\n'+primjer : primjer;
+  t.focus();
+  toast('Primjer upisan — dopuni ili obriši retke po želji.');
+}
 function generisiBlic(){
   const redci=$('blicTekst').value.split('\n').map(r=>r.trim()).filter(Boolean);
   const pitanja=[];
@@ -1957,18 +2017,8 @@ async function prikaziRaspored(){
     }
   }
 
-  /* Evidencija skeniranih/urađenih testova (lokalni dnevnik). */
-  const ev=$('rasporedRezultati');
-  if(ev){
-    const rez=sviRezultati().slice(0,5);
-    ev.innerHTML = rez.length
-      ? '<h3>Posljednji skenirani testovi</h3>'+rez.map(r=>
-          '<div class="rezRed"><b>'+esc(r.ime)+'</b> <span class="mut">('+esc(r.odjeljenje||'—')+')</span><br>'+
-          '<span class="mut">'+esc(r.idTesta)+' • '+new Date(r.vrijeme).toLocaleString('bs')+'</span>'+
-          '<div style="margin-top:4px"><b>'+r.bodovi+'/'+r.ukupno+'</b> ('+r.procenat+'%) • ocjena <b class="'+
-          (r.ocjena>=4?'green':r.ocjena>=3?'amber':'red')+'">'+r.ocjena+'</b>/5</div></div>').join('')
-      : '<h3>Posljednji skenirani testovi</h3><p class="mut">Nema skeniranih testova — skeniraj izlazne QR kodove na tabu Skener.</p>';
-  }
+  /* v1.7.4: ocjene učenika više NE smiju biti u rasporedu — samo dani i časovi.
+     (Blok „Posljednji skenirani testovi” je trajno uklonjen; ocjene žive u Dnevniku.) */
 }
 
 /* ---- Ručni unos / izmjena časa na telefonu ---- */
