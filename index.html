@@ -708,6 +708,7 @@
       <div style="height:8px"></div>
       <button class="ghost" onclick="preuzmiTestove()">⬇️ Preuzmi testove sa Google Diska</button>
       <button class="ghost" onclick="preuzmiKljuceve()">🔑 Preuzmi ključeve</button>
+      <button class="ghost" onclick="vratiSveTestoveSaDiska()">🔄 Vrati sve testove sa Diska</button>
       <button class="ghost" onclick="preuzmiRaspored()">🗓 Preuzmi raspored</button>
       <button class="ghost" onclick="posaljiRasporedNaDisk()">⬆️ Pošalji raspored na Google Disk</button>
       <p class="mut" id="syncStatus"></p>
@@ -1007,31 +1008,66 @@ function oznacisveTestove(){
   const sviOznaceni=chk.every(c=>c.checked);
   chk.forEach(c=>c.checked=!sviOznaceni); // toggle: označi ako nijesu svi, inače odznači sve
 }
-function obrisiOznaceneTestove(){
-  const idove=[...document.querySelectorAll('#listaTestova .chkTestBrisi:checked')].map(c=>c.dataset.id).filter(Boolean);
-  if(!idove.length){ toast('Nijedan test nije označen — klikni kvadratić pored testa ili "Označi sve".'); return; }
-  if(!confirm('Da li sigurno želite obrisati '+idove.length+' označenih testova?')) return;
-  const skup=new Set(idove);
+/* ---- Brisanje testova (rev. dec 2026.): izbor „samo lokalno" ili „i sa Google Diska" ---- */
+function obrisIzLokalnog(ids){
+  const skup=new Set(ids);
   const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]').filter(t=>!skup.has(t.id));
   localStorage.setItem('gp_testovi', JSON.stringify(keš));
-  const klj=sviKljucevi(); idove.forEach(id=>delete klj[id]);
+  const klj=sviKljucevi(); ids.forEach(id=>delete klj[id]);
   localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
   if(skup.has(DEMO_TEST.id)) localStorage.setItem('gp_demo_off','1'); // demo se ne vraća nakon brisanja
   sakrijQr();
   prikaziTestove(); popuniAiSelect();
-  toast('Obrisano je '+idove.length+' test(ova).');
 }
-/* ---- Brisanje testova (lokalno, trajno) ---- */
+function dijalogBrisanja(broj, cb){
+  const stari=$('dlgBrisanje'); if(stari) stari.remove();
+  const o=document.createElement('div'); o.id='dlgBrisanje';
+  o.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+  o.innerHTML='<div class="card" style="max-width:420px;width:100%">'+
+    '<h2 style="margin:0 0 6px">🗑 Brisanje testova ('+broj+')</h2>'+
+    '<p class="mut" style="margin:0 0 12px">Gdje se test(ovi) brišu?</p>'+
+    '<button style="width:100%;margin-bottom:8px" data-k="lokalno">📱 Obriši samo sa telefona (lokalno)</button>'+
+    '<button class="ghost" style="width:100%;margin-bottom:8px" data-k="disks">☁️ Obriši i sa Google Diska (trajno)</button>'+
+    '<button class="small ghost" style="width:100%" data-k="otkaz">Otkaži</button></div>';
+  document.body.appendChild(o);
+  o.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    const k=b.dataset.k; o.remove();
+    if(k!=='otkaz') cb(k);
+  }));
+}
+async function obrisiTestoveSaDiska(ids){
+  const odg=await gasPost({ akcija:'obrisi_testove', ids:ids });
+  if(odg.greska) throw new Error(odg.greska);
+  return odg;
+}
+function obrisiOznaceneTestove(){
+  const idove=[...document.querySelectorAll('#listaTestova .chkTestBrisi:checked')].map(c=>c.dataset.id).filter(Boolean);
+  if(!idove.length){ toast('Nijedan test nije označen — klikni kvadratić pored testa ili "Označi sve".'); return; }
+  dijalogBrisanja(idove.length, async k=>{
+    obrisIzLokalnog(idove);
+    if(k==='disks'){
+      try{
+        await obrisiTestoveSaDiska(idove);
+        toast('Obrisano '+idove.length+' test(ova) sa telefona I Google Diska.');
+      }catch(e){ toast('Lokalno obrisano, ali greška sa Diska: '+e.message); }
+    }else{
+      toast('Obrisano '+idove.length+' test(ova) samo sa telefona — na Disku ostaju.');
+    }
+  });
+}
+/* ---- Brisanje pojedinačnog testa (isti izbor: lokalno / i sa Diska) ---- */
 function obrisiTest(id){
-  if(!confirm('Da li sigurno želite obrisati ovaj test?')) return;
-  const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]').filter(t=>t.id!==id);
-  localStorage.setItem('gp_testovi', JSON.stringify(keš));
-  const klj=sviKljucevi(); delete klj[id];
-  localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
-  if(id===DEMO_TEST.id) localStorage.setItem('gp_demo_off','1'); // demo se ne vraća nakon brisanja
-  sakrijQr();
-  prikaziTestove(); popuniAiSelect();
-  toast('Test je obrisan.');
+  dijalogBrisanja(1, async k=>{
+    obrisIzLokalnog([id]);
+    if(k==='disks'){
+      try{
+        await obrisiTestoveSaDiska([id]);
+        toast('Test je obrisan sa telefona i Google Diska.');
+      }catch(e){ toast('Lokalno obrisano, ali greška sa Diska: '+e.message); }
+    }else{
+      toast('Test je obrisan samo sa telefona — na Disku ostaje.');
+    }
+  });
 }
 function obrisiSveTestove(){
   const ukupno=sviTestovi().length;
@@ -1984,6 +2020,17 @@ async function preuzmiKljuceve(){
     localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
     syncStatus('✅ Ključevi preuzeti ('+Object.keys(klj).length+' testova).');
   }catch(e){ syncStatus('<span class="red">Greška: '+esc(e.message)+'</span>'); throw e; }
+}
+/* 🔄 Vrati sve testove sa Diska: zamjenjuje lokalni keš testova i ključeva
+   onim što je na Google Disku — korisno nakon što je nešto obrisano „samo lokalno". */
+async function vratiSveTestoveSaDiska(){
+  try{
+    await preuzmiTestove();
+    await preuzmiKljuceve();
+    sakrijQr(); prikaziTestove(); popuniAiSelect();
+    syncStatus('✅ Svi testovi sa Google Diska su vraćeni na telefon.');
+    toast('Svi testovi sa Diska su vraćeni na telefon.');
+  }catch(e){ /* syncStatus je već prikazao grešku */ }
 }
 async function preuzmiRaspored(){
   try{

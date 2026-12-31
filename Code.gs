@@ -74,6 +74,7 @@ function doPost(e) {
     case 'dodaj_kljucevi':  return dodajKljuceve(tijelo.kljucevi || {});
     case 'dodaj_raspored':  return dodajRaspored(tijelo);
     case 'azuriraj_ocjenu': return azurirajOcjenu(tijelo);
+    case 'obrisi_testove':  return obrisiteTestove(tijelo.ids || []);
     default:
       return jsonOdgovor({ greska: 'Nepoznata akcija: ' + tijelo.akcija });
   }
@@ -301,6 +302,33 @@ function odgovorTestovi() {
     };
   });
   return jsonOdgovor({ status: 'OK', testovi: testovi });
+}
+
+/** Briše testove po ID-jevima iz kartica "Testovi" i "Kljucevi".
+ *  Prima niz id-ova (tijelo.ids). Redovi se brišu silazno po broju reda
+ *  da brisanje ne pomjeri još neprorađene redove. */
+function obrisiteTestove(ids) {
+  const lista = (Array.isArray(ids) ? ids : []).map(String).map(s => s.trim()).filter(Boolean);
+  if (!lista.length) return jsonOdgovor({ greska: 'Nije proslijeđen nijedan ID testa.' });
+
+  const sheetT = getSheet('Testovi');
+  const sheetK = getSheet('Kljucevi');
+
+  const nacIredove = (sheet) => lista
+    .map(id => ({ id: id, red: nadjiRed(sheet, id) }))
+    .filter(x => x.red > 0)
+    .sort((a, b) => b.red - a.red);
+
+  let obrisanoT = 0, obrisanoK = 0;
+  nacIredove(sheetT).forEach(x => { sheetT.deleteRow(x.red); obrisanoT++; });
+  nacIredove(sheetK).forEach(x => { sheetK.deleteRow(x.red); obrisanoK++; });
+
+  return jsonOdgovor({
+    status: 'OK',
+    obrisano_testovi: obrisanoT,
+    obrisano_kljucevi: obrisanoK,
+    trazeno: lista.length
+  });
 }
 
 /* ============================== KLJUČEVI ============================== */
