@@ -269,7 +269,10 @@
       </div>
       <div class="polje" style="margin:6px 0">
         <label>Naziv škole (pamti se na telefonu)</label>
-        <input id="filSkola" autocapitalize="sentences" placeholder="npr. Mješovita škola Donja Mahala" oninput="spremiSkolu()">
+        <div class="flex" style="gap:6px">
+          <input id="filSkola" autocapitalize="sentences" placeholder="npr. Mješovita škola Donja Mahala" oninput="spremiSkolu()" style="flex:1">
+          <button type="button" class="small ghost" title="Obriši naziv škole" onclick="ocistiSkolu()">✕</button>
+        </div>
       </div>
       <div class="polje" style="margin:6px 0">
         <label>Odjeljenje (filter)</label>
@@ -312,7 +315,10 @@
       </div>
       <div class="polje">
         <label>Naziv škole (automatski popunjeno)</label>
-        <input id="ntSkola" autocapitalize="sentences" placeholder="npr. Mješovita škola Donja Mahala">
+        <div class="flex" style="gap:6px">
+          <input id="ntSkola" autocapitalize="sentences" placeholder="npr. Mješovita škola Donja Mahala" style="flex:1">
+          <button type="button" class="small ghost" title="Obriši naziv škole" onclick="ocistiSkolu()">✕</button>
+        </div>
       </div>
       <div class="flex">
         <div class="polje" style="flex:1">
@@ -937,6 +943,14 @@ function ucitajSkolu(){
   const v=localStorage.getItem('gp_skola_naziv')||'';
   if($('filSkola')) $('filSkola').value=v;
   if($('ntSkola') && !$('ntSkola').value) $('ntSkola').value=v;
+}
+/* ✕ pored "Naziv škole" — jednim klikom isprazni oba polja i obriši pamćeni naziv
+   iz localStorage (gp_skola_naziv), da se lako prebaci na drugu školu. */
+function ocistiSkolu(){
+  localStorage.removeItem('gp_skola_naziv');
+  if($('filSkola')) $('filSkola').value='';
+  if($('ntSkola')) $('ntSkola').value='';
+  toast('Naziv škole je obrisan.');
 }
 function promijeniNivoTestova(btn){
   document.querySelectorAll('.filTestNivo').forEach(b=>b.classList.toggle('aktivan', b===btn));
