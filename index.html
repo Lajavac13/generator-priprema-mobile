@@ -275,6 +275,10 @@
         <label>Odjeljenje (filter)</label>
         <input id="filOdjeljenjeTekst" autocapitalize="sentences" placeholder="npr. I-1, VII-a, III-2" oninput="prikaziTestove()">
       </div>
+      <div class="flex" style="margin:6px 0;gap:6px;flex-wrap:wrap">
+        <button type="button" class="small ghost" style="flex:1" onclick="oznacisveTestove()">☑ Označi sve</button>
+        <button type="button" class="small bad" style="flex:1" onclick="obrisiOznaceneTestove()">🗑 Obriši označene</button>
+      </div>
       <div class="lista" id="listaTestova"></div>
       <p class="mut" id="napomenaTestovi"></p>
     </div>
@@ -954,7 +958,9 @@ function prikaziTestove(){
     return true;
   }).forEach(t=>{
     const d=document.createElement('div'); d.className='stavka';
-    d.innerHTML='<div style="flex:1"><b>'+esc(t.naziv)+'</b><br><span class="mut">'+esc(t.odjeljenje||'—')+' • '+t.pitanja.length+' pitanja • '+t.trajanjeSec+'s/pitanje</span></div>'+
+    d.innerHTML='<label style="display:flex;align-items:center;margin-right:8px" onclick="event.stopPropagation()">'+
+        '<input type="checkbox" class="chkTestBrisi" data-id="'+esc(t.id)+'" style="width:auto;margin:0" title="Označi test za brisanje"></label>'+
+      '<div style="flex:1"><b>'+esc(t.naziv)+'</b><br><span class="mut">'+esc(t.odjeljenje||'—')+' • '+t.pitanja.length+' pitanja • '+t.trajanjeSec+'s/pitanje</span></div>'+
       '<button class="small bad" title="Obriši test" onclick="event.stopPropagation();obrisiTest(\''+esc(t.id)+'\')">🗑️ Obriši</button>';
     d.onclick=()=>prikaziUlazniQr(t);
     lista.appendChild(d);
@@ -965,6 +971,27 @@ function prikaziTestove(){
         ? 'Nema lokalnih testova. Generiši novi, uvezi iz Worda ili preuzmi sa Google Diska (Dnevnik → Google Disk Sync).'
         : '⚠️ Nema sinhronizovanih testova — prikazan je demo. Preuzmi testove u Dnevnik → Google Disk Sync.');
   const bt=$('brojTestova'); if(bt) bt.textContent=keš.length;
+}
+/* ---- Grupno označavanje i brisanje testova (rev. dec 2026.) ---- */
+function oznacisveTestove(){
+  const chk=[...document.querySelectorAll('#listaTestova .chkTestBrisi')];
+  if(!chk.length){ toast('Nema prikazanih testova za označivanje.'); return; }
+  const sviOznaceni=chk.every(c=>c.checked);
+  chk.forEach(c=>c.checked=!sviOznaceni); // toggle: označi ako nijesu svi, inače odznači sve
+}
+function obrisiOznaceneTestove(){
+  const idove=[...document.querySelectorAll('#listaTestova .chkTestBrisi:checked')].map(c=>c.dataset.id).filter(Boolean);
+  if(!idove.length){ toast('Nijedan test nije označen — klikni kvadratić pored testa ili "Označi sve".'); return; }
+  if(!confirm('Da li sigurno želite obrisati '+idove.length+' označenih testova?')) return;
+  const skup=new Set(idove);
+  const keš=JSON.parse(localStorage.getItem('gp_testovi')||'[]').filter(t=>!skup.has(t.id));
+  localStorage.setItem('gp_testovi', JSON.stringify(keš));
+  const klj=sviKljucevi(); idove.forEach(id=>delete klj[id]);
+  localStorage.setItem('gp_kljucevi', JSON.stringify(klj));
+  if(skup.has(DEMO_TEST.id)) localStorage.setItem('gp_demo_off','1'); // demo se ne vraća nakon brisanja
+  sakrijQr();
+  prikaziTestove(); popuniAiSelect();
+  toast('Obrisano je '+idove.length+' test(ova).');
 }
 /* ---- Brisanje testova (lokalno, trajno) ---- */
 function obrisiTest(id){
