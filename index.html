@@ -330,11 +330,25 @@
         </div>
         <div class="polje" style="flex:1">
           <label>Razred</label>
-          <select id="ntRazred"></select>
+          <select id="ntRazred" onchange="azurirajOdjeljenjePreview()"></select>
         </div>
         <div class="polje" style="flex:1">
           <label>Odjeljenje (opcionalno)</label>
-          <input id="ntOdjeljenje" autocapitalize="sentences" placeholder="npr. VII-a">
+          <div class="flex" style="gap:6px">
+            <input id="ntOdjeljenje" autocapitalize="sentences" placeholder="npr. VII-a" style="flex:1" oninput="azurirajOdjeljenjePreview()">
+            <select id="ntOdjeljenjeOznaka" style="flex:0 0 auto" title="Brzi izbor odjeljenja: slova a–h (OŠ) ili brojevi 1–8 (SŠ)" onchange="brzoOdjeljenje()">
+              <option value="">—</option>
+              <option value="a">a</option><option value="b">b</option>
+              <option value="c">c</option><option value="d">d</option>
+              <option value="e">e</option><option value="f">f</option>
+              <option value="g">g</option><option value="h">h</option>
+              <option value="1">1</option><option value="2">2</option>
+              <option value="3">3</option><option value="4">4</option>
+              <option value="5">5</option><option value="6">6</option>
+              <option value="7">7</option><option value="8">8</option>
+            </select>
+          </div>
+          <p class="mut" id="ntOdjeljenjePreview" style="margin:2px 0 0;font-size:.75rem"></p>
         </div>
         <div class="polje" style="flex:1">
           <label>Sekunde po pitanju</label>
@@ -1268,6 +1282,31 @@ function popuniNtRazrede(){
       (nivo==='os' ? /osnovn/i.test(r.k) : /srednj/i.test(r.k)))
       .map(r=>'<option value="'+esc(r.k)+'">'+esc(r.razred||r.k)+'</option>').join('');
   if([...sel.options].some(o=>o.value===prethodno)) sel.value=prethodno;
+}
+/* Brzi izbor odjeljenja (rev. dec 2026.): slova a–h (OŠ) ili brojevi 1–8 (SŠ).
+   Jednim dodirom popunjava polje "Odjeljenje" u kombinaciji s odabranim razredom
+   (npr. VII + a → VII-a, III + 2 → III-2), bez ručnog kucanja. */
+function rimRazredaIzForme(){
+  const vrijednost=(($('ntRazred')||{}).value)||'';
+  if(!vrijednost || typeof bazaTema!=='function') return '';
+  const ntRaz=bazaTema().find(r=>r.k===vrijednost);
+  if(!ntRaz) return '';
+  const m=String(ntRaz.razred||ntRaz.k).match(/[IVX]+/i);
+  return m ? m[0].toUpperCase() : '';
+}
+function azurirajOdjeljenjePreview(){
+  const el=$('ntOdjeljenjePreview'); if(!el) return;
+  const rim=rimRazredaIzForme();
+  const odj=((($('ntOdjeljenje')||{}).value)||'').trim();
+  el.textContent = (rim && odj) ? 'Upisaće se kao: '+rim+'-'+odj.replace(/^[IVXivx]+\s*[-–]\s*/,'') : '';
+}
+function brzoOdjeljenje(){
+  const ozn=$('ntOdjeljenjeOznaka') ? $('ntOdjeljenjeOznaka').value : '';
+  const polje=$('ntOdjeljenje'); if(!polje) return;
+  if(!ozn){ polje.value=''; azurirajOdjeljenjePreview(); return; }
+  const rim=rimRazredaIzForme();
+  polje.value = rim ? rim+'-'+ozn : ozn;
+  azurirajOdjeljenjePreview();
 }
 function spremiNoviTest(){
   const redovi=[...$('ntPitanja').children].map(d=>{
