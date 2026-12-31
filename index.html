@@ -420,10 +420,6 @@
         <select id="tmNivo" onchange="ucitajTeme()"></select>
       </div>
       <div class="polje">
-        <label>Nastavni blok</label>
-        <select id="tmBlok" onchange="prikaziTemeBloka()"></select>
-      </div>
-      <div class="polje">
         <label>Nastavne teme / jedinice</label>
         <div id="tmLista" style="max-height:230px;overflow:auto;margin:0;border:1px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--panel2)"></div>
       </div>
@@ -1153,17 +1149,12 @@ function ucitajTeme(){
     raz.forEach(r=>{ const o=document.createElement('option'); o.value=r.k; o.textContent=r.razred||r.k; sel.appendChild(o); });
   }
   const r=raz.find(x=>x.k===sel.value);
-  const blok=$('tmBlok'); blok.innerHTML='<option value="">— Svi blokovi —</option>';
-  ((r&&r.blokovi)||[]).forEach(b=>{
-    const o=document.createElement('option'); o.value=b.b; o.textContent=b.b; blok.appendChild(o);
-  });
   prikaziTemeBloka();
 }
 function prikaziTemeBloka(){
   const r=bazaTema().find(x=>x.k===$('tmNivo').value);
-  const izborBloka=$('tmBlok').value;
   let jed=[];
-  ((r&&r.blokovi)||[]).forEach(b=>{ if(!izborBloka||b.b===izborBloka) jed=jed.concat(b.j||[]); });
+  ((r&&r.blokovi)||[]).forEach(b=>{ jed=jed.concat(b.j||[]); });
   const box=$('tmLista'); box.innerHTML='';
   if(!jed.length){ box.innerHTML='<p class="mut">Nema jedinica za ovaj izbor.</p>'; return; }
   jed.forEach(j=>{

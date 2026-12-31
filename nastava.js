@@ -1606,7 +1606,7 @@ window.GP_NASTAVA = {
                                                           "s":  1
                                                       },
                                                       {
-                                                          "n":  "7 Njegovtorija Kur\u0027ana i njegov sadržaj",
+                                                          "n":  "7 Historija Kur\u0027ana i njegov sadržaj",
                                                           "s":  1
                                                       },
                                                       {

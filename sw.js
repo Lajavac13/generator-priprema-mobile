@@ -9,7 +9,7 @@
  */
 /* v1.7.4 FIX: novo ime keša — telefoni moraju odbaciti staru (pokvarenu) keširanu
  * kopiju nastava.js i index.html. Verzijska oznaka ostaje v1.7.4. */
-const VERZ_IJA = 'gp-mobile-v1.7.4b';
+const VERZ_IJA = 'gp-mobile-v1.7.5';
 const LOKALNI = [
   './',
   './index.html',
