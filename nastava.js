@@ -1,7 +1,7 @@
 /* Nastavni blokovi i jedinice za svih 13 razreda — generisano iz kurikuluma i godisnjih planova (generiraj-nastavu.ps1). */
 window.GP_NASTAVA = {
     "predmet":  "Islamska vjeronauka",
-    "generisano":  "2026-12-30",
+    "generisano":  "2026-12-31",
     "razredi":  [
                     {
                         "k":  "I_osnovna",

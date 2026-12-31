@@ -7,9 +7,9 @@
  * skipWaiting + clients.claim: nova verzija preuzima kontrolu odmah,
  * bez ručnog brisanja keša.
  */
-/* v1.7.4 FIX: novo ime keša — telefoni moraju odbaciti staru (pokvarenu) keširanu
- * kopiju nastava.js i index.html. Verzijska oznaka ostaje v1.7.4. */
-const VERZ_IJA = 'gp-mobile-v1.7.5';
+/* v1.7.6: novo ime keša —revizija 31.12.2026: ispravljeni ekavizmi/terminologija u
+ * teme.js (a. s., Ka'ba) i regenerisan nastava.js; telefoni moraju odbaciti staru keširanu kopiju. */
+const VERZ_IJA = 'gp-mobile-v1.7.6';
 const LOKALNI = [
   './',
   './index.html',

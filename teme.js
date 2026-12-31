@@ -24,9 +24,9 @@ window.GP_TEME = {
                                                      "2.4 Kelime i šehadet - šta znače riječi koje učim",
                                                      "2.5 Kur\u0027an je Božija knjiga",
                                                      "2.6 Muhammed, alejhisselam, je Božiji poslanik",
-                                                     "2.7 Rođenje i djetinjstvo Muhammeda, a.s.",
+                                                     "2.7 Rođenje i djetinjstvo Muhammeda, a. s.",
                                                      "2.8 Moja najdraža džamija",
-                                                     "2.9 Najsvetije džamije - Kaba, Poslanikova džamija i Mesdžidul-aksa"
+                                                     "2.9 Najsvetije džamije - Ka\u0027ba, Poslanikova džamija i Mesdžidul-aksa"
                                                  ],
                                         "blok":  "2. ISTINE MOJE VJERE"
                                     },
@@ -53,7 +53,7 @@ window.GP_TEME = {
                                                      "5.1 Higijena - Čistoća je dio moje vjere",
                                                      "5.2 Dobrota - Svakog dana činim dobro",
                                                      "5.3 Ljubav - Volim svoje roditelje, brata, sestru, prijatelje",
-                                                     "5.4 Ljepota - Lijepe su rijeke, planine, jezera, zvijezde na Nebu, cvijeće, životinje",
+                                                     "5.4 Ljepota - Lijepe su rijeke, planine, jezera, zvijezde na nebu, cvijeće, životinje",
                                                      "5.5 Divimo se ljepoti Allahovog stvaranja - Slavljen neka je Allah",
                                                      "5.6 Subhaneke - učimo s prijevodom",
                                                      "5.7 Zahvalnost - Hvala ti Gospodaru na darovima kojima nas daruješ",
@@ -63,7 +63,7 @@ window.GP_TEME = {
                                     },
                                     {
                                         "teme":  [
-                                                     "6.1 Kurban bajram"
+                                                     "6.1 Kurban-bajram"
                                                  ],
                                         "blok":  "6. RADOSTI MOJE VJERE"
                                     }
@@ -71,14 +71,14 @@ window.GP_TEME = {
                   "II osnovna":  [
                                      {
                                          "teme":  [
-                                                      "1.1 Doživljaj s raspusta - osjetio sam da me Allah, dž.š., voli",
+                                                      "1.1 Doživljaj s raspusta - osjetio sam da me Allah, dž. š., voli",
                                                       "1.2 Razglednice moje domovine"
                                                   ],
                                          "blok":  "1. RADOST PONOVNOG SUSRETA"
                                      },
                                      {
                                          "teme":  [
-                                                      "2.1 Mevlud - rođenje Muhammeda, a.s.",
+                                                      "2.1 Mevlud - rođenje Muhammeda, a. s.",
                                                       "2.2 Mevludski tekst Rešada Kadića „Dobro nam doš\u0027o\"",
                                                       "2.3 Mevlud u mom džematu - običaji i zajedništvo"
                                                   ],
@@ -87,20 +87,20 @@ window.GP_TEME = {
                                      {
                                          "teme":  [
                                                       "3.1 Moj prijatelj",
-                                                      "3.2 Osobine iskrenih prijatelja - priče o Poslaniku, a.s."
+                                                      "3.2 Osobine iskrenih prijatelja - priče o Poslaniku, a. s."
                                                   ],
                                          "blok":  "3. ISKRENO PRIJATELJSTVO"
                                      },
                                      {
                                          "teme":  [
-                                                      "4.1 Ubiranje plodova Allahove, dž.š., milosti - jesen"
+                                                      "4.1 Ubiranje plodova Allahove, dž. š., milosti - jesen"
                                                   ],
                                          "blok":  "4. PRIRODA JE BOŽIJI DAR"
                                      },
                                      {
                                          "teme":  [
-                                                      "5.1 Islam - predanost Allahu, dž.š.",
-                                                      "5.2 Allah, dž.š., se brine za svakog",
+                                                      "5.1 Islam - predanost Allahu, dž. š.",
+                                                      "5.2 Allah, dž. š., se brine za svakog",
                                                       "5.3 Džemat - zajedništvo muslimana",
                                                       "5.4 Selam u svakodnevnom životu"
                                                   ],
@@ -109,10 +109,10 @@ window.GP_TEME = {
                                      {
                                          "teme":  [
                                                       "6.1 Rani gubitak roditelja",
-                                                      "6.2 Posebnost Muhammeda, a.s., u dječačkom dobu",
+                                                      "6.2 Posebnost Muhammeda, a. s., u dječačkom dobu",
                                                       "6.3 Salavat - učimo s prijevodom"
                                                   ],
-                                         "blok":  "6. NAŠ POSLANIK MUHAMMED, A.S."
+                                         "blok":  "6. NAŠ POSLANIK MUHAMMED, A. S."
                                      },
                                      {
                                          "teme":  [
@@ -125,26 +125,26 @@ window.GP_TEME = {
                                                       "8.1 Bez čega ne mogu živjeti",
                                                       "8.2 Abdest",
                                                       "8.3 Abdest - uvježbavamo abdestne radnje",
-                                                      "8.4 Zdravlje je Allahov, dž.š., dar",
+                                                      "8.4 Zdravlje je Allahov, dž. š., dar",
                                                       "8.5 San je Božiji dar - adabi i dova za lahak san"
                                                   ],
-                                         "blok":  "8. SVEOBUHVATNA JE ALLAHOVA, DŽ.Š., MILOST"
+                                         "blok":  "8. SVEOBUHVATNA JE ALLAHOVA, DŽ. Š., MILOST"
                                      },
                                      {
                                          "teme":  [
-                                                      "9.1 Fatiha - dova Allahu, dž.š.",
+                                                      "9.1 Fatiha - dova Allahu, dž. š.",
                                                       "9.2 Fatiha - prijevod i mjesto u namazu",
-                                                      "9.3 Namaz - moja zahvalnost Allahu, dž.š.",
+                                                      "9.3 Namaz - moja zahvalnost Allahu, dž. š.",
                                                       "9.4 Tespih",
                                                       "9.5 Sura Ihlas",
                                                       "9.6 Sura Ihlas - prijevod",
                                                       "9.7 Sura Kevser"
                                                   ],
-                                         "blok":  "9. OBRAĆANJE ALLAHU, DŽ.Š."
+                                         "blok":  "9. OBRAĆANJE ALLAHU, DŽ. Š."
                                      },
                                      {
                                          "teme":  [
-                                                      "10.1 Allah, dž.š., oživljava prirodu - proljeće"
+                                                      "10.1 Allah, dž. š., oživljava prirodu - proljeće"
                                                   ],
                                          "blok":  "10. PRIRODA JE BOŽIJI DAR"
                                      },
@@ -189,8 +189,8 @@ window.GP_TEME = {
                                                        "2.1 Ilahija: Ja vjerujem u Jednog Boga",
                                                        "2.2 Amentu billahi",
                                                        "2.3 Život je svuda oko nas - biljni i životinjski svijet djelo je Božije",
-                                                       "2.4 Allah, dž.š., sve vidi",
-                                                       "2.5 Zahvala Allahu, dž.š."
+                                                       "2.4 Allah, dž. š., sve vidi",
+                                                       "2.5 Zahvala Allahu, dž. š."
                                                    ],
                                           "blok":  "2. VJERUJEM U JEDNOG BOGA"
                                       },
@@ -198,19 +198,19 @@ window.GP_TEME = {
                                           "teme":  [
                                                        "3.1 Namaz - susret s Gospodarom",
                                                        "3.2 Priprema za namaz - čistoća i lijepa odjeća",
-                                                       "3.3 U svakom dijelu dana se obraćam Allahu, dž.š.",
-                                                       "3.4 Kaba - tačka orijentacije u namazu"
+                                                       "3.3 U svakom dijelu dana se obraćam Allahu, dž. š.",
+                                                       "3.4 Ka\u0027ba - tačka orijentacije u namazu"
                                                    ],
                                           "blok":  "3. PUT DO ALLAHOVE MILOSTI"
                                       },
                                       {
                                           "teme":  [
                                                        "4.1 Božiji poslanici - učitelji svojih naroda",
-                                                       "4.2 Adem, a.s. - prvi čovjek na Zemlji",
-                                                       "4.3 Hud, a.s., i njegov narod",
-                                                       "4.4 Salih, a.s., i njegov narod"
+                                                       "4.2 Adem, a. s. - prvi čovjek na Zemlji",
+                                                       "4.3 Hud, a. s., i njegov narod",
+                                                       "4.4 Salih, a. s., i njegov narod"
                                                    ],
-                                          "blok":  "4. BOŽIJI POSLANICI PRIJE MUHAMMEDA, A.S."
+                                          "blok":  "4. BOŽIJI POSLANICI PRIJE MUHAMMEDA, A. S."
                                       },
                                       {
                                           "teme":  [
@@ -224,21 +224,21 @@ window.GP_TEME = {
                                       },
                                       {
                                           "teme":  [
-                                                       "6.1 U ramazanu je Allah, dž.š., posebno milostiv",
+                                                       "6.1 U ramazanu je Allah, dž. š., posebno milostiv",
                                                        "6.2 Nek\u0027 mirišu avlije"
                                                    ],
                                           "blok":  "6. PUT DO ALLAHOVE MILOSTI"
                                       },
                                       {
                                           "teme":  [
-                                                       "7.1 Salavatom se sjećamo Muhammeda, a.s.",
-                                                       "7.2 Muhammed, a.s., bio je marljivo i pouzdano dijete",
-                                                       "7.3 Muhammedova, a.s., ljubav prema djeci",
+                                                       "7.1 Salavatom se sjećamo Muhammeda, a. s.",
+                                                       "7.2 Muhammed, a. s., bio je marljivo i pouzdano dijete",
+                                                       "7.3 Muhammedova, a. s., ljubav prema djeci",
                                                        "7.4 Prva objava - uči",
-                                                       "7.5 Poslanikovi, a.s., odani prijatelji - Ebu Bekr, r.a.",
+                                                       "7.5 Poslanikovi, a. s., odani prijatelji - Ebu Bekr, r. a.",
                                                        "7.6 Alija - hrabri drug"
                                                    ],
-                                          "blok":  "7. PONOVO S MUHAMMEDOM, A.S."
+                                          "blok":  "7. PONOVO S MUHAMMEDOM, A. S."
                                       },
                                       {
                                           "teme":  [
@@ -251,7 +251,7 @@ window.GP_TEME = {
                                       },
                                       {
                                           "teme":  [
-                                                       "9.1 Kraj Kabe sam stajao"
+                                                       "9.1 Kraj Ka\u0027be sam stajao"
                                                    ],
                                           "blok":  "9. PUT DO ALLAHOVE MILOSTI"
                                       },
@@ -283,7 +283,7 @@ window.GP_TEME = {
                                                       "2.5 Allah je Milostivi i Samilosni Vladar",
                                                       "2.6 Allahova lijepa imena - kako ih učimo i spominjemo"
                                                   ],
-                                         "blok":  "2. SAVRŠENSTVO ALLAHOVOG, DŽ.Š., STVARANJA"
+                                         "blok":  "2. SAVRŠENSTVO ALLAHOVOG, DŽ. Š., STVARANJA"
                                      },
                                      {
                                          "teme":  [
@@ -292,30 +292,30 @@ window.GP_TEME = {
                                                       "3.3 Uzvišeni Allah pomaže i voli one koji u Njega vjeruju",
                                                       "3.4 Sura En-Nasr - učimo s prijevodom"
                                                   ],
-                                         "blok":  "3. UČIM IZ ALLAHOVE, DŽ.Š., OBJAVE"
+                                         "blok":  "3. UČIM IZ ALLAHOVE, DŽ. Š., OBJAVE"
                                      },
                                      {
                                          "teme":  [
-                                                      "4.1 Idris, a.s., prvi perom piše",
-                                                      "4.2 Idris, a.s. - vrijednost pisane riječi i znanja",
-                                                      "4.3 Nuh, a.s., gradi lađu",
-                                                      "4.4 Nuh, a.s. - pouka o strpljenju i istrajnosti"
+                                                      "4.1 Idris, a. s., prvi perom piše",
+                                                      "4.2 Idris, a. s. - vrijednost pisane riječi i znanja",
+                                                      "4.3 Nuh, a. s., gradi lađu",
+                                                      "4.4 Nuh, a. s. - pouka o strpljenju i istrajnosti"
                                                   ],
-                                         "blok":  "4. VJERUJEMO U POSLANIKE PRIJE MUHAMMEDA, A.S."
+                                         "blok":  "4. VJERUJEMO U POSLANIKE PRIJE MUHAMMEDA, A. S."
                                      },
                                      {
                                          "teme":  [
-                                                      "5.1 Uzorno odrastanje Muhammeda, a.s.",
-                                                      "5.2 Muhammed, a.s. - trgovac na kojeg se mogao osloniti",
-                                                      "5.3 Poslanik, a.s., ženi se Hatidžom",
-                                                      "5.4 Hatidža, r.a. - prva podrška Poslaniku, a.s.",
+                                                      "5.1 Uzorno odrastanje Muhammeda, a. s.",
+                                                      "5.2 Muhammed, a. s. - trgovac na kojeg se mogao osloniti",
+                                                      "5.3 Poslanik, a. s., ženi se Hatidžom",
+                                                      "5.4 Hatidža, r. a. - prva podrška Poslaniku, a. s.",
                                                       "5.5 Tajno pozivanje vjeri",
                                                       "5.6 Prvi muslimani - oni koji su prvi povjerovali",
                                                       "5.7 Tesnimsko vrelo - ilahija",
                                                       "5.8 Tesnimsko vrelo - učimo i pjevamo",
                                                       "5.9 Hrabri i odvažni hazreti Omer",
                                                       "5.10 Dobročinitelj hazreti Osman",
-                                                      "5.11 Poslanikova, a.s., djeca i unuci"
+                                                      "5.11 Poslanikova, a. s., djeca i unuci"
                                                   ],
                                          "blok":  "5. IZ ŽIVOTA POSLJEDNJEG BOŽIJEG POSLANIKA"
                                      },
@@ -346,9 +346,9 @@ window.GP_TEME = {
                                                       "8.2 Sastavni dijelovi namaza - uvježbavamo redoslijed",
                                                       "8.3 Kome sedždu činiš, brate - ilahija",
                                                       "8.4 Kome sedždu činiš, brate - učimo i pjevamo",
-                                                      "8.5 Učimo Ettehijjatu",
-                                                      "8.6 Ettehijjatu - prijevod",
-                                                      "8.7 Ettehijjatu i salavati - uvježbavamo napamet",
+                                                      "8.5 Učimo Et-Tehijjatu",
+                                                      "8.6 Et-Tehijjatu - prijevod",
+                                                      "8.7 Et-Tehijjatu i salavati - uvježbavamo napamet",
                                                       "8.8 Allahu moj, oprosti meni i roditeljima mojim - učimo dove s prijevodom",
                                                       "8.9 Rabbena atina - učimo dovu s prijevodom",
                                                       "8.10 Ne želim da pokvarim namaz",
@@ -392,7 +392,7 @@ window.GP_TEME = {
                   "V osnovna":  [
                                     {
                                         "teme":  [
-                                                     "1.1 Allah, dž.š., nam je dao određene dužnosti",
+                                                     "1.1 Allah, dž. š., nam je dao određene dužnosti",
                                                      "1.2 Islamske dužnosti - šta već znam iz ranijih razreda",
                                                      "1.3 Ja to želim, ja to mogu"
                                                  ],
@@ -403,7 +403,7 @@ window.GP_TEME = {
                                                      "2.1 Žao mi je, pogriješio sam",
                                                      "2.2 Kako se izvinjavamo i kako praštamo",
                                                      "2.3 Treba reći hvala",
-                                                     "2.4 Zahvalnost Allahu, dž.š., i zahvalnost ljudima",
+                                                     "2.4 Zahvalnost Allahu, dž. š., i zahvalnost ljudima",
                                                      "2.5 Pismo mom prijatelju",
                                                      "2.6 Otkrij ko si i budi to što jesi",
                                                      "2.7 Moje dobre osobine i one na kojima radim",
@@ -416,12 +416,12 @@ window.GP_TEME = {
                                     {
                                         "teme":  [
                                                      "3.1 Allahov prijatelj",
-                                                     "3.2 Ibrahim, a.s. - traženje istine i odbacivanje kipova",
+                                                     "3.2 Ibrahim, a. s. - traženje istine i odbacivanje kipova",
                                                      "3.3 Poslušnost Bogu i roditeljima",
                                                      "3.4 Plemeniti sin plemenitog poslanika",
-                                                     "3.5 Ismail, a.s. - pouka o predanosti i žrtvi",
-                                                     "3.6 Gradnja Kabe",
-                                                     "3.7 Kaba - prva kuća podignuta za ibadet"
+                                                     "3.5 Ismail, a. s. - pouka o predanosti i žrtvi",
+                                                     "3.6 Gradnja Ka\u0027be",
+                                                     "3.7 Ka\u0027ba - prva kuća podignuta za ibadet"
                                                  ],
                                         "blok":  "3. BOŽIJI POSLANICI"
                                     },
@@ -439,7 +439,7 @@ window.GP_TEME = {
                                                      "4.10 Godine izolacije - strpljenje prvih muslimana",
                                                      "4.11 Bliže se dani radosti"
                                                  ],
-                                        "blok":  "4. IZ ŽIVOTA MUHAMMEDA, A.S."
+                                        "blok":  "4. IZ ŽIVOTA MUHAMMEDA, A. S."
                                     },
                                     {
                                         "teme":  [
@@ -475,10 +475,10 @@ window.GP_TEME = {
                                                      "8.1 Pjesma: „Ako pitaš šta je islam\"",
                                                      "8.2 Pjesma: „Ako pitaš šta je islam\" - učimo i izvodimo",
                                                      "8.3 Mekteb - izvor sreće",
-                                                     "8.4 Allah, dž.š., voli da se pomažemo i volimo",
+                                                     "8.4 Allah, dž. š., voli da se pomažemo i volimo",
                                                      "8.5 Pomaganje u razredu i u džematu",
                                                      "8.6 Dječak i njegova majka",
-                                                     "8.7 Allahu, dž.š., trebamo uvijek zahvaljivati",
+                                                     "8.7 Allahu, dž. š., trebamo uvijek zahvaljivati",
                                                      "8.8 Biramo vrijednosti",
                                                      "8.9 Vrijednosti koje biram za sebe - moj izbor i moja odgovornost"
                                                  ],
@@ -491,9 +491,9 @@ window.GP_TEME = {
                                                      "9.3 Ezan - poziv na namaz",
                                                      "9.4 Kako ukrasiti namaz",
                                                      "9.5 Smirenost i pažnja u namazu",
-                                                     "9.6 Allah, dž.š., je stvorio dan i svjetlo",
+                                                     "9.6 Allah, dž. š., je stvorio dan i svjetlo",
                                                      "9.7 Podne i ikindija namaz - namazi radnog dana",
-                                                     "9.8 U smiraj dana zahvaljujem Allahu, dž.š.",
+                                                     "9.8 U smiraj dana zahvaljujem Allahu, dž. š.",
                                                      "9.9 Akšam i jacija namaz - kraj dana pred Gospodarom",
                                                      "9.10 Najljepše sjećanje",
                                                      "9.11 Sura El-Kafirun",
@@ -603,7 +603,7 @@ window.GP_TEME = {
                                                       "7.1 Strpljivost kao vrlina",
                                                       "7.2 Strpljivost na primjeru Božijih poslanika",
                                                       "7.3 Moć praštanja",
-                                                      "7.4 Praštanje u Poslanikovom, a.s., životu",
+                                                      "7.4 Praštanje u Poslanikovom, a. s., životu",
                                                       "7.5 Izvršimo preuzete obaveze",
                                                       "7.6 Data riječ i povjerenje",
                                                       "7.7 Istraj i kada ti je teško!",
@@ -657,9 +657,9 @@ window.GP_TEME = {
                                                        "4.1 Allah je uz iskrene",
                                                        "4.2 Strpljenjem do uspjeha",
                                                        "4.3 Poslanik i ljubav prema djeci",
-                                                       "4.4 Poslanikov, a.s., odnos prema mladima"
+                                                       "4.4 Poslanikov, a. s., odnos prema mladima"
                                                    ],
-                                          "blok":  "4. NAUČIMO OD POSLANIKA, A.S."
+                                          "blok":  "4. NAUČIMO OD POSLANIKA, A. S."
                                       },
                                       {
                                           "teme":  [
@@ -719,7 +719,7 @@ window.GP_TEME = {
                                                         "2.3 Poruke kunut-dove",
                                                         "2.4 Kunut-dova - učimo s prijevodom",
                                                         "2.5 Namazi s posebnim povodima",
-                                                        "2.6 Džuma namaz i prva hutba Muhammeda, a.s.",
+                                                        "2.6 Džuma namaz i prva hutba Muhammeda, a. s.",
                                                         "2.7 Džuma u mom džematu - adabi i značaj",
                                                         "2.8 Upoznajmo Zakon Božiji",
                                                         "2.9 Prijevod Kur\u0027ana na bosanskom jeziku",
@@ -784,7 +784,7 @@ window.GP_TEME = {
                                                         "9.2 Zajednički život traži kompromise",
                                                         "9.3 Težnja za zavičajem"
                                                     ],
-                                           "blok":  "9. IZ ŽIVOTA MUHAMMEDA, A.S."
+                                           "blok":  "9. IZ ŽIVOTA MUHAMMEDA, A. S."
                                        }
                                    ],
                   "IX osnovna":  [
@@ -835,13 +835,13 @@ window.GP_TEME = {
                                      },
                                      {
                                          "teme":  [
-                                                      "6.1 Poslanikov, a.s., hadž",
+                                                      "6.1 Poslanikov, a. s., hadž",
                                                       "6.2 Oprosna hutba - poruka čovječanstvu",
                                                       "6.3 Kraj objave i poslanstva",
                                                       "6.4 Pravedne halife",
                                                       "6.5 Pravedne halife - četiri puta jednog vodstva"
                                                   ],
-                                         "blok":  "6. IZ ŽIVOTA MUHAMMEDA, A.S."
+                                         "blok":  "6. IZ ŽIVOTA MUHAMMEDA, A. S."
                                      },
                                      {
                                          "teme":  [

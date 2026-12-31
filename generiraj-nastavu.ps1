@@ -65,7 +65,7 @@ $modul = [ordered]@{
   razredi    = $razredi
 }
 $json = $modul | ConvertTo-Json -Depth 8
-$js = "/* Nastavni blokovi i jedinice za svih 13 razreda — generisano iz kurikuluma i godisnjih planova (generiraj-nastavu.ps1).`nwindow.GP_NASTAVA = " + $json + "；`n"
+$js = "/* Nastavni blokovi i jedinice za svih 13 razreda — generisano iz kurikuluma i godisnjih planova (generiraj-nastavu.ps1). */`nwindow.GP_NASTAVA = " + $json + "；`n"
 $js = $js -replace '；', ';'
 [System.IO.File]::WriteAllText("$PSScriptRoot\nastava.js", $js, (New-Object System.Text.UTF8Encoding($false)))
 "nastava.js generisan: " + (Get-Item "$PSScriptRoot\nastava.js").Length + " bytes, razreda: " + $razredi.Count
